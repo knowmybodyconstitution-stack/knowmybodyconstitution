@@ -287,6 +287,103 @@
     .hero-visual-frame {
       min-height: 430px;
     }
+    /* 首屏資訊列貼近主視覺：覆寫 py-5／sm:py-6 的頂部留白，令日期／天氣資訊條緊貼主視覺圖下邊緣；底部留白維持不變 */
+    .hero-info-strip {
+      padding-top: 0.5rem;
+    }
+    @media (min-width: 640px) {
+      .hero-info-strip {
+        padding-top: 0.625rem;
+      }
+    }
+    /* 首頁資訊條左右分組：日期組（日期／農曆／節氣）靠最左、天氣組（圖示／測站／溫度／濕度）靠最右，中間留空；
+       窄屏放唔晒兩組時天氣組換行並保持靠右，兩組各自不溢出 */
+    .home-weather-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      column-gap: 1.5rem;
+      row-gap: 0.25rem;
+    }
+    .home-weather-live {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-left: auto;
+      min-width: 0;
+    }
+    /* 首頁資訊條與下方「小紅書 / Instagram」列拉開距離：#homeWeatherCard 本身的 mb-5 未被預編譯 CSS 收錄（無實際效果），
+       改以明確的 margin-bottom 控制兩者間距；只影響資訊條下方間距，頂部貼近主視覺的設定不變 */
+    #homeWeatherCard {
+      margin-bottom: 2rem;
+    }
+    @media (min-width: 640px) {
+      #homeWeatherCard {
+        margin-bottom: 2.5rem;
+      }
+    }
+    /* 當令節氣卡（#solar-section 當令框）響應式佈局：
+       主文欄可收縮換行、茶飲卡不再以 shrink-0 搶佔闊度；
+       窄屏至小桌面一律上下堆疊（茶飲卡全寬、頂部細線分隔），
+       只有容器夠闊（≥1280px）才左右並排，茶飲卡定闊並以左細線分隔。
+       邊框色沿用 --border-hairline，日／夜間自動跟隨。 */
+    .solar-feature-card {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      min-width: 0;
+      max-width: 100%;
+    }
+    .solar-feature-main {
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+    .solar-feature-tea {
+      min-width: 0;
+      width: 100%;
+      border-top: 1px solid var(--border-hairline);
+      padding-top: 0.875rem;
+    }
+    .solar-feature-card h3,
+    .solar-feature-card p {
+      overflow-wrap: break-word;
+    }
+    #solarTeaCautionText {
+      line-height: 1.7;
+    }
+    @media (max-width: 639.98px) {
+      /* 手機：禁忌提示略放大，確保窄屏仍清晰可讀 */
+      #solarTeaCautionText {
+        font-size: 12px;
+      }
+      #solarHeadlineText {
+        letter-spacing: 0.06em;
+      }
+    }
+    @media (min-width: 640px) {
+      .solar-feature-card {
+        gap: 1.5rem;
+      }
+      .solar-feature-tea {
+        padding-top: 1rem;
+      }
+    }
+    @media (min-width: 1280px) {
+      .solar-feature-card {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .solar-feature-tea {
+        width: auto;
+        flex: 0 0 14.25rem;
+        border-top: none;
+        border-left: 1px solid var(--border-hairline);
+        padding-top: 0;
+        padding-left: 1.5rem;
+      }
+    }
     /* 極窄手機：問卷 Likert 選項數字與文字分兩行顯示 */
     @media (max-width: 420px) {
       .likert-num,
@@ -625,7 +722,7 @@
   </div>
 
   <!-- ==================== 首屏區塊 (Hero Viewport + Signature Metadata Strip) ==================== -->
-  <section id="top" class="w-full px-4 sm:px-8 lg:px-10 flex flex-col justify-between min-h-[calc(100vh-3.5rem)] sm:min-h-[calc(100vh-4rem)]">
+  <section id="top" class="w-full px-4 sm:px-8 lg:px-10 flex flex-col justify-start min-h-[calc(100vh-3.5rem)] sm:min-h-[calc(100vh-4rem)]">
     <!-- 主視覺插畫框架 -->
     <div class="hero-visual-frame relative w-full h-[66vh] sm:h-[72vh] lg:h-[76vh] rounded-sm overflow-hidden bg-linenDark shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
       
@@ -1095,8 +1192,11 @@
       </div>
     </div>
 
-    <!-- 首屏下方經典資訊列（已隱藏預約諮詢欄目） -->
-    <div class="w-full py-5 sm:py-6 bg-linen text-charcoal">
+    <!-- 首屏下方經典資訊列（已隱藏預約諮詢欄目）；hero-info-strip 收窄頂部留白，令資訊條貼近主視覺下邊緣 -->
+    <div class="hero-info-strip w-full py-5 sm:py-6 bg-linen text-charcoal">
+      <!-- 首頁日期／天氣資訊條（無外框、無底色、無邊線的單行純文字）：日期、農曆、節氣三項即時計算、永遠顯示；天文台實時天氣（圖示／測站／溫度／濕度）成功攞到先附加顯示，失敗就靜靜收起天氣部分，唔顯示錯誤、唔留空框 -->
+      <div id="homeWeatherCard" class="w-full mb-5" role="region" aria-label="今日日期、農曆、節氣與香港天文台實時天氣 / Today's Date, Lunar Date, Solar Term & Hong Kong Observatory Live Weather"></div>
+
       <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-5 lg:gap-4">
         <div class="shrink-0">
           <button
@@ -1394,8 +1494,8 @@
             </p>
           </div>
 
-          <div class="lg:col-span-7 p-5 sm:p-8 rounded-sm bg-linenLight border border-[#D5D2CA] flex flex-col sm:flex-row sm:items-center justify-between gap-5 sm:gap-6">
-            <div class="space-y-2.5 max-w-md">
+          <div class="solar-feature-card lg:col-span-7 p-5 sm:p-8 rounded-sm bg-linenLight border border-[#D5D2CA]">
+            <div class="solar-feature-main space-y-2.5">
               <div class="inline-flex items-center gap-2 text-[11px] tracking-[0.14em] text-woodWarm">
                 <span class="w-1.5 h-1.5 rounded-full bg-woodWarm shrink-0"></span>
                 <span id="solarBadgeText">當令節氣 · 大雪</span>
@@ -1407,7 +1507,7 @@
                 大雪時節寒氣漸盛，陽氣深潛於內。宜早臥晚起、避寒就溫，避免劇烈發汗耗氣；食養宜選黑豆、核桃、山藥等平補溫潤之品，佐少許陳皮理氣防滯。
               </p>
             </div>
-            <div class="shrink-0 sm:border-l sm:border-[#D5D2CA] sm:pl-6 pt-3 sm:pt-0 border-t sm:border-t-0 border-[#D5D2CA]/70 space-y-1.5 text-xs">
+            <div class="solar-feature-tea space-y-1.5 text-xs">
               <p data-i18n="solar_tea_label" class="text-[10px] tracking-[0.2em] text-stoneText uppercase">當令日常食療茶飲</p>
               <p id="solarTeaNameText" class="font-serif text-base text-charcoal tracking-[0.08em]">黑豆桂圓陳皮溫飲</p>
               <p id="solarMeridianText" class="text-[11px] text-stoneText">歸經參考：腎經 · 脾經</p>
@@ -1912,6 +2012,11 @@
         trk_weather_use_live: '改用實時天氣',
         trk_weather_use_location: '使用我的位置',
         trk_weather_locating: '正在取得位置…',
+        home_weather_title: '今日天氣',
+        home_weather_live_label: '天文台實時',
+        home_weather_humidity: '濕度',
+        home_weather_updated: '更新',
+        home_weather_matched: '對應情境',
         trk_q3_label: 'Q3 · 昨晚至今日的行為回顧',
         trk_tag_group_sleep: '睡眠',
         trk_tag_group_diet: '飲食',
@@ -2031,6 +2136,11 @@
         trk_weather_use_live: 'Use live weather',
         trk_weather_use_location: 'Use my location',
         trk_weather_locating: 'Locating…',
+        home_weather_title: 'Today’s Weather',
+        home_weather_live_label: 'HKO Live',
+        home_weather_humidity: 'Humidity',
+        home_weather_updated: 'Updated',
+        home_weather_matched: 'Matched scenario',
         trk_q3_label: 'Q3 · Behaviour review (last night to today)',
         trk_tag_group_sleep: 'Sleep',
         trk_tag_group_diet: 'Diet',
@@ -2657,6 +2767,9 @@
       const trackView = document.getElementById('trackingFullView');
       if (trackView && !trackView.classList.contains('hidden') && trackState.phase !== 'loading') {
         renderTrackingBody();
+      }
+      if (typeof renderHomeWeatherCard === 'function') {
+        renderHomeWeatherCard();
       }
       renderAuthUI();
       const authModalEl = document.getElementById('authModal');
@@ -5011,11 +5124,14 @@
         if (!Number.isFinite(temp) || !Number.isFinite(rh)) return null;
         const tag = classifyLiveWeatherTag(temp, rh);
         const matched = HKO_WEATHERS.find(w => w.tag === tag) || HKO_WEATHERS[0];
+        // 天文台 rhrread 回傳的 icon 碼（陣列，可多於一個；取第一個）供首頁資訊條揀圖示用；冇回傳就 null，首頁會跌返用情境圖示
+        const iconCode = (data && Array.isArray(data.icon) && data.icon.length) ? Number(data.icon[0]) : null;
         return {
           stationZh: station.zh,
           stationEn: station.en,
           temp,
           rh,
+          iconCode: Number.isFinite(iconCode) ? iconCode : null,
           updateTime: data.updateTime || (data.temperature && data.temperature.recordTime) || '',
           tag,
           weatherId: matched.id
@@ -5634,7 +5750,7 @@
       skipCycleId: null,
       visibleAxes: null,
       submitting: false,
-      weatherLive: null, // 天文台實時讀數 {stationZh, stationEn, temp, rh, updateTime, tag, weatherId}；null＝未攞到（手動模式）
+      weatherLive: null, // 天文台實時讀數 {stationZh, stationEn, temp, rh, iconCode, updateTime, tag, weatherId}；null＝未攞到（手動模式）
       weatherManual: false, // 用戶手動改過情境（同實時對應情境不同）時為 true，畫面會標明
       weatherLoading: false,
       weatherLocating: false,
@@ -5717,7 +5833,231 @@
       if (view && !view.classList.contains('hidden') && trackState.phase === 'active') {
         renderTrackingBody();
       }
+      if (live) {
+        homeWeatherLive = live;
+        renderHomeWeatherCard();
+      }
       return live;
+    }
+
+    // ==================== 首頁日期／天氣資訊條（無框單行純文字，與打卡頁共用同一組天文台數據／GPS 一次邏輯） ====================
+    // 首頁係公開頁，唔使登入：頁面載入時行一次 initHomeWeather——
+    // GPS 只用共用旗標 TRK_GEO_ASKED_KEY：未問過先問一次（問完首頁同打卡頁都唔會再自動問），
+    // 之前已問過（包括已拒絕）就唔再問，照用默認香港天文台（trkGeoCoords 同一 session 內已攞到就重用）。
+    // 資訊條分兩部分：日期／農曆／節氣三項全部即時計算、永遠顯示；天文台實時天氣（圖示／測站／溫度／濕度）
+    // 成功攞到先附加並將讀數共用俾打卡頁（trackState.weatherLive），失敗就靜靜收起天氣部分，唔彈錯、唔留空框。
+    // 文字一律純文字，格式跟全站聲明類文字一致（11px、stone 色、正常粗幼、leading-relaxed），唔加粗唔加特別色唔加裝飾。
+    let homeWeatherLive = null;
+    let homeWeatherStarted = false;
+
+    // ---- 農曆換算（1900–2100 標準朔閏表 + 公曆 1900-01-31＝農曆庚子年正月初一為基準） ----
+    const LUNAR_INFO = [
+      0x04bd8, 0x04ae0, 0x0a570, 0x054d5, 0x0d260, 0x0d950, 0x16554, 0x056a0, 0x09ad0, 0x055d2,
+      0x04ae0, 0x0a5b6, 0x0a4d0, 0x0d250, 0x1d255, 0x0b540, 0x0d6a0, 0x0ada2, 0x095b0, 0x14977,
+      0x04970, 0x0a4b0, 0x0b4b5, 0x06a50, 0x06d40, 0x1ab54, 0x02b60, 0x09570, 0x052f2, 0x04970,
+      0x06566, 0x0d4a0, 0x0ea50, 0x06e95, 0x05ad0, 0x02b60, 0x186e3, 0x092e0, 0x1c8d7, 0x0c950,
+      0x0d4a0, 0x1d8a6, 0x0b550, 0x056a0, 0x1a5b4, 0x025d0, 0x092d0, 0x0d2b2, 0x0a950, 0x0b557,
+      0x06ca0, 0x0b550, 0x15355, 0x04da0, 0x0a5b0, 0x14573, 0x052b0, 0x0a9a8, 0x0e950, 0x06aa0,
+      0x0aea6, 0x0ab50, 0x04b60, 0x0aae4, 0x0a570, 0x05260, 0x0f263, 0x0d950, 0x05b57, 0x056a0,
+      0x096d0, 0x04dd5, 0x04ad0, 0x0a4d0, 0x0d4d4, 0x0d250, 0x0d558, 0x0b540, 0x0b6a0, 0x195a6,
+      0x095b0, 0x049b0, 0x0a974, 0x0a4b0, 0x0b27a, 0x06a50, 0x06d40, 0x0af46, 0x0ab60, 0x09570,
+      0x04af5, 0x04970, 0x064b0, 0x074a3, 0x0ea50, 0x06b58, 0x055c0, 0x0ab60, 0x096d5, 0x092e0,
+      0x0c960, 0x0d954, 0x0d4a0, 0x0da50, 0x07552, 0x056a0, 0x0abb7, 0x025d0, 0x092d0, 0x0cab5,
+      0x0a950, 0x0b4a0, 0x0baa4, 0x0ad50, 0x055d9, 0x04ba0, 0x0a5b0, 0x15176, 0x052b0, 0x0a930,
+      0x07954, 0x06aa0, 0x0ad50, 0x05b52, 0x04b60, 0x0a6e6, 0x0a4e0, 0x0d260, 0x0ea65, 0x0d530,
+      0x05aa0, 0x076a3, 0x096d0, 0x04afb, 0x04ad0, 0x0a4d0, 0x1d0b6, 0x0d250, 0x0d520, 0x0dd45,
+      0x0b5a0, 0x056d0, 0x055b2, 0x049b0, 0x0a577, 0x0a4b0, 0x0aa50, 0x1b255, 0x06d20, 0x0ada0,
+      0x14b63, 0x09370, 0x049f8, 0x04970, 0x064b0, 0x168a6, 0x0ea50, 0x06b20, 0x1a6c4, 0x0aae0,
+      0x0a2e0, 0x0d2e3, 0x0c960, 0x0d557, 0x0d4a0, 0x0da50, 0x05d55, 0x056a0, 0x0a6d0, 0x055d4,
+      0x052d0, 0x0a9b8, 0x0a950, 0x0b4a0, 0x0b6a6, 0x0ad50, 0x055a0, 0x0aba4, 0x0a5b0, 0x052b0,
+      0x0b273, 0x06930, 0x07337, 0x06aa0, 0x0ad50, 0x14b55, 0x04b60, 0x0a570, 0x054e4, 0x0d160,
+      0x0e968, 0x0d520, 0x0daa0, 0x16aa6, 0x056d0, 0x04ae0, 0x0a9d4, 0x0a2d0, 0x0d150, 0x0f252,
+      0x0d520
+    ];
+    const LUNAR_MONTH_NAMES = ['正月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '十一月', '十二月'];
+    const GAN_ZHI_STEMS = ['甲', '乙', '丙', '丁', '戊', '己', '庚', '辛', '壬', '癸'];
+    const GAN_ZHI_BRANCHES = ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥'];
+    const GAN_ZHI_STEMS_EN = ['Jia', 'Yi', 'Bing', 'Ding', 'Wu', 'Ji', 'Geng', 'Xin', 'Ren', 'Gui'];
+    const GAN_ZHI_BRANCHES_EN = ['Zi', 'Chou', 'Yin', 'Mao', 'Chen', 'Si', 'Wu', 'Wei', 'Shen', 'You', 'Xu', 'Hai'];
+    const HOME_MONTH_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+    function lunarYearDays(info) {
+      let sum = 348;
+      for (let i = 0x8000; i > 0x8; i >>= 1) { if (info & i) sum += 1; }
+      if (info & 0xf) sum += (info & 0x10000) ? 30 : 29;
+      return sum;
+    }
+
+    // 公曆 → 農曆：回傳 { year（農曆年）, month（1–12）, day, isLeap }
+    function solarToLunar(y, m, d) {
+      let offset = Math.floor((Date.UTC(y, m - 1, d) - Date.UTC(1900, 0, 31)) / 86400000);
+      let temp = 0;
+      let i = 1900;
+      for (; i < 2101 && offset > 0; i++) {
+        temp = lunarYearDays(LUNAR_INFO[i - 1900]);
+        offset -= temp;
+      }
+      if (offset < 0) { offset += temp; i--; }
+      const year = i;
+      const info = LUNAR_INFO[year - 1900];
+      const leap = info & 0xf;
+      let isLeap = false;
+      for (i = 1; i < 13 && offset > 0; i++) {
+        if (leap > 0 && i === leap + 1 && !isLeap) {
+          --i;
+          isLeap = true;
+          temp = (info & 0x10000) ? 30 : 29;
+        } else {
+          temp = (info & (0x10000 >> i)) ? 30 : 29;
+        }
+        if (isLeap && i === leap + 1) isLeap = false;
+        offset -= temp;
+      }
+      if (offset === 0 && leap > 0 && i === leap + 1) {
+        if (isLeap) { isLeap = false; } else { isLeap = true; --i; }
+      }
+      if (offset < 0) { offset += temp; --i; }
+      return { year, month: i, day: offset + 1, isLeap };
+    }
+
+    function lunarDayName(d) {
+      const dg = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
+      if (d <= 10) return '初' + (d === 10 ? '十' : dg[d]);
+      if (d < 20) return '十' + dg[d - 10];
+      if (d === 20) return '二十';
+      if (d < 30) return '廿' + dg[d - 20];
+      return '三十';
+    }
+
+    function cnSmallNum(n) {
+      const dg = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
+      if (n < 10) return dg[n];
+      if (n === 10) return '十';
+      if (n < 20) return '十' + dg[n - 10];
+      if (n === 20) return '二十';
+      if (n < 30) return '二十' + dg[n - 20];
+      if (n === 30) return '三十';
+      return '三十' + dg[n - 30];
+    }
+
+    // 當令節氣＋距開始日日數（沿用全站 SOLAR_TERMS_24 近似日期表，同「當令節氣」徽章一致；年初未到小寒時為去年冬至）
+    function solarTermElapsed(y, m, d) {
+      const key = m * 100 + d;
+      let term = null;
+      let startYear = y;
+      for (const t of SOLAR_TERMS_24) {
+        if (key >= t.m * 100 + t.d) term = t;
+      }
+      if (!term) {
+        term = SOLAR_TERMS_24[SOLAR_TERMS_24.length - 1];
+        startYear = y - 1;
+      }
+      const days = Math.round((Date.UTC(y, m - 1, d) - Date.UTC(startYear, term.m - 1, term.d)) / 86400000);
+      return { term, days };
+    }
+
+    // 香港今日日期（UTC+8，與打卡頁 hkTodayStr 同一基準）
+    function hkTodayParts() {
+      const s = hkTodayStr().split('-');
+      return { y: Number(s[0]), m: Number(s[1]), d: Number(s[2]) };
+    }
+
+    // 天文台 rhrread icon 碼 → 線條圖示（跟全站圖示同一描邊風格）；未知／冇碼就跌返用情境圖示 trkWeatherIconSvg
+    function hkoIconSvg(iconCode, fallbackWeatherId) {
+      const common = 'xmlns="http://www.w3.org/2000/svg" class="w-[18px] h-[18px] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"';
+      const SUN = '<circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/>';
+      const CLOUD = '<path stroke-linecap="round" stroke-linejoin="round" d="M7 18a4.25 4.25 0 1 1 .75-8.42A5.25 5.25 0 0 1 18.35 10.6 3.6 3.6 0 0 1 17.25 18H7z"/>';
+      const CLOUD_SM = '<path stroke-linecap="round" stroke-linejoin="round" d="M7 15a4.5 4.5 0 1 1 .8-8.93A5.5 5.5 0 0 1 18.6 8.6 3.8 3.8 0 0 1 17.5 15H7z"/>';
+      const PARTLY = '<circle cx="7.5" cy="7.5" r="2.6"/><path stroke-linecap="round" d="M7.5 2.2v1.5M2.2 7.5h1.5M3.8 3.8l1 1M11.2 3.8l-1 1"/><path stroke-linecap="round" stroke-linejoin="round" d="M9.5 20a3.6 3.6 0 1 1 .6-7.13A4.6 4.6 0 0 1 19.6 14 3.2 3.2 0 0 1 18.5 20h-9z"/>';
+      const MOON = '<path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+      const MOON_CLOUD = '<path stroke-linecap="round" stroke-linejoin="round" d="M9.8 2.8a4.6 4.6 0 1 0 3.9 6.6A5.4 5.4 0 0 1 9.8 2.8z"/><path stroke-linecap="round" stroke-linejoin="round" d="M9.5 20a3.6 3.6 0 1 1 .6-7.13A4.6 4.6 0 0 1 19.6 14 3.2 3.2 0 0 1 18.5 20h-9z"/>';
+      const WIND = '<path stroke-linecap="round" stroke-linejoin="round" d="M3 8h9.5a2.75 2.75 0 1 0-2.6-3.3M2 12.5h14.5a2.75 2.75 0 1 1-2.6 3.3M3 17h6"/>';
+      const SNOW = '<path stroke-linecap="round" d="M12 3v18M5.2 7.5l13.6 9M18.8 7.5l-13.6 9"/>';
+      const code = Number(iconCode);
+      let inner = null;
+      if (code === 50 || code === 81 || code === 90 || code === 91) inner = SUN;
+      else if (code >= 51 && code <= 54) inner = PARTLY;
+      else if (code === 60) inner = CLOUD_SM + '<path stroke-linecap="round" stroke-linejoin="round" d="M6.5 20.8a4.1 4.1 0 1 1 .72-8.13A5.1 5.1 0 0 1 17.2 14.7a3.55 3.55 0 0 1-1.02 6.1H6.5z"/>';
+      else if (code === 61) inner = CLOUD;
+      else if (code === 62) inner = CLOUD_SM + '<path stroke-linecap="round" d="M9.5 18.5v1.6M14.5 18.5v1.6"/>';
+      else if (code === 63) inner = CLOUD_SM + '<path stroke-linecap="round" d="M8 18.5v2M12 18.5v2M16 18.5v2"/>';
+      else if (code === 64) inner = CLOUD_SM + '<path stroke-linecap="round" d="M8.2 18.3l-1 2.2M12.7 18.3l-1 2.2M17.2 18.3l-1 2.2"/>';
+      else if (code === 65) inner = CLOUD_SM + '<path stroke-linecap="round" stroke-linejoin="round" d="M12.6 17.8l-2.4 3.4h2.2l-1.3 2.3"/>';
+      else if (code >= 70 && code <= 75) inner = MOON;
+      else if (code === 76) inner = MOON_CLOUD;
+      else if (code === 77) inner = MOON;
+      else if (code === 80 || code === 92) inner = WIND;
+      else if (code === 82) inner = '<path stroke-linecap="round" stroke-linejoin="round" d="M12 3.5s5.5 6.1 5.5 10a5.5 5.5 0 1 1-11 0c0-3.9 5.5-10 5.5-10z"/>';
+      else if (code === 83 || code === 84) inner = '<path stroke-linecap="round" d="M4 9h16M6 13h12M4 17h16M7 21h10"/>';
+      else if (code === 85) inner = '<circle cx="12" cy="7.5" r="3"/><path stroke-linecap="round" d="M4 14.5h16M6.5 18.5h11M9 22h6"/>';
+      else if (code === 93) inner = SNOW;
+      if (inner === null) return trkWeatherIconSvg(fallbackWeatherId);
+      return `<svg ${common}>${inner}</svg>`;
+    }
+
+    function renderHomeWeatherCard() {
+      const el = document.getElementById('homeWeatherCard');
+      if (!el) return;
+      const isEn = currentLang === 'en';
+      const { y, m, d } = hkTodayParts();
+      const lunar = solarToLunar(y, m, d);
+      const gzIdx = ((lunar.year - 4) % 60 + 60) % 60;
+      const { term, days } = solarTermElapsed(y, m, d);
+      const parts = [];
+      if (isEn) {
+        parts.push(`${d} ${HOME_MONTH_EN[m - 1]} ${y}`);
+        parts.push(`Lunar Month ${lunar.month}, Day ${lunar.day} (${GAN_ZHI_STEMS_EN[gzIdx % 10]}${GAN_ZHI_BRANCHES_EN[gzIdx % 12]} Year)`);
+        parts.push(days === 0 ? `${term.en} (Today)` : `${term.en} (Day ${days})`);
+      } else {
+        parts.push(`${d}·${m}月.${y}`);
+        parts.push(`${GAN_ZHI_STEMS[gzIdx % 10]}${GAN_ZHI_BRANCHES[gzIdx % 12]}年${lunar.isLeap ? '閏' : ''}${LUNAR_MONTH_NAMES[lunar.month - 1]}${lunarDayName(lunar.day)}`);
+        parts.push(days === 0 ? `${term.zh}當日` : `${term.zh}後${cnSmallNum(days)}日`);
+      }
+      const live = homeWeatherLive || trackState.weatherLive;
+      let liveHtml = '';
+      if (live) {
+        const weatherParts = [
+          isEn ? live.stationEn : live.stationZh,
+          `${live.temp}°C`,
+          `${trkText('home_weather_humidity')} ${live.rh}%`
+        ];
+        liveHtml = `<span class="home-weather-live"><span class="inline-flex items-center shrink-0">${hkoIconSvg(live.iconCode, live.weatherId)}</span><span class="min-w-0">${weatherParts.map(p => escapeHtml(p)).join(' · ')}</span></span>`;
+      }
+      el.innerHTML = `
+        <div class="home-weather-row text-[11px] leading-relaxed text-stoneText">
+          <span class="min-w-0">${parts.map(p => escapeHtml(p)).join(' · ')}</span>
+          ${liveHtml}
+        </div>
+      `;
+      el.classList.remove('hidden');
+    }
+
+    async function initHomeWeather() {
+      if (homeWeatherStarted) return;
+      homeWeatherStarted = true;
+      try {
+        if (!trkGeoAsked()) {
+          trkGeoCoords = await trkGetPositionOnce();
+        }
+        let live = trackState.weatherLive || null;
+        if (!live) {
+          live = await fetchHkoLiveWeather(trkGeoCoords);
+          if (live) {
+            trackState.weatherLive = live;
+            if (!trackState.weatherManual) {
+              trackState.draft.weatherId = live.weatherId;
+            }
+            // 已成功攞到共用讀數：標記天氣初始化已完成，打卡頁開啟時直接重用，唔再重複 fetch／問 GPS
+            trkWeatherInitStarted = true;
+          }
+        }
+        homeWeatherLive = live;
+        renderHomeWeatherCard();
+      } catch (e) {
+        // 靜默處理：天氣部分收起，資訊條只顯示日期／農曆／節氣三項，唔影響首頁其他內容
+        homeWeatherLive = null;
+        renderHomeWeatherCard();
+      }
     }
 
     // 「使用我的位置」掣：用戶主動要求，可再次詢問位置並按最近測站重新攞天氣
@@ -6782,6 +7122,8 @@
       }
       // 登錄系統初始化（非同步，不阻塞主介面；還原 Supabase session 以保持登入狀態）
       initAuth();
+      // 首頁日期／天氣資訊條初始化（非同步，不阻塞主介面；唔使登入；日期三項即時計算，天氣失敗就靜靜收起天氣部分）
+      initHomeWeather();
     }
 
     if (document.readyState === 'loading') {
