@@ -248,6 +248,24 @@
       outline: 2px solid var(--accent-wood);
       outline-offset: 2px;
     }
+    /* 竹篩盤是 SVG <g> 元素：瀏覽器對 SVG 元素繪製的聚焦 outline 只會是包住整個外接範圍的
+       黑色矩形框，與橢圓盤形完全不合，點擊後更因元素保持聚焦而一直殘留。故移除該矩形框，
+       鍵盤聚焦時改以沿盤緣的橢圓描邊（.tray-focus-ring）作提示；滑鼠／觸控點擊不留任何框線 */
+    #nine-herb-bamboo-tray {
+      outline: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    #nine-herb-bamboo-tray .tray-focus-ring {
+      fill: none;
+      stroke: var(--accent-wood);
+      stroke-width: 2.5;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    #nine-herb-bamboo-tray:focus-visible .tray-focus-ring {
+      opacity: 1;
+    }
     /* Hero 主視覺高度下限，避免極矮視窗下主視覺被過度壓縮 */
     .hero-visual-frame {
       min-height: 430px;
@@ -851,6 +869,8 @@
           <ellipse cx="775" cy="512" rx="178" ry="44" fill="#A68049" />
           <ellipse cx="775" cy="505" rx="178" ry="44" fill="url(#bambooTrayGrad)" stroke="#8F6B36" stroke-width="2.5" />
           <ellipse cx="775" cy="505" rx="166" ry="38" fill="none" stroke="#B89358" stroke-width="1.2" stroke-dasharray="4,3" />
+          <!-- 鍵盤聚焦指示：沿盤緣的橢圓描邊，預設隱藏，僅在 :focus-visible 時顯示（樣式見 head 內 #nine-herb-bamboo-tray 規則） -->
+          <ellipse class="tray-focus-ring" cx="775" cy="505" rx="187" ry="51" />
 
           <g transform="translate(652, 496)">
             <ellipse cx="14" cy="8" rx="14" ry="6" fill="#F2DDA4" stroke="#D1B46E" stroke-width="0.8" />
@@ -4655,7 +4675,12 @@
 
     const bambooTrayEl = document.getElementById('nine-herb-bamboo-tray');
     if (bambooTrayEl) {
-      bambooTrayEl.addEventListener('click', () => scrollToSection('quiz-section'));
+      bambooTrayEl.addEventListener('click', (e) => {
+        scrollToSection('quiz-section');
+        // 滑鼠／觸控點擊（detail > 0）後即釋放聚焦，避免 SVG 元素殘留瀏覽器預設的黑色聚焦框；
+        // 鍵盤 Enter／Space 觸發的點擊 detail 為 0，保留聚焦狀態與橢圓聚焦環
+        if (e.detail > 0 && typeof bambooTrayEl.blur === 'function') bambooTrayEl.blur();
+      });
       bambooTrayEl.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
