@@ -1902,6 +1902,16 @@
         trk_today_done_body: '您今日的打卡已儲存，明天再繼續。以下為今日的辨證回饋與目前九軸狀態。',
         trk_checkin_title: '今日打卡',
         trk_weather_label: '今日天氣情境（Q0）',
+        trk_weather_live_label: '天文台實時',
+        trk_weather_humidity: '濕度',
+        trk_weather_updated: '更新',
+        trk_weather_matched: '對應情境',
+        trk_weather_loading: '正在載入香港天文台實時天氣…',
+        trk_weather_manual_note: '您已手動更改情境（實時天氣僅供參考）',
+        trk_weather_change_manual: '手動更改情境',
+        trk_weather_use_live: '改用實時天氣',
+        trk_weather_use_location: '使用我的位置',
+        trk_weather_locating: '正在取得位置…',
         trk_q3_label: 'Q3 · 昨晚至今日的行為回顧',
         trk_tag_group_sleep: '睡眠',
         trk_tag_group_diet: '飲食',
@@ -2011,6 +2021,16 @@
         trk_today_done_body: 'Your check-in for today has been saved. Come back tomorrow to continue. Below is today\u2019s feedback and your current nine-axis state.',
         trk_checkin_title: 'Today\u2019s Check-in',
         trk_weather_label: 'Today\u2019s Weather Scenario (Q0)',
+        trk_weather_live_label: 'HKO Live',
+        trk_weather_humidity: 'Humidity',
+        trk_weather_updated: 'Updated',
+        trk_weather_matched: 'Matched scenario',
+        trk_weather_loading: 'Loading live weather from the Hong Kong Observatory…',
+        trk_weather_manual_note: 'You changed the scenario manually (live weather shown for reference)',
+        trk_weather_change_manual: 'Change manually',
+        trk_weather_use_live: 'Use live weather',
+        trk_weather_use_location: 'Use my location',
+        trk_weather_locating: 'Locating…',
         trk_q3_label: 'Q3 · Behaviour review (last night to today)',
         trk_tag_group_sleep: 'Sleep',
         trk_tag_group_diet: 'Diet',
@@ -3828,7 +3848,7 @@
           <div class="space-y-1.5">
             <h4 class="font-medium text-charcoal">8. 30-Day Tracking &amp; Daily Check-in Records</h4>
             <p>
-              If you sign in and use the 30-day constitution tracking feature, we additionally collect your <strong>daily check-in records</strong>: the date of each check-in, the daily probe questions shown to you and your answers, the behaviour tags and any free-text notes you enter, the weather scenario you select, and the nine-axis scores and changes calculated from them, together with the assessment record used as your Day 0 baseline. This data is used solely to operate the tracking feature — generating your daily questions, score trends, and feedback — and for the site operator to maintain and improve the service. Check-in records are stored in the same account database (Supabase) and are visible only to you when signed in; they are never sold or shared with third parties for marketing. Your check-in records are retained for as long as your account exists. You may request deletion of your check-in records, or of your account together with all associated records, at any time by emailing <a class="underline underline-offset-4 text-charcoal" href="mailto:knowmybodyconstitution@gmail.com">knowmybodyconstitution@gmail.com</a>; we will complete the deletion within a reasonable time and confirm by email. Tracking requires an account — without signing in, no check-in records are created or stored.
+              If you sign in and use the 30-day constitution tracking feature, we additionally collect your <strong>daily check-in records</strong>: the date of each check-in, the daily probe questions shown to you and your answers, the behaviour tags and any free-text notes you enter, the weather scenario you select, and the nine-axis scores and changes calculated from them, together with the assessment record used as your Day 0 baseline. This data is used solely to operate the tracking feature — generating your daily questions, score trends, and feedback — and for the site operator to maintain and improve the service. The check-in page loads live weather from the Hong Kong Observatory; if you allow it, your browser uses your device's location only on your own device to select the nearest weather station — your location is never stored or uploaded to our servers. Check-in records are stored in the same account database (Supabase) and are visible only to you when signed in; they are never sold or shared with third parties for marketing. Your check-in records are retained for as long as your account exists. You may request deletion of your check-in records, or of your account together with all associated records, at any time by emailing <a class="underline underline-offset-4 text-charcoal" href="mailto:knowmybodyconstitution@gmail.com">knowmybodyconstitution@gmail.com</a>; we will complete the deletion within a reasonable time and confirm by email. Tracking requires an account — without signing in, no check-in records are created or stored.
             </p>
           </div>
         `;
@@ -3885,7 +3905,7 @@
           <div class="space-y-1.5">
             <h4 class="font-medium text-charcoal">八、30 天追蹤與每日打卡紀錄</h4>
             <p>
-              如您登入並使用「30 天體質追蹤」功能，我們會額外收集您的<strong>每日打卡紀錄</strong>：包括每次打卡的日期、當日向您顯示的探針題目與您的作答、您選取的行為標籤與自由填寫的文字、您選取的天氣情境，以及由此計算出的九軸分數與變動，並會記錄作為 Day 0 基線的那一筆測評紀錄。上述資料只會用於運作追蹤功能——為您產生每日題目、分數走勢與辨證回饋——以及供營運者維護與改進服務。打卡紀錄儲存於同一個帳號資料庫（Supabase），只有您本人在登入後才可查閱，絕不會出售或提供予第三方作市場推廣用途。您的打卡紀錄會保存至帳號刪除為止；您可隨時電郵至 <a class="underline underline-offset-4 text-charcoal" href="mailto:knowmybodyconstitution@gmail.com">knowmybodyconstitution@gmail.com</a> 要求刪除打卡紀錄，或刪除帳號連同全部相關紀錄，我們會在合理時間內完成刪除並以電郵確認。追蹤功能必須登入才可使用——不登入的情況下，我們不會建立或儲存任何打卡紀錄。
+              如您登入並使用「30 天體質追蹤」功能，我們會額外收集您的<strong>每日打卡紀錄</strong>：包括每次打卡的日期、當日向您顯示的探針題目與您的作答、您選取的行為標籤與自由填寫的文字、您選取的天氣情境，以及由此計算出的九軸分數與變動，並會記錄作為 Day 0 基線的那一筆測評紀錄。上述資料只會用於運作追蹤功能——為您產生每日題目、分數走勢與辨證回饋——以及供營運者維護與改進服務。打卡頁面會向香港天文台取得實時天氣；如您授權，瀏覽器只會在您的裝置內使用位置來挑選最近的氣象測站，位置資料不會被儲存或上傳至我們的伺服器。打卡紀錄儲存於同一個帳號資料庫（Supabase），只有您本人在登入後才可查閱，絕不會出售或提供予第三方作市場推廣用途。您的打卡紀錄會保存至帳號刪除為止；您可隨時電郵至 <a class="underline underline-offset-4 text-charcoal" href="mailto:knowmybodyconstitution@gmail.com">knowmybodyconstitution@gmail.com</a> 要求刪除打卡紀錄，或刪除帳號連同全部相關紀錄，我們會在合理時間內完成刪除並以電郵確認。追蹤功能必須登入才可使用——不登入的情況下，我們不會建立或儲存任何打卡紀錄。
             </p>
           </div>
         `;
@@ -4859,6 +4879,152 @@
       }
     ];
 
+    // 香港天文台自動氣象站座標（約數，只供 GPS 最近測站匹配；測站名須與 rhrread API 回傳的 place 完全一致）
+    const HKO_STATIONS = [
+      { zh: '香港天文台', en: 'Hong Kong Observatory', lat: 22.302, lon: 114.174 },
+      { zh: '京士柏', en: "King's Park", lat: 22.312, lon: 114.173 },
+      { zh: '香港公園', en: 'Hong Kong Park', lat: 22.277, lon: 114.160 },
+      { zh: '黃竹坑', en: 'Wong Chuk Hang', lat: 22.247, lon: 114.164 },
+      { zh: '筲箕灣', en: 'Shau Kei Wan', lat: 22.278, lon: 114.233 },
+      { zh: '九龍城', en: 'Kowloon City', lat: 22.335, lon: 114.182 },
+      { zh: '跑馬地', en: 'Happy Valley', lat: 22.272, lon: 114.182 },
+      { zh: '黃大仙', en: 'Wong Tai Sin', lat: 22.341, lon: 114.193 },
+      { zh: '深水埗', en: 'Sham Shui Po', lat: 22.330, lon: 114.162 },
+      { zh: '觀塘', en: 'Kwun Tong', lat: 22.313, lon: 114.224 },
+      { zh: '啟德跑道公園', en: 'Kai Tak Runway Park', lat: 22.304, lon: 114.213 },
+      { zh: '沙田', en: 'Sha Tin', lat: 22.376, lon: 114.211 },
+      { zh: '大埔', en: 'Tai Po', lat: 22.450, lon: 114.164 },
+      { zh: '荃灣可觀', en: 'Tsuen Wan Ho Koon', lat: 22.382, lon: 114.113 },
+      { zh: '荃灣城門谷', en: 'Tsuen Wan Shing Mun Valley', lat: 22.377, lon: 114.131 },
+      { zh: '青衣', en: 'Tsing Yi', lat: 22.346, lon: 114.102 },
+      { zh: '屯門', en: 'Tuen Mun', lat: 22.405, lon: 113.975 },
+      { zh: '元朗公園', en: 'Yuen Long Park', lat: 22.441, lon: 114.019 },
+      { zh: '流浮山', en: 'Lau Fau Shan', lat: 22.469, lon: 113.984 },
+      { zh: '石崗', en: 'Shek Kong', lat: 22.436, lon: 114.081 },
+      { zh: '打鼓嶺', en: 'Ta Kwu Ling', lat: 22.548, lon: 114.153 },
+      { zh: '將軍澳', en: 'Tseung Kwan O', lat: 22.317, lon: 114.256 },
+      { zh: '西貢', en: 'Sai Kung', lat: 22.381, lon: 114.272 },
+      { zh: '長洲', en: 'Cheung Chau', lat: 22.211, lon: 114.029 },
+      { zh: '赤鱲角', en: 'Chek Lap Kok', lat: 22.309, lon: 113.914 },
+      { zh: '赤柱', en: 'Stanley', lat: 22.218, lon: 114.213 },
+      { zh: '大美督', en: 'Tai Mei Tuk', lat: 22.487, lon: 114.231 }
+    ];
+
+    // 實時（溫度 °C、濕度 %）→ 現有 6 種情境標籤，判定次序固定，重用情境原本的 deltas 不作改動
+    function classifyLiveWeatherTag(temp, rh) {
+      if (rh >= 90) return 'HUMID';
+      if (rh >= 85) return 'HUMID_COOL';
+      if (temp <= 18) return 'COLD';
+      if (temp <= 21 && rh >= 70) return 'COOL';
+      if (rh <= 65 && temp >= 22) return 'DRY';
+      return 'CLEAR';
+    }
+
+    // GPS 只問一次：結果（granted／denied／error／timeout／unsupported）記入 localStorage 旗標，之後不再自動詢問；
+    // 座標本身只留在記憶體用來揀最近測站，絕不寫入 localStorage 或 Supabase
+    const TRK_GEO_ASKED_KEY = 'zhiji_track_geo_asked_v1';
+    let trkGeoCoords = null;
+    let trkWeatherInitStarted = false;
+
+    function trkGeoAsked() {
+      try { return !!localStorage.getItem(TRK_GEO_ASKED_KEY); } catch (e) { return true; }
+    }
+
+    function trkMarkGeoAsked(result) {
+      try { localStorage.setItem(TRK_GEO_ASKED_KEY, String(result || 'asked')); } catch (e) {}
+    }
+
+    function trkGetPositionOnce() {
+      return new Promise(resolve => {
+        if (typeof navigator === 'undefined' || !navigator.geolocation) {
+          trkMarkGeoAsked('unsupported');
+          resolve(null);
+          return;
+        }
+        let settled = false;
+        const done = (coords, mark) => {
+          if (settled) return;
+          settled = true;
+          trkMarkGeoAsked(mark);
+          resolve(coords);
+        };
+        try {
+          navigator.geolocation.getCurrentPosition(
+            pos => done({ lat: pos.coords.latitude, lon: pos.coords.longitude }, 'granted'),
+            err => done(null, err && err.code === 1 ? 'denied' : 'error'),
+            { timeout: 8000, maximumAge: 600000 }
+          );
+        } catch (e) {
+          done(null, 'error');
+        }
+        // 保底：瀏覽器一直無回應時 9 秒後放棄，唔好阻塞天氣載入
+        setTimeout(() => done(null, 'timeout'), 9000);
+      });
+    }
+
+    // 向天文台 rhrread API 攞實時天氣（免 key、CORS *）；約 8 秒 timeout，
+    // 任何失敗（離線／被擋／格式不符）一律靜默回傳 null，由呼叫方跌返手動揀情境，唔彈錯唔報 console
+    async function fetchHkoLiveWeather(coords) {
+      try {
+        const lang = currentLang === 'en' ? 'en' : 'tc';
+        const url = 'https://data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=rhrread&lang=' + lang;
+        let res;
+        if (typeof AbortController !== 'undefined' && typeof fetch === 'function') {
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, 8000);
+          try {
+            res = await fetch(url, { signal: ctrl.signal });
+          } finally {
+            clearTimeout(timer);
+          }
+        } else if (typeof fetch === 'function') {
+          res = await fetch(url);
+        } else {
+          return null;
+        }
+        if (!res || !res.ok) return null;
+        const data = await res.json();
+        const temps = (data && data.temperature && Array.isArray(data.temperature.data)) ? data.temperature.data : [];
+        if (!temps.length) return null;
+        const nameOf = s => (lang === 'en' ? s.en : s.zh);
+        // 揀站：有 GPS 座標就揀最近測站，否則默認香港天文台
+        let station = HKO_STATIONS[0];
+        if (coords && typeof coords.lat === 'number' && typeof coords.lon === 'number') {
+          let best = Infinity;
+          HKO_STATIONS.forEach(s => {
+            const dLat = s.lat - coords.lat;
+            const dLon = s.lon - coords.lon;
+            const dist = dLat * dLat + dLon * dLon;
+            if (dist < best) { best = dist; station = s; }
+          });
+        }
+        let tempRow = temps.find(t => t.place === nameOf(station));
+        if (!tempRow) {
+          station = HKO_STATIONS[0];
+          tempRow = temps.find(t => t.place === nameOf(station));
+        }
+        if (!tempRow) return null;
+        // 濕度 API 只有香港天文台一個讀數，一律用佢
+        const humRow = (data.humidity && Array.isArray(data.humidity.data) && data.humidity.data[0]) || null;
+        const temp = Number(tempRow.value);
+        const rh = humRow ? Number(humRow.value) : NaN;
+        if (!Number.isFinite(temp) || !Number.isFinite(rh)) return null;
+        const tag = classifyLiveWeatherTag(temp, rh);
+        const matched = HKO_WEATHERS.find(w => w.tag === tag) || HKO_WEATHERS[0];
+        return {
+          stationZh: station.zh,
+          stationEn: station.en,
+          temp,
+          rh,
+          updateTime: data.updateTime || (data.temperature && data.temperature.recordTime) || '',
+          tag,
+          weatherId: matched.id
+        };
+      } catch (e) {
+        return null;
+      }
+    }
+
     const ATOMIC_TAGS = {
       sleep: [
         { tag: '早睡', en: 'Early Night', polarity: 'pos', deltas: { '陰虛質': -2.0, '氣虛質': -1.5, '氣鬱質': -1.0, '平和質': 2.0 }, mer: '子時前入睡，養肝血、滋腎陰、復宗氣' },
@@ -5468,12 +5634,17 @@
       skipCycleId: null,
       visibleAxes: null,
       submitting: false,
+      weatherLive: null, // 天文台實時讀數 {stationZh, stationEn, temp, rh, updateTime, tag, weatherId}；null＝未攞到（手動模式）
+      weatherManual: false, // 用戶手動改過情境（同實時對應情境不同）時為 true，畫面會標明
+      weatherLoading: false,
+      weatherLocating: false,
       draft: null
     };
 
     function resetTrackDraft() {
+      trackState.weatherManual = false;
       trackState.draft = {
-        weatherId: HKO_WEATHERS[0].id,
+        weatherId: trackState.weatherLive ? trackState.weatherLive.weatherId : HKO_WEATHERS[0].id,
         q1Idx: 0,
         q2Idx: 0,
         tags: [],
@@ -5518,6 +5689,55 @@
       return scoreAndSelectQuestions(trkScoresInt(), trkEngineRecords(), trkCurrentWeather());
     }
 
+    // 第一次開追蹤頁：未問過位置就要求取用一次（結果記入 localStorage，之後不再自動問），
+    // 然後攞天文台實時天氣；攞唔到位置就默認香港天文台，fetch 失敗就靜默維持手動揀
+    async function initLiveWeather() {
+      if (trkWeatherInitStarted) return;
+      trkWeatherInitStarted = true;
+      trackState.weatherLoading = true;
+      if (!trkGeoAsked()) {
+        trkGeoCoords = await trkGetPositionOnce();
+      }
+      await refreshLiveWeather();
+    }
+
+    async function refreshLiveWeather() {
+      const live = await fetchHkoLiveWeather(trkGeoCoords);
+      trackState.weatherLoading = false;
+      if (live) {
+        trackState.weatherLive = live;
+        if (!trackState.weatherManual) {
+          // 未手動改過：草稿情境跟實時對應情境，路由出題跟住行
+          trackState.draft.weatherId = live.weatherId;
+          trackState.draft.q1Idx = 0;
+          trackState.draft.q2Idx = 0;
+        }
+      }
+      const view = document.getElementById('trackingFullView');
+      if (view && !view.classList.contains('hidden') && trackState.phase === 'active') {
+        renderTrackingBody();
+      }
+      return live;
+    }
+
+    // 「使用我的位置」掣：用戶主動要求，可再次詢問位置並按最近測站重新攞天氣
+    async function useMyLocationForWeather() {
+      if (trackState.weatherLocating) return;
+      trackState.weatherLocating = true;
+      renderTrackingBody();
+      const coords = await trkGetPositionOnce();
+      if (coords) trkGeoCoords = coords;
+      trackState.weatherLocating = false;
+      // 用戶主動要求用位置：情境回到實時對應嗰個；但若 fetch 失敗而之前曾手動改過，還原手動標記避免顯示同實際情境不一致
+      const wasManual = trackState.weatherManual;
+      trackState.weatherManual = false;
+      const live = await refreshLiveWeather();
+      if (!live && wasManual && trackState.weatherLive) {
+        trackState.weatherManual = true;
+        renderTrackingBody();
+      }
+    }
+
     function trkTodayRecord() {
       const today = hkTodayStr();
       return trackState.records.find(r => r.checkin_date === today) || null;
@@ -5553,6 +5773,8 @@
       if (navBtn) navBtn.classList.add('underline', 'underline-offset-8');
       window.scrollTo({ top: 0, behavior: 'smooth' });
       loadTrackingState();
+      // 首次開啟追蹤頁先啟動實時天氣流程（內部有一次性旗標，重複開啟不會再問 GPS／重複 fetch）
+      initLiveWeather();
     }
 
     function closeTrackingView() {
@@ -5834,6 +6056,7 @@
                     ${audit.delta_str ? `<span class="text-[11px] text-woodWarm">${escapeHtml(audit.delta_str)}</span>` : ''}
                   </div>
                   ${wName ? `<p class="text-[11px] text-stoneText">${escapeHtml(wName)}</p>` : ''}
+                  ${(audit.weather_live && typeof audit.weather_live === 'object') ? `<p class="text-[11px] text-stoneText">${escapeHtml(trkText('trk_weather_live_label'))}：${escapeHtml(audit.weather_live.station || '')} ${audit.weather_live.temp}°C · ${escapeHtml(trkText('trk_weather_humidity'))} ${audit.weather_live.rh}%</p>` : ''}
                   <p class="text-[11.5px] sm:text-xs text-stoneText leading-relaxed">
                     ${ans.q1 && ans.q1.prompt ? `Q1 ${escapeHtml(ans.q1.prompt)} → ${escapeHtml(ans.q1.label || '')}` : ''}
                     ${ans.q2 && ans.q2.prompt ? `<br>Q2 ${escapeHtml(ans.q2.prompt)} → ${escapeHtml(ans.q2.label || '')}` : ''}
@@ -5872,6 +6095,75 @@
       `;
     }
 
+    // 天氣區：有實時讀數而且未手動改過 → 顯示天文台實時卡（測站／溫度／濕度／更新時間／對應情境）；
+    // 否則顯示原本手動揀 6 種情境（fetch 失敗或用戶手動更改時），手動改過會標明，並可一鍵改用實時天氣
+    function trkWeatherSectionHtml() {
+      const isEn = currentLang === 'en';
+      const d = trackState.draft;
+      const live = trackState.weatherLive;
+      const smallBtn = 'px-2.5 py-1.5 rounded-sm border border-[#D5D2CA] bg-linen text-[11px] text-stoneText hover:text-charcoal transition-colors cursor-pointer';
+      const locBtn = `<button type="button" data-action="track-use-location" ${trackState.weatherLocating ? 'disabled' : ''} class="${smallBtn}">${escapeHtml(trackState.weatherLocating ? trkText('trk_weather_locating') : trkText('trk_weather_use_location'))}</button>`;
+      const labelHtml = `<span class="text-[11px] tracking-[0.12em] text-stoneText block">${escapeHtml(trkText('trk_weather_label'))}</span>`;
+
+      if (live && !trackState.weatherManual) {
+        const matched = HKO_WEATHERS.find(w => w.id === live.weatherId) || HKO_WEATHERS[0];
+        const stationName = isEn ? live.stationEn : live.stationZh;
+        const upd = live.updateTime ? String(live.updateTime).slice(11, 16) : '';
+        return `
+          <div class="space-y-2.5">
+            ${labelHtml}
+            <div class="px-3.5 py-3 rounded-sm bg-linen border border-[#D5D2CA] space-y-1.5">
+              <div class="flex flex-wrap items-center gap-2">
+                ${trkWeatherIconSvg(live.weatherId)}
+                <span class="text-xs sm:text-[13px] font-medium text-charcoal">${escapeHtml(stationName)} · ${live.temp}°C · ${escapeHtml(trkText('trk_weather_humidity'))} ${live.rh}%</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded-sm bg-linenDark text-stoneText tracking-[0.06em]">${escapeHtml(trkText('trk_weather_live_label'))}</span>
+              </div>
+              <p class="text-[11px] sm:text-xs text-stoneText leading-relaxed">${escapeHtml(trkText('trk_weather_matched'))}：<span class="text-charcoal font-medium">${escapeHtml(isEn ? matched.nameEn : matched.name)}</span>${upd ? ` · ${escapeHtml(trkText('trk_weather_updated'))} ${escapeHtml(upd)}` : ''}</p>
+              <div class="flex flex-wrap gap-1.5 pt-0.5">
+                <button type="button" data-action="track-weather-manual" class="${smallBtn}">${escapeHtml(trkText('trk_weather_change_manual'))}</button>
+                ${locBtn}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      let noteHtml = '';
+      if (live && trackState.weatherManual) {
+        const stationName = isEn ? live.stationEn : live.stationZh;
+        noteHtml = `
+          <div class="flex flex-wrap items-center gap-2 px-3 py-2 rounded-sm bg-linen border border-[#D5D2CA]">
+            <span class="text-[11px] text-woodWarm">${escapeHtml(trkText('trk_weather_manual_note'))}</span>
+            <span class="text-[11px] text-stoneText">${escapeHtml(stationName)} · ${live.temp}°C · ${escapeHtml(trkText('trk_weather_humidity'))} ${live.rh}%</span>
+            <button type="button" data-action="track-weather-auto" class="${smallBtn}">${escapeHtml(trkText('trk_weather_use_live'))}</button>
+          </div>
+        `;
+      } else if (!live && trackState.weatherLoading) {
+        noteHtml = `<p class="text-[11px] text-stoneText">${escapeHtml(trkText('trk_weather_loading'))}</p>`;
+      }
+      return `
+        <div class="space-y-2.5">
+          ${labelHtml}
+          ${noteHtml}
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            ${HKO_WEATHERS.map(w => {
+              const sel = w.id === d.weatherId;
+              return `
+                <button type="button" data-action="track-weather" data-id="${w.id}" aria-pressed="${sel ? 'true' : 'false'}" class="flex items-start gap-2 text-left px-3 py-2.5 rounded-sm border transition-colors cursor-pointer ${sel ? 'bg-charcoal text-linen border-charcoal' : 'bg-linen border-[#D5D2CA] text-charcoal hover:bg-linenDark/60'}">
+                  ${trkWeatherIconSvg(w.id)}
+                  <span class="min-w-0">
+                    <span class="block text-[11px] sm:text-xs font-medium leading-snug">${escapeHtml(isEn ? w.nameEn : w.name)}</span>
+                    ${isEn ? '' : `<span class="block text-[10px] mt-0.5 leading-snug ${sel ? 'text-linen/70' : 'text-stoneText'}">${escapeHtml(w.desc)}</span>`}
+                  </span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+          <div>${locBtn}</div>
+        </div>
+      `;
+    }
+
     function trkCheckinFormHtml() {
       const isEn = currentLang === 'en';
       const d = trackState.draft;
@@ -5890,23 +6182,7 @@
             <span class="text-[11px] sm:text-xs text-stoneText">${escapeHtml(hkTodayStr())} · ${escapeHtml(trkText('trk_progress').replace('{done}', String(trackState.records.length)))}</span>
           </div>
 
-          <div class="space-y-2.5">
-            <span class="text-[11px] tracking-[0.12em] text-stoneText block">${escapeHtml(trkText('trk_weather_label'))}</span>
-            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-              ${HKO_WEATHERS.map(w => {
-                const sel = w.id === d.weatherId;
-                return `
-                  <button type="button" data-action="track-weather" data-id="${w.id}" aria-pressed="${sel ? 'true' : 'false'}" class="flex items-start gap-2 text-left px-3 py-2.5 rounded-sm border transition-colors cursor-pointer ${sel ? 'bg-charcoal text-linen border-charcoal' : 'bg-linen border-[#D5D2CA] text-charcoal hover:bg-linenDark/60'}">
-                    ${trkWeatherIconSvg(w.id)}
-                    <span class="min-w-0">
-                      <span class="block text-[11px] sm:text-xs font-medium leading-snug">${escapeHtml(isEn ? w.nameEn : w.name)}</span>
-                      ${isEn ? '' : `<span class="block text-[10px] mt-0.5 leading-snug ${sel ? 'text-linen/70' : 'text-stoneText'}">${escapeHtml(w.desc)}</span>`}
-                    </span>
-                  </button>
-                `;
-              }).join('')}
-            </div>
-          </div>
+          ${trkWeatherSectionHtml()}
 
           ${isEn && trkText('trk_probe_note') ? `<p class="text-[11px] text-woodWarm">${escapeHtml(trkText('trk_probe_note'))}</p>` : ''}
 
@@ -6092,7 +6368,28 @@
     function selectTrackWeather(id) {
       if (!HKO_WEATHERS.some(w => w.id === id)) return;
       trackState.draft.weatherId = id;
+      // 有實時天氣時，手動揀咗同實時對應唔同的情境＝手動更改，畫面會標明；揀返實時嗰個就取消標記
+      if (trackState.weatherLive) {
+        trackState.weatherManual = id !== trackState.weatherLive.weatherId;
+      }
       // 天氣改變會重新路由出題，選項索引歸零避免越界
+      trackState.draft.q1Idx = 0;
+      trackState.draft.q2Idx = 0;
+      renderTrackingBody();
+    }
+
+    // 實時卡上的「手動更改情境」：切去手動格（保留目前情境選取），並標明為手動
+    function setTrackWeatherManual() {
+      if (trackState.weatherLive) trackState.weatherManual = true;
+      renderTrackingBody();
+    }
+
+    // 手動模式下「改用實時天氣」：情境回到實時對應嗰個，取消手動標記
+    function useLiveTrackWeather() {
+      const live = trackState.weatherLive;
+      if (!live) return;
+      trackState.weatherManual = false;
+      trackState.draft.weatherId = live.weatherId;
       trackState.draft.q1Idx = 0;
       trackState.draft.q2Idx = 0;
       renderTrackingBody();
@@ -6229,6 +6526,15 @@
           xu_pct: xushi.xuPct,
           shi_pct: xushi.shiPct,
           state_float: dampedFloat,
+          // 天文台實時讀數（管理員 Excel 用）：weather_id 存對應情境，呢度存返真實測站／溫度／濕度／更新時間；
+          // 用戶手動改咗情境都照存實時讀數，並以 weather_source 標明來源；未攞到實時天氣時為 null
+          weather_live: trackState.weatherLive ? {
+            station: trackState.weatherLive.stationZh,
+            temp: trackState.weatherLive.temp,
+            rh: trackState.weatherLive.rh,
+            updateTime: trackState.weatherLive.updateTime
+          } : null,
+          weather_source: trackState.weatherLive && !trackState.weatherManual ? 'live' : 'manual',
           baseline_scores: trackState.baselineScores,
           baseline_gender: trackState.baselineGender,
           q1_score: routed.q1.totalScore,
@@ -6419,6 +6725,9 @@
         case 'track-start': startTrackingCycle(); break;
         case 'track-new-cycle': startNewTrackCycle(); break;
         case 'track-weather': selectTrackWeather(el.getAttribute('data-id')); break;
+        case 'track-weather-manual': setTrackWeatherManual(); break;
+        case 'track-weather-auto': useLiveTrackWeather(); break;
+        case 'track-use-location': useMyLocationForWeather(); break;
         case 'track-q1-opt': selectTrackOption('Q1', Number(el.getAttribute('data-idx'))); break;
         case 'track-q2-opt': selectTrackOption('Q2', Number(el.getAttribute('data-idx'))); break;
         case 'track-tag': toggleTrackTag(el.getAttribute('data-tag')); break;
