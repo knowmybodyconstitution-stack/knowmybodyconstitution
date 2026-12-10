@@ -464,6 +464,15 @@
       >
         我的體質
       </button>
+      <button
+        type="button"
+        id="navTrackingBtn"
+        data-action="tracking"
+        data-i18n="nav_tracking"
+        class="text-[13px] font-medium tracking-[0.08em] text-woodWarm hover:opacity-65 transition-opacity py-2 whitespace-nowrap cursor-pointer"
+      >
+        30 天追蹤
+      </button>
       <a
         href="#booking-section"
         data-i18n="nav_booking"
@@ -577,6 +586,14 @@
         class="px-3 py-2.5 rounded-sm bg-linen border border-woodWarm/60 font-medium tracking-[0.06em] text-woodWarm hover:bg-linenDark transition-colors text-center cursor-pointer"
       >
         我的體質
+      </button>
+      <button
+        type="button"
+        data-action="tracking-mobile"
+        data-i18n="nav_tracking"
+        class="col-span-2 px-3 py-2.5 rounded-sm bg-linen border border-woodWarm/60 font-medium tracking-[0.06em] text-woodWarm hover:bg-linenDark transition-colors text-center cursor-pointer"
+      >
+        30 天追蹤
       </button>
     </div>
     <!-- 手機抽屜登入狀態區（由 JS 動態渲染，與頂欄登入狀態同步） -->
@@ -1180,6 +1197,40 @@
 
       <!-- 動態填入完整體質測評報告 -->
       <div id="myConstitutionViewBody"></div>
+    </div>
+  </section>
+
+  <!-- ==================== 30 天體質追蹤全版檢視區（每日打卡＋九軸走勢，需登入） ==================== -->
+  <section
+    id="trackingFullView"
+    aria-labelledby="trackingViewTitle"
+    class="hidden flex-1 w-full py-10 sm:py-16 bg-linen text-charcoal fade-in"
+  >
+    <div class="max-w-4xl mx-auto space-y-6 sm:space-y-8 bg-linen p-4 sm:p-8 rounded-sm">
+      <!-- 頂部標題與操作列 -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[#D5D2CA]">
+        <div class="space-y-1">
+          <p class="text-[10.5px] tracking-[0.22em] text-woodWarm uppercase">
+            30-DAY CONSTITUTION TRACKING · DAILY CHECK-IN
+          </p>
+          <h1 id="trackingViewTitle" data-i18n="trk_title" class="font-serif text-2xl sm:text-3xl font-normal tracking-[0.12em] text-charcoal">
+            30 天體質追蹤
+          </h1>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+          <button
+            type="button"
+            data-action="close-tracking"
+            data-i18n="my_modal_home"
+            class="px-3.5 py-2 rounded-sm border border-[#D5D2CA] bg-linenLight hover:bg-linenDark text-xs tracking-[0.06em] text-charcoal transition-colors cursor-pointer"
+          >
+            ← 返回主頁
+          </button>
+        </div>
+      </div>
+
+      <!-- 動態填入追蹤內容（開始流程／每日打卡／走勢圖／完成總結） -->
+      <div id="trackingViewBody"></div>
     </div>
   </section>
 
@@ -1829,6 +1880,55 @@
         nav_solar: '節氣調養',
         nav_my_constitution: '我的體質',
         nav_booking: '預約諮詢',
+        nav_tracking: '30 天追蹤',
+        trk_title: '30 天體質追蹤',
+        trk_loading: '載入中…',
+        trk_load_error: '載入追蹤紀錄失敗，請檢查網絡連線後再試。',
+        trk_retry: '重試',
+        trk_table_missing: '追蹤功能尚在準備中（資料表未建立），請稍後再試。',
+        trk_login_toast: '登入後即可開始 30 天體質追蹤',
+        trk_no_baseline_title: '先完成一次體質測評',
+        trk_no_baseline_body: '30 天追蹤會以您最近一次體質測評結果作為 Day 0 基線。您尚未有已儲存的測評紀錄，請先完成 29 題體質測試，登入狀態下結果會自動儲存。',
+        trk_stale_title: '基線結果已超過 14 天',
+        trk_stale_body: '為確保 Day 0 基線貼近您目前的身體狀態，開始追蹤前請先重新做一次體質測評。您最近一次測評日期為：',
+        trk_goto_quiz: '前往體質測評',
+        trk_start_title: '以最近一次測評為 Day 0 基線',
+        trk_start_body: '開始後基線會鎖定為以下這筆結果，追蹤期間即使重新測評，進行中的這一輪也不受影響；新一輪追蹤才會採用最新結果。',
+        trk_baseline_date: '基線測評日期',
+        trk_primary: '主體質',
+        trk_start_btn: '開始 30 天追蹤',
+        trk_progress: '已打卡 {done} / 30 次',
+        trk_today_done: '今日已完成打卡',
+        trk_today_done_body: '您今日的打卡已儲存，明天再繼續。以下為今日的辨證回饋與目前九軸狀態。',
+        trk_checkin_title: '今日打卡',
+        trk_weather_label: '今日天氣情境（Q0）',
+        trk_q3_label: 'Q3 · 昨晚至今日的行為回顧',
+        trk_tag_group_sleep: '睡眠',
+        trk_tag_group_diet: '飲食',
+        trk_tag_group_mood: '心情・運動',
+        trk_tag_none: '以上皆無',
+        trk_custom_label: '其他情況（自由填寫，系統會按關鍵字辨識）',
+        trk_custom_placeholder: '例如：飲咗涼茶、食咗火鍋、加班到好夜、去咗行山…',
+        trk_submit: '提交今日打卡',
+        trk_submitting: '儲存中…',
+        trk_submit_error: '儲存打卡失敗，請檢查網絡連線後再試。',
+        trk_feedback_title: '今日辨證回饋',
+        trk_scores_title: '九軸即時分數（0–100）',
+        trk_chart_title: '九軸走勢（Day 0 基線 → 目前）',
+        trk_chart_hint: '點選軸名可開關該軸曲線',
+        trk_history_title: '打卡紀錄',
+        trk_history_empty: '尚未有打卡紀錄。',
+        trk_probe_note: '',
+        trk_completed_title: '恭喜，您已完成 30 天追蹤',
+        trk_completed_body: '以下為 Day 0 基線與第 30 次打卡的九軸對照。體質會隨作息飲食持續演變，建議定期重新測評。',
+        trk_closed_loop: '閉環覆評一致性（MAE）',
+        trk_new_cycle_btn: '開始新一輪 30 天追蹤',
+        trk_day0_col: 'Day 0',
+        trk_day30_col: 'Day 30',
+        trk_change_col: '變化',
+        trk_disclaimer: '追蹤分數與回饋屬簡化篩查參考，並非臨床診斷；如有持續不適，請諮詢註冊中醫師。',
+        trk_xushi_label: '八綱虛實',
+        trk_axis_unit: '分',
         nav_login: '登入',
         nav_logout: '登出',
         my_modal_header: '我的體質基線檔案',
@@ -1889,6 +1989,55 @@
         nav_solar: 'Solar Terms',
         nav_my_constitution: 'My Profile',
         nav_booking: 'Consultation',
+        nav_tracking: '30-Day Tracking',
+        trk_title: '30-Day Constitution Tracking',
+        trk_loading: 'Loading…',
+        trk_load_error: 'Failed to load your tracking records. Please check your connection and try again.',
+        trk_retry: 'Retry',
+        trk_table_missing: 'Tracking is still being set up (data table not created yet). Please try again later.',
+        trk_login_toast: 'Sign in to start your 30-day constitution tracking',
+        trk_no_baseline_title: 'Complete an assessment first',
+        trk_no_baseline_body: 'The 30-day tracking uses your most recent constitution assessment as the Day 0 baseline. You have no saved assessment yet — please complete the 29-question assessment first; while signed in, your result is saved automatically.',
+        trk_stale_title: 'Your baseline result is over 14 days old',
+        trk_stale_body: 'To keep the Day 0 baseline close to your current state, please retake the assessment before starting tracking. Your most recent assessment was on:',
+        trk_goto_quiz: 'Go to Assessment',
+        trk_start_title: 'Start with your latest assessment as the Day 0 baseline',
+        trk_start_body: 'Once started, the baseline is locked to the result below. Retaking the assessment mid-cycle will not change this round; only a new round uses the latest result.',
+        trk_baseline_date: 'Baseline assessment date',
+        trk_primary: 'Primary constitution',
+        trk_start_btn: 'Start 30-Day Tracking',
+        trk_progress: '{done} / 30 check-ins completed',
+        trk_today_done: 'Today\u2019s check-in is done',
+        trk_today_done_body: 'Your check-in for today has been saved. Come back tomorrow to continue. Below is today\u2019s feedback and your current nine-axis state.',
+        trk_checkin_title: 'Today\u2019s Check-in',
+        trk_weather_label: 'Today\u2019s Weather Scenario (Q0)',
+        trk_q3_label: 'Q3 · Behaviour review (last night to today)',
+        trk_tag_group_sleep: 'Sleep',
+        trk_tag_group_diet: 'Diet',
+        trk_tag_group_mood: 'Mood & Exercise',
+        trk_tag_none: 'None of the above',
+        trk_custom_label: 'Anything else (free text — matched by keywords)',
+        trk_custom_placeholder: 'e.g. had herbal tea, hotpot, worked late, went hiking…',
+        trk_submit: 'Submit Today\u2019s Check-in',
+        trk_submitting: 'Saving…',
+        trk_submit_error: 'Failed to save your check-in. Please check your connection and try again.',
+        trk_feedback_title: 'Today\u2019s Feedback',
+        trk_scores_title: 'Current Nine-Axis Scores (0–100)',
+        trk_chart_title: 'Nine-Axis Trend (Day 0 Baseline → Now)',
+        trk_chart_hint: 'Tap an axis name to show or hide its line',
+        trk_history_title: 'Check-in History',
+        trk_history_empty: 'No check-ins yet.',
+        trk_probe_note: 'Note: Daily probe questions (Q1/Q2) are currently available in Chinese only.',
+        trk_completed_title: 'Congratulations — you completed 30 days of tracking',
+        trk_completed_body: 'Below is the nine-axis comparison between your Day 0 baseline and your 30th check-in. Constitutions keep evolving with lifestyle, so periodic reassessment is recommended.',
+        trk_closed_loop: 'Closed-loop consistency (MAE)',
+        trk_new_cycle_btn: 'Start a New 30-Day Round',
+        trk_day0_col: 'Day 0',
+        trk_day30_col: 'Day 30',
+        trk_change_col: 'Change',
+        trk_disclaimer: 'Tracking scores and feedback are a simplified screening reference, not a clinical diagnosis. For persistent symptoms, please consult a registered Chinese medicine practitioner.',
+        trk_xushi_label: 'Xu–Shi Pattern',
+        trk_axis_unit: ' pts',
         nav_login: 'Sign In',
         nav_logout: 'Sign Out',
         my_modal_header: 'My Constitution Profile',
@@ -2485,6 +2634,10 @@
       if (myFullView && !myFullView.classList.contains('hidden')) {
         renderFullViewBody();
       }
+      const trackView = document.getElementById('trackingFullView');
+      if (trackView && !trackView.classList.contains('hidden') && trackState.phase !== 'loading') {
+        renderTrackingBody();
+      }
       renderAuthUI();
       const authModalEl = document.getElementById('authModal');
       if (authModalEl && !authModalEl.classList.contains('hidden')) {
@@ -2652,6 +2805,7 @@
     }
 
     function openMyConstitutionView() {
+      closeTrackingView();
       const fullView = document.getElementById('myConstitutionFullView');
       const heroSec = document.getElementById('top');
       const mainSec = document.getElementById('mainEditorialSections');
@@ -3671,6 +3825,12 @@
               If you choose to create a member account, we collect your <strong>email address</strong> and, if you provide one, a display name, together with the constitution assessment records you generate while signed in (primary constitution, nine-axis scores, your answers, the language used, and the date of each assessment). Account authentication is handled by our authentication provider (Supabase); your password is stored only in encrypted form by that provider and is never visible to us in plain text. This data is used solely to let you sign in, view your own past assessment records, and — in future — manage bookings linked to your account. It is never sold or shared with third parties for marketing. Your account data and saved records are retained for as long as your account exists. You may request deletion of your account and all associated records at any time by emailing <a class="underline underline-offset-4 text-charcoal" href="mailto:knowmybodyconstitution@gmail.com">knowmybodyconstitution@gmail.com</a>; we will complete the deletion within a reasonable time and confirm by email. Using an account is entirely optional — the assessment and all site content remain fully available without signing in, in which case no account data is collected.
             </p>
           </div>
+          <div class="space-y-1.5">
+            <h4 class="font-medium text-charcoal">8. 30-Day Tracking &amp; Daily Check-in Records</h4>
+            <p>
+              If you sign in and use the 30-day constitution tracking feature, we additionally collect your <strong>daily check-in records</strong>: the date of each check-in, the daily probe questions shown to you and your answers, the behaviour tags and any free-text notes you enter, the weather scenario you select, and the nine-axis scores and changes calculated from them, together with the assessment record used as your Day 0 baseline. This data is used solely to operate the tracking feature — generating your daily questions, score trends, and feedback — and for the site operator to maintain and improve the service. Check-in records are stored in the same account database (Supabase) and are visible only to you when signed in; they are never sold or shared with third parties for marketing. Your check-in records are retained for as long as your account exists. You may request deletion of your check-in records, or of your account together with all associated records, at any time by emailing <a class="underline underline-offset-4 text-charcoal" href="mailto:knowmybodyconstitution@gmail.com">knowmybodyconstitution@gmail.com</a>; we will complete the deletion within a reasonable time and confirm by email. Tracking requires an account — without signing in, no check-in records are created or stored.
+            </p>
+          </div>
         `;
       } else {
         titleEl.textContent = '私隱政策聲明';
@@ -3720,6 +3880,12 @@
             <h4 class="font-medium text-charcoal">七、登入帳號與已儲存的測評紀錄</h4>
             <p>
               如您選擇註冊顧客帳號，我們會收集您的<strong>電郵地址</strong>，以及您有提供的顯示名稱，並儲存您在登入狀態下每次完成體質測評的紀錄（包括主體質、九軸分數、您的作答、作答時所用語言及測評日期）。帳號認證由我們的認證服務供應商（Supabase）處理，您的密碼只會以加密形式儲存於該供應商，我們不會接觸到您的明文密碼。上述資料只會用於讓您登入帳號、翻查您本人的歷次測評紀錄，以及日後管理與帳號綁定的預約，絕不會出售或提供予第三方作市場推廣用途。您的帳號資料與測評紀錄會保存至帳號刪除為止；您可隨時電郵至 <a class="underline underline-offset-4 text-charcoal" href="mailto:knowmybodyconstitution@gmail.com">knowmybodyconstitution@gmail.com</a> 要求刪除帳號及全部相關紀錄，我們會在合理時間內完成刪除並以電郵確認。註冊帳號純屬自願——即使不登入，您仍可完整使用本網站的測評與所有內容，該情況下我們不會收集任何帳號資料。
+            </p>
+          </div>
+          <div class="space-y-1.5">
+            <h4 class="font-medium text-charcoal">八、30 天追蹤與每日打卡紀錄</h4>
+            <p>
+              如您登入並使用「30 天體質追蹤」功能，我們會額外收集您的<strong>每日打卡紀錄</strong>：包括每次打卡的日期、當日向您顯示的探針題目與您的作答、您選取的行為標籤與自由填寫的文字、您選取的天氣情境，以及由此計算出的九軸分數與變動，並會記錄作為 Day 0 基線的那一筆測評紀錄。上述資料只會用於運作追蹤功能——為您產生每日題目、分數走勢與辨證回饋——以及供營運者維護與改進服務。打卡紀錄儲存於同一個帳號資料庫（Supabase），只有您本人在登入後才可查閱，絕不會出售或提供予第三方作市場推廣用途。您的打卡紀錄會保存至帳號刪除為止；您可隨時電郵至 <a class="underline underline-offset-4 text-charcoal" href="mailto:knowmybodyconstitution@gmail.com">knowmybodyconstitution@gmail.com</a> 要求刪除打卡紀錄，或刪除帳號連同全部相關紀錄，我們會在合理時間內完成刪除並以電郵確認。追蹤功能必須登入才可使用——不登入的情況下，我們不會建立或儲存任何打卡紀錄。
             </p>
           </div>
         `;
@@ -4643,6 +4809,1474 @@
       }
     }
 
+    // ==================== 30 天體質追蹤引擎（由 V3.2 原型移植為原生 JS） ====================
+    // 只移植原型獨有的引擎：探針池、路由評分、原子標籤、天氣情境、阻尼器、虛實比、閉環反推。
+    // 30 題問卷與計分直接重用網站現有 QUESTIONNAIRE_30／computeQuestionnaireScores／AXES（與原型同一套，唔複製）。
+    // 追蹤紀錄只存 Supabase daily_checkins，唔設 localStorage 後備，唔附帶任何示範數據。
+
+    const TRK_AXIS_META = {
+      '平和質': { short: '平和', color: '#2E7D5B' },
+      '氣虛質': { short: '氣虛', color: '#D97706' },
+      '陽虛質': { short: '陽虛', color: '#2563EB' },
+      '陰虛質': { short: '陰虛', color: '#DC2626' },
+      '痰濕質': { short: '痰濕', color: '#0D9488' },
+      '濕熱質': { short: '濕熱', color: '#EA580C' },
+      '血瘀質': { short: '血瘀', color: '#7C3AED' },
+      '氣鬱質': { short: '氣鬱', color: '#6366F1' },
+      '特稟質': { short: '特稟', color: '#64748B' }
+    };
+
+    const HKO_WEATHERS = [
+      {
+        id: 'east_cool', name: '偏東風微涼 (21°C, RH 78%)', nameEn: 'Easterly Breeze, Cool (21°C, RH 78%)', temp: 21, rh: 78, tag: 'COOL',
+        deltas: { '痰濕質': 0.5, '陽虛質': 0.5 },
+        desc: '香港典型偏東海風，濕涼微增，輕度考驗脾腎陽氣與肺衛'
+      },
+      {
+        id: 'autumn_clear', name: '秋高氣爽 (23°C, RH 58%)', nameEn: 'Clear Autumn Day (23°C, RH 58%)', temp: 23, rh: 58, tag: 'DRY',
+        deltas: { '平和質': 1.0, '痰濕質': -0.5, '陰虛質': 0.5 },
+        desc: '晴爽乾燥，有利化濕舒氣，惟陰虛者需留意上焦口咽微燥'
+      },
+      {
+        id: 'partly_cloudy', name: '晴間多雲 (24°C, RH 66%)', nameEn: 'Partly Cloudy (24°C, RH 66%)', temp: 24, rh: 66, tag: 'CLEAR',
+        deltas: { '平和質': 0.5 },
+        desc: '溫濕度適中，三焦氣機升降平穩'
+      },
+      {
+        id: 'humid_fog', name: '回南天潮濕大霧 (25°C, RH 94%)', nameEn: 'Humid Southerly Fog (25°C, RH 94%)', temp: 25, rh: 94, tag: 'HUMID',
+        deltas: { '痰濕質': 2.5, '濕熱質': 1.0, '平和質': -1.0 },
+        desc: '高濕大霧外濕困阻足太陰脾經，易致舌苔微黏、頭重眼瞓與便黏'
+      },
+      {
+        id: 'sea_drizzle', name: '海風潮濕微雨 (21°C, RH 88%)', nameEn: 'Sea Breeze Drizzle (21°C, RH 88%)', temp: 21, rh: 88, tag: 'HUMID_COOL',
+        deltas: { '痰濕質': 2.0, '陽虛質': 0.5, '平和質': -1.0 },
+        desc: '濕涼交錯，外濕易困中焦並微遏下焦腎陽'
+      },
+      {
+        id: 'north_cold', name: '轉吹北風驟冷 (17°C, RH 65%)', nameEn: 'Northerly Cold Snap (17°C, RH 65%)', temp: 17, rh: 65, tag: 'COLD',
+        deltas: { '陽虛質': 2.0, '血瘀質': 0.5, '平和質': -0.5 },
+        desc: '氣溫驟降寒主收引，重點觀察手腳背脊與胃腹耐寒力'
+      }
+    ];
+
+    const ATOMIC_TAGS = {
+      sleep: [
+        { tag: '早睡', en: 'Early Night', polarity: 'pos', deltas: { '陰虛質': -2.0, '氣虛質': -1.5, '氣鬱質': -1.0, '平和質': 2.0 }, mer: '子時前入睡，養肝血、滋腎陰、復宗氣' },
+        { tag: '熬夜', en: 'Late Night', polarity: 'neg', deltas: { '陰虛質': 3.0, '氣虛質': 2.0, '濕熱質': 1.0, '平和質': -2.0 }, mer: '暗耗心腎陰津，虛火上浮耗傷元氣' }
+      ],
+      diet: [
+        { tag: '煎炸', en: 'Fried Food', polarity: 'neg', deltas: { '濕熱質': 2.5, '痰濕質': 2.0, '陰虛質': 1.0, '平和質': -1.5 }, mer: '油膩燥熱困阻脾胃生痰濕，積熱下趨大腸' },
+        { tag: '辛辣', en: 'Spicy Food', polarity: 'neg', deltas: { '陰虛質': 2.0, '濕熱質': 2.0, '氣鬱質': 0.5, '平和質': -1.5 }, mer: '辛溫走竄劫津傷陰，助肺胃燥火' },
+        { tag: '飲酒', en: 'Alcohol', polarity: 'neg', deltas: { '濕熱質': 3.0, '痰濕質': 1.5, '氣鬱質': -0.5, '平和質': -1.5 }, mer: '酒性大熱大濕，濕熱上攻清竅、下注膀胱' },
+        { tag: '凍飲', en: 'Iced Drinks', polarity: 'neg', deltas: { '陽虛質': 2.5, '痰濕質': 1.5, '氣鬱質': 0.5, '平和質': -1.5 }, mer: '寒涼直中脾胃，遏傷中焦脾陽與下焦腎陽' },
+        { tag: '少菜', en: 'Few Vegetables', polarity: 'neg', deltas: { '濕熱質': 2.0, '陰虛質': 1.0, '平和質': -1.0 }, mer: '膳食清潤與纖維不足，腸腑通降偏緩生內熱' },
+        { tag: '多菜', en: 'More Vegetables', polarity: 'pos', deltas: { '濕熱質': -2.0, '痰濕質': -1.5, '陰虛質': -0.5, '平和質': 1.5 }, mer: '清潤通腑，導胃腸積熱與濕濁下行' }
+      ],
+      moodSport: [
+        { tag: '運動', en: 'Exercise', polarity: 'pos', deltas: { '氣鬱質': -3.0, '陽虛質': -2.0, '痰濕質': -1.5, '血瘀質': -1.0, '平和質': 2.0 }, mer: '動則生陽，振奮督脈陽氣，疏肝行血化濕' },
+        { tag: '谷氣', en: 'Stressed / Frustrated', polarity: 'neg', deltas: { '氣鬱質': 3.5, '濕熱質': 1.0, '痰濕質': 0.5, '平和質': -2.0 }, mer: '情志拂鬱肝失疏泄，氣鬱化火乘脾' }
+      ]
+    };
+
+    const ALL_ATOMIC_MAP = [...ATOMIC_TAGS.sleep, ...ATOMIC_TAGS.diet, ...ATOMIC_TAGS.moodSport]
+      .reduce((acc, item) => ({ ...acc, [item.tag]: item }), {});
+
+    const CUSTOM_KEYWORD_RULES = [
+      { kw: ['涼茶', '廿四味', '龜苓膏', '寒涼'], label: '苦寒涼茶', deltas: { '陽虛質': 2.5, '濕熱質': -1.5, '氣虛質': 1.0, '平和質': -1.0 }, mer: '苦寒直折雖暫降標熱，惟易遏傷脾腎陽氣' },
+      { kw: ['火鍋', '打邊爐', '燒烤', '麻辣'], label: '溫燥火鍋', deltas: { '濕熱質': 2.5, '陰虛質': 2.0, '痰濕質': 1.0, '平和質': -1.5 }, mer: '辛熱濃湯助長胃腸濕熱並耗傷肺胃津液' },
+      { kw: ['榴槤', '芒果', '甜品', '糖水', '奶茶'], label: '甜膩助濕', deltas: { '痰濕質': 2.0, '濕熱質': 1.5, '平和質': -1.0 }, mer: '甘甜厚味困脾生痰助濕' },
+      { kw: ['加班', '趕工', '開會', '壓力'], label: '勞神加班', deltas: { '氣鬱質': 2.0, '氣虛質': 1.5, '陰虛質': 1.0, '平和質': -1.5 }, mer: '勞神過度暗耗心脾氣血，肝氣鬱結' },
+      { kw: ['行山', '跑步', '游水', '八段錦', '拉筋'], label: '導引運動', deltas: { '氣鬱質': -2.0, '陽虛質': -1.5, '血瘀質': -1.0, '平和質': 1.5 }, mer: '舒筋活絡、宣暢三焦氣機' },
+      { kw: ['麥冬', '陳皮', '薏米', '湯水'], label: '清潤食療', deltas: { '陰虛質': -1.5, '痰濕質': -1.5, '平和質': 1.0 }, mer: '輕清食療潤燥健脾化濕' }
+    ];
+
+    const LOCUS_LABELS = {
+      mouth: '口舌津液',
+      stool: '大便腑氣',
+      urine: '小便氣化',
+      tongue_face: '舌苔面油',
+      throat_eye: '咽目清竅',
+      sleep: '夜間睡眠',
+      energy: '白天精力',
+      mood_rib: '情志兩脇',
+      limb_warmth: '肢背寒熱',
+      waist_belly: '胃腹腰膝',
+      head_appetite: '頭身胃口',
+      allergy_stasis: '鼻敏血絡'
+    };
+
+    const trkOpt = (label, sub, deltas, mer, abnormal) => ({ label, sub, deltas, mer, abnormal: abnormal || null });
+
+    // 26 題單軸探針池（12 部位 × L1/L2/L3 鑽取），題目與選項第一期只出中文
+    const PROBE_POOL = [
+      {
+        id: 'MOUTH_L1', slot: 'Q1', locus: 'mouth', level: 1,
+        prompt: '今朝起身口舌感覺？',
+        axes: { '陰虛質': 1.0, '濕熱質': 0.5 },
+        causalTags: ['熬夜', '辛辣', '少菜'], weatherTags: ['DRY'],
+        options: [
+          trkOpt('清爽潤澤', '上焦津液充足', { '陰虛質': -1.5, '濕熱質': -1.0, '平和質': 1.0 }, '上焦心肺津液調勻潤澤'),
+          trkOpt('略乾', '輕度陰津微耗', { '陰虛質': 1.5, '平和質': -0.5 }, '手少陰心經與肺衛津液微耗', 'dry'),
+          trkOpt('明顯口乾', '陰液虧燥生熱', { '陰虛質': 3.0, '濕熱質': 1.0, '平和質': -1.5 }, '足少陰腎陰與胃津明顯虧燥', 'dry')
+        ]
+      },
+      {
+        id: 'MOUTH_L2', slot: 'Q1', locus: 'mouth', level: 2, reqAbn: ['dry'],
+        prompt: '今朝口乾定口苦微黏？',
+        axes: { '陰虛質': 0.9, '濕熱質': 0.9 },
+        causalTags: ['熬夜', '煎炸', '飲酒', '辛辣'], weatherTags: ['DRY', 'HUMID'],
+        options: [
+          trkOpt('純口乾無黏', '屬陰虛燥熱（非濕熱）', { '陰虛質': 2.5, '濕熱質': -0.5, '平和質': -1.0 }, '燥濕分流：純屬心腎陰津暗耗，無中焦濕濁', 'dry'),
+          trkOpt('口苦微黏', '屬膽胃濕熱上蒸', { '濕熱質': 2.5, '痰濕質': 1.5, '平和質': -1.0 }, '足少陽膽經與脾胃濕熱上泛於口', 'sticky'),
+          trkOpt('潤返清爽', '燥熱已退津液回潤', { '陰虛質': -2.0, '濕熱質': -1.5, '平和質': 1.5 }, '上中二焦津氣恢復清爽')
+        ]
+      },
+      {
+        id: 'MOUTH_L3', slot: 'Q1', locus: 'mouth', level: 3, reqAbn: ['dry', 'sticky'],
+        prompt: '今朝口乾比尋日點？',
+        axes: { '陰虛質': 1.0, '濕熱質': 0.4 },
+        causalTags: ['早睡', '多菜', '熬夜'], weatherTags: ['DRY', 'CLEAR'],
+        options: [
+          trkOpt('潤返清爽', '津液完全回潤', { '陰虛質': -2.5, '濕熱質': -1.0, '平和質': 1.5 }, '心腎陰津得養顯著回潤'),
+          trkOpt('冇咁乾', '較昨日明顯減輕', { '陰虛質': -1.5, '濕熱質': -0.5, '平和質': 1.0 }, '上焦燥象較昨日緩和'),
+          trkOpt('差唔多略乾', '維持微燥不重罰', { '陰虛質': 0.5 }, '上焦仍見微燥底色，維持當前負荷', 'dry'),
+          trkOpt('更乾', '陰津續耗虛火升', { '陰虛質': 2.5, '濕熱質': 1.0, '平和質': -1.5 }, '連日耗損致陰虛燥熱遞增', 'dry')
+        ]
+      },
+      {
+        id: 'STOOL_L1', slot: 'Q1', locus: 'stool', level: 1,
+        prompt: '今朝大便質地情況？',
+        axes: { '濕熱質': 0.9, '痰濕質': 0.8, '陽虛質': 0.6 },
+        causalTags: ['煎炸', '辛辣', '飲酒', '凍飲', '少菜', '多菜'], weatherTags: ['HUMID'],
+        options: [
+          trkOpt('成形順暢', '脾運與大腸傳導正常', { '濕熱質': -2.0, '痰濕質': -1.5, '陽虛質': -0.5, '平和質': 1.5 }, '足陽明胃腸通降有序'),
+          trkOpt('偏軟略散', '脾陽運化稍弱夾寒濕', { '陽虛質': 2.0, '氣虛質': 1.0, '痰濕質': 1.0, '平和質': -1.0 }, '足太陰脾陽偏弱，水穀運化略散', 'loose'),
+          trkOpt('黏馬桶', '脾胃濕熱下注大腸', { '濕熱質': 2.5, '痰濕質': 2.5, '平和質': -1.5 }, '濕熱蘊結腸道，穢濁黏滯難爽', 'sticky'),
+          trkOpt('偏乾結', '腸燥津虧或少菜積熱', { '陰虛質': 2.0, '濕熱質': 1.5, '平和質': -1.0 }, '手陽明大腸津虧燥結', 'dry_stool')
+        ]
+      },
+      {
+        id: 'STOOL_L3_DAMP', slot: 'Q1', locus: 'stool', level: 3, reqAbn: ['sticky', 'dry_stool'],
+        prompt: '今朝大便黏滯比尋日點？',
+        axes: { '濕熱質': 1.0, '痰濕質': 0.9 },
+        causalTags: ['多菜', '運動', '煎炸', '少菜'], weatherTags: ['HUMID', 'CLEAR'],
+        options: [
+          trkOpt('成形順暢', '腸道濕熱已清', { '濕熱質': -2.5, '痰濕質': -2.0, '平和質': 1.5 }, '大腸濕濁消退，傳導恢復順暢'),
+          trkOpt('冇咁黏', '濕滯較昨日減輕', { '濕熱質': -1.5, '痰濕質': -1.5, '平和質': 1.0 }, '中下焦濕熱漸化'),
+          trkOpt('仍微黏', '餘濕未盡維持負荷', { '濕熱質': 0.5, '痰濕質': 0.5 }, '腸腑餘濕猶存', 'sticky'),
+          trkOpt('更黏滯', '濕熱膠結加重', { '濕熱質': 2.5, '痰濕質': 2.5, '平和質': -1.5 }, '濕熱下注加劇', 'sticky')
+        ]
+      },
+      {
+        id: 'STOOL_L3_COLD', slot: 'Q1', locus: 'stool', level: 3, reqAbn: ['loose'],
+        prompt: '今朝大便成形比尋日點？',
+        axes: { '陽虛質': 1.0, '氣虛質': 0.6 },
+        causalTags: ['凍飲', '早睡', '運動'], weatherTags: ['COLD', 'COOL'],
+        options: [
+          trkOpt('恢復成形', '脾陽回暖運化轉健', { '陽虛質': -2.0, '氣虛質': -1.0, '痰濕質': -1.0, '平和質': 1.5 }, '中焦脾陽復振，傳化成形'),
+          trkOpt('仍略散', '脾運尚弱維持觀察', { '陽虛質': 0.8, '痰濕質': 0.5 }, '脾氣升清尚緩', 'loose'),
+          trkOpt('水樣爛散', '寒濕困脾陽氣受遏', { '陽虛質': 3.0, '痰濕質': 2.0, '氣虛質': 1.5, '平和質': -2.0 }, '寒濕直中太陰，清濁不分', 'loose')
+        ]
+      },
+      {
+        id: 'URINE_L1', slot: 'Q1', locus: 'urine', level: 1,
+        prompt: '今朝小便顏色感覺？',
+        axes: { '濕熱質': 1.0, '陰虛質': 0.6 },
+        causalTags: ['煎炸', '辛辣', '飲酒', '少菜', '熬夜'], weatherTags: ['DRY', 'HUMID'],
+        options: [
+          trkOpt('清長不黃', '膀胱氣化清利', { '濕熱質': -2.0, '陰虛質': -1.0, '平和質': 1.0 }, '足太陽膀胱經氣化通調無熱'),
+          trkOpt('略偏黃', '下焦微熱或津少', { '濕熱質': 1.5, '陰虛質': 1.0, '平和質': -0.5 }, '小腸與膀胱微有鬱熱', 'yellow_urine'),
+          trkOpt('深黃微熱', '下焦濕熱明顯', { '濕熱質': 3.0, '陰虛質': 1.5, '平和質': -1.5 }, '濕熱下注膀胱，氣化熱迫', 'yellow_urine')
+        ]
+      },
+      {
+        id: 'URINE_L2', slot: 'Q2', locus: 'urine', level: 2,
+        prompt: '今日小便量同夜尿情況？',
+        axes: { '陽虛質': 0.9, '濕熱質': 0.7 },
+        causalTags: ['凍飲', '飲酒', '熬夜'], weatherTags: ['COLD', 'COOL'],
+        options: [
+          trkOpt('正常無夜尿', '腎與膀胱固攝正常', { '陽虛質': -1.5, '濕熱質': -1.0, '平和質': 1.0 }, '下焦腎氣固攝與氣化正常'),
+          trkOpt('量少偏黃', '陰津不足夾內熱', { '濕熱質': 2.0, '陰虛質': 1.5, '平和質': -1.0 }, '津液偏虧兼下焦鬱熱', 'yellow_urine'),
+          trkOpt('清長或夜尿', '腎陽溫煦固攝偏弱', { '陽虛質': 2.5, '氣虛質': 1.0, '平和質': -1.0 }, '下焦腎陽偏虛，蒸騰固攝稍弱', 'cold_urine')
+        ]
+      },
+      {
+        id: 'TONGUE_L1', slot: 'Q1', locus: 'tongue_face', level: 1,
+        prompt: '今朝舌苔觀感點樣？',
+        axes: { '痰濕質': 1.0, '濕熱質': 0.8 },
+        causalTags: ['煎炸', '飲酒', '凍飲'], weatherTags: ['HUMID', 'HUMID_COOL'],
+        options: [
+          trkOpt('薄白清爽', '胃氣清和無濕濁', { '痰濕質': -1.5, '濕熱質': -1.5, '平和質': 1.0 }, '中焦脾胃清和，無濕濁上泛'),
+          trkOpt('薄白微黏', '外濕或輕微痰濕困脾', { '痰濕質': 2.0, '平和質': -0.5 }, '足太陰脾經受輕度濕困', 'greasy_tongue'),
+          trkOpt('厚膩或微黃', '中焦濕熱痰濁蘊結', { '濕熱質': 2.5, '痰濕質': 2.5, '平和質': -1.5 }, '脾胃濕熱熏蒸於舌面', 'greasy_tongue')
+        ]
+      },
+      {
+        id: 'FACE_L1', slot: 'Q1', locus: 'tongue_face', level: 1,
+        prompt: '今朝面油同眼浮腫感？',
+        axes: { '濕熱質': 0.9, '痰濕質': 0.9, '陽虛質': 0.4 },
+        causalTags: ['煎炸', '辛辣', '熬夜', '飲酒'], weatherTags: ['HUMID'],
+        options: [
+          trkOpt('清爽不腫', '水液代謝順暢', { '濕熱質': -1.5, '痰濕質': -1.5, '平和質': 1.0 }, '肺脾腎三焦水液輸布正常'),
+          trkOpt('面鼻微油', '濕熱循陽明經上蒸', { '濕熱質': 2.0, '痰濕質': 1.0, '平和質': -0.5 }, '足陽明胃經濕熱熏蒸頭面', 'oily_face'),
+          trkOpt('眼微浮腫', '水濕內停脾運稍緩', { '痰濕質': 2.5, '陽虛質': 1.0, '平和質': -1.0 }, '脾虛水濕泛溢於眼瞼胞絡', 'edema_face')
+        ]
+      },
+      {
+        id: 'EYE_L1', slot: 'Q1', locus: 'throat_eye', level: 1,
+        prompt: '今朝眼乾或眼紅情況？',
+        axes: { '陰虛質': 0.9, '氣鬱質': 0.6, '濕熱質': 0.5 },
+        causalTags: ['熬夜', '辛辣', '谷氣'], weatherTags: ['DRY'],
+        options: [
+          trkOpt('明潤舒適', '肝血充足目竅得養', { '陰虛質': -1.5, '氣鬱質': -1.0, '平和質': 1.0 }, '肝開竅於目，肝血濡養充盈'),
+          trkOpt('眼略乾澀', '熬夜久視暗耗肝腎陰血', { '陰虛質': 2.0, '氣虛質': 0.5, '平和質': -0.5 }, '肝腎陰血微虧，目失濡潤', 'dry_eye'),
+          trkOpt('眼紅微焫', '肝經鬱火或燥熱上攻', { '濕熱質': 2.0, '氣鬱質': 1.5, '陰虛質': 1.5, '平和質': -1.5 }, '足厥陰肝經風熱或虛火上炎', 'red_eye')
+        ]
+      },
+      {
+        id: 'THROAT_L1', slot: 'Q1', locus: 'throat_eye', level: 1,
+        prompt: '今朝咽喉感覺點樣？',
+        axes: { '陰虛質': 0.8, '痰濕質': 0.8, '氣鬱質': 0.5 },
+        causalTags: ['煎炸', '辛辣', '熬夜'], weatherTags: ['DRY', 'HUMID'],
+        options: [
+          trkOpt('清爽舒適', '肺胃津氣清順', { '陰虛質': -1.0, '痰濕質': -1.0, '平和質': 1.0 }, '咽喉為肺胃之門戶，津氣清利'),
+          trkOpt('咽略乾癢', '肺腎陰燥或煎炸傷津', { '陰虛質': 2.0, '濕熱質': 1.0, '平和質': -1.0 }, '手太陰肺經與少陰咽乾少津', 'dry_throat'),
+          trkOpt('微有痰黏', '脾虛生痰上漬於肺', { '痰濕質': 2.5, '氣鬱質': 1.0, '平和質': -1.0 }, '痰氣交阻於咽喉氣道', 'phlegm_throat')
+        ]
+      },
+      {
+        id: 'SLEEP_L1', slot: 'Q2', locus: 'sleep', level: 1,
+        prompt: '尋晚入睡同睡眠深淺？',
+        axes: { '陰虛質': 0.9, '氣鬱質': 0.8, '氣虛質': 0.4 },
+        causalTags: ['熬夜', '谷氣', '早睡'], weatherTags: [],
+        options: [
+          trkOpt('易睡深沉', '心神安寧陽入於陰', { '陰虛質': -2.0, '氣鬱質': -1.5, '氣虛質': -1.0, '平和質': 1.5 }, '衛氣順入於陰，心腎相交安眠'),
+          trkOpt('難入睡', '心肝火旺或思慮鬱結', { '陰虛質': 2.0, '氣鬱質': 2.0, '平和質': -1.0 }, '心火偏亢或肝鬱擾神致入睡困難', 'poor_sleep'),
+          trkOpt('睡淺多夢', '肝血不足魂不守舍', { '氣鬱質': 1.5, '陰虛質': 1.5, '氣虛質': 1.0, '平和質': -1.0 }, '心脾氣血微虧，夜寐多夢易擾', 'poor_sleep')
+        ]
+      },
+      {
+        id: 'SLEEP_L2', slot: 'Q2', locus: 'sleep', level: 2, reqAbn: ['poor_sleep'],
+        prompt: '尋晚有冇夜睡早醒？',
+        axes: { '陰虛質': 1.0, '氣鬱質': 0.9 },
+        causalTags: ['熬夜', '谷氣', '早睡'], weatherTags: [],
+        options: [
+          trkOpt('一覺到天光', '肝腎陰血回充', { '陰虛質': -2.0, '氣鬱質': -2.0, '平和質': 1.5 }, '丑寅之交肝肺氣機交接順暢'),
+          trkOpt('半夜易醒', '陰虛內熱擾動心神', { '陰虛質': 2.0, '氣虛質': 1.0, '平和質': -1.0 }, '陰不斂陽，夜半神魂不安', 'poor_sleep'),
+          trkOpt('夜睡早醒', '心腎不交兼丑時肝鬱', { '陰虛質': 2.5, '氣鬱質': 2.5, '平和質': -1.5 }, '丑時（1-3點）足厥陰肝經鬱火早醒', 'poor_sleep')
+        ]
+      },
+      {
+        id: 'ENERGY_L1', slot: 'Q2', locus: 'energy', level: 1,
+        prompt: '今日白天精神耐力？',
+        axes: { '氣虛質': 1.0, '陽虛質': 0.6, '平和質': 0.5 },
+        causalTags: ['熬夜', '運動', '早睡'], weatherTags: ['HUMID', 'HUMID_COOL'],
+        options: [
+          trkOpt('精力充沛', '脾肺宗氣充盛', { '氣虛質': -2.0, '陽虛質': -1.0, '平和質': 1.5 }, '中焦氣血生化有源，清陽升發'),
+          trkOpt('午後微倦', '脾氣稍弱或熬夜耗氣', { '氣虛質': 2.0, '平和質': -0.5 }, '午後陽氣漸降，脾肺元氣微耗', 'fatigue'),
+          trkOpt('明顯疲乏', '元氣虧耗神疲乏力', { '氣虛質': 3.5, '陽虛質': 1.5, '平和質': -2.0 }, '脾肺氣虛失於充養四肢百骸', 'fatigue')
+        ]
+      },
+      {
+        id: 'ENERGY_L2', slot: 'Q2', locus: 'energy', level: 2, reqAbn: ['fatigue'],
+        prompt: '今日講嘢同活動夠氣嗎？',
+        axes: { '氣虛質': 1.0, '陽虛質': 0.5 },
+        causalTags: ['熬夜', '運動'], weatherTags: [],
+        options: [
+          trkOpt('中氣充足', '宗氣積於胸中充沛', { '氣虛質': -2.0, '平和質': 1.5 }, '手太陰肺經宗氣充盈'),
+          trkOpt('略懶言少氣', '中氣偏弱喜靜', { '氣虛質': 2.0, '平和質': -1.0 }, '脾肺氣虛，少氣懶言', 'fatigue'),
+          trkOpt('動則微喘', '氣虛及腎納氣稍弱', { '氣虛質': 3.0, '陽虛質': 1.5, '平和質': -1.5 }, '肺氣不足兼下焦攝納稍弱', 'fatigue')
+        ]
+      },
+      {
+        id: 'MOOD_L1', slot: 'Q2', locus: 'mood_rib', level: 1,
+        prompt: '今日情緒同兩脇感覺？',
+        axes: { '氣鬱質': 1.0, '陰虛質': 0.4 },
+        causalTags: ['谷氣', '運動', '熬夜'], weatherTags: ['HUMID_COOL'],
+        options: [
+          trkOpt('舒暢輕鬆', '肝氣條達氣機流暢', { '氣鬱質': -2.5, '平和質': 1.5 }, '足厥陰肝經疏泄暢達'),
+          trkOpt('略心煩', '肝心鬱熱微浮', { '氣鬱質': 2.0, '陰虛質': 1.0, '濕熱質': 0.5, '平和質': -1.0 }, '肝鬱微化心火，神志略煩', 'irritable'),
+          trkOpt('兩脇微悶', '典型肝經絡氣鬱滯', { '氣鬱質': 3.0, '痰濕質': 0.5, '平和質': -1.5 }, '足厥陰肝經布脇肋，氣滯絡悶', 'irritable')
+        ]
+      },
+      {
+        id: 'MOOD_L2', slot: 'Q2', locus: 'mood_rib', level: 2,
+        prompt: '今日肩頸緊繃或嘆氣？',
+        axes: { '氣鬱質': 1.0, '血瘀質': 0.6 },
+        causalTags: ['谷氣', '運動'], weatherTags: ['COLD', 'COOL'],
+        options: [
+          trkOpt('鬆弛自如', '少陽與太陽經筋舒展', { '氣鬱質': -2.0, '血瘀質': -1.0, '平和質': 1.0 }, '頸項少陽經筋氣血暢行'),
+          trkOpt('肩頸微緊', '久坐氣血微滯經筋', { '氣鬱質': 1.5, '血瘀質': 1.5, '平和質': -0.5 }, '久坐勞形致太陽少陽經筋拘緊', 'irritable'),
+          trkOpt('不自覺嘆氣', '胸脇氣機鬱滯善太息', { '氣鬱質': 3.0, '平和質': -1.5 }, '肝氣鬱結胸中，必賴太息以舒氣機', 'irritable')
+        ]
+      },
+      {
+        id: 'MOOD_L3', slot: 'Q2', locus: 'mood_rib', level: 3, reqAbn: ['irritable'],
+        prompt: '今日心煩悶感比尋日點？',
+        axes: { '氣鬱質': 1.0 },
+        causalTags: ['運動', '早睡', '谷氣'], weatherTags: ['CLEAR'],
+        options: [
+          trkOpt('舒暢晒', '鬱氣完全疏解', { '氣鬱質': -3.0, '陰虛質': -1.0, '平和質': 1.5 }, '肝經氣機豁然開朗'),
+          trkOpt('緩和咗', '氣鬱較昨日減輕', { '氣鬱質': -1.5, '平和質': 1.0 }, '疏泄漸復，胸脇轉鬆'),
+          trkOpt('仍微煩悶', '肝鬱持續需防化火', { '氣鬱質': 1.5, '濕熱質': 0.5, '平和質': -1.0 }, '肝氣未舒，鬱熱微蘊', 'irritable')
+        ]
+      },
+      {
+        id: 'WARMTH_L1', slot: 'Q2', locus: 'limb_warmth', level: 1,
+        prompt: '今日手腳同背脊暖度？',
+        axes: { '陽虛質': 1.0, '血瘀質': 0.4 },
+        causalTags: ['凍飲', '運動', '早睡'], weatherTags: ['COLD', 'COOL', 'HUMID_COOL'],
+        options: [
+          trkOpt('暖和舒適', '督脈與四末陽氣溫煦', { '陽虛質': -2.0, '血瘀質': -0.5, '平和質': 1.5 }, '督脈與足太陽膀胱經陽氣充盛'),
+          trkOpt('手腳微涼', '末梢陽氣敷布稍弱', { '陽虛質': 2.0, '氣鬱質': 0.5, '平和質': -0.5 }, '四末陽氣溫煦稍緩', 'chilly'),
+          trkOpt('背脊或手腳凍', '命門與衛陽明顯偏弱', { '陽虛質': 3.5, '血瘀質': 1.0, '平和質': -1.5 }, '背為陽中之陽，督脈溫煦不足', 'chilly')
+        ]
+      },
+      {
+        id: 'WARMTH_L2', slot: 'Q2', locus: 'limb_warmth', level: 2, reqAbn: ['chilly'],
+        prompt: '今日吹冷氣或涼風耐受？',
+        axes: { '陽虛質': 1.0, '氣虛質': 0.6, '特稟質': 0.3 },
+        causalTags: ['凍飲', '運動'], weatherTags: ['COLD', 'COOL'],
+        options: [
+          trkOpt('耐受正常', '衛表固密不畏風冷', { '陽虛質': -2.0, '氣虛質': -1.0, '平和質': 1.5 }, '衛陽固護肌表有力'),
+          trkOpt('吹風微縮', '衛氣稍弱遇涼敏感', { '陽虛質': 1.5, '氣虛質': 1.0, '平和質': -0.5 }, '肺衛溫分肉肥腠理之力稍弱', 'chilly'),
+          trkOpt('明顯怕冷', '陽虛外寒易侵', { '陽虛質': 3.0, '氣虛質': 1.0, '平和質': -1.5 }, '脾腎陽虛失於溫煦肌表', 'chilly')
+        ]
+      },
+      {
+        id: 'BELLY_L1', slot: 'Q2', locus: 'waist_belly', level: 1,
+        prompt: '今日胃腹怕冷或腰酸？',
+        axes: { '陽虛質': 1.0, '氣虛質': 0.5 },
+        causalTags: ['凍飲', '熬夜', '運動'], weatherTags: ['COLD', 'HUMID_COOL'],
+        options: [
+          trkOpt('都無舒適', '中焦脾陽與下焦腎府穩固', { '陽虛質': -2.0, '氣虛質': -0.5, '平和質': 1.0 }, '太陰脘腹與少陰腰府溫和舒適'),
+          trkOpt('胃腹怕冷', '寒飲或外涼直中脾胃', { '陽虛質': 2.5, '痰濕質': 1.0, '平和質': -1.0 }, '中焦太陰脾陽受寒邪所遏', 'cold_belly'),
+          trkOpt('腰膝微酸軟', '久坐熬夜損及下焦肝腎', { '陽虛質': 2.0, '陰虛質': 1.5, '氣虛質': 1.0, '平和質': -1.0 }, '腰為腎之府，下焦精氣微虧', 'sore_waist')
+        ]
+      },
+      {
+        id: 'HEAVY_L1', slot: 'Q2', locus: 'head_appetite', level: 1,
+        prompt: '今日頭身沉重感覺？',
+        axes: { '痰濕質': 1.0, '濕熱質': 0.6, '氣虛質': 0.4 },
+        causalTags: ['煎炸', '凍飲', '飲酒', '運動'], weatherTags: ['HUMID', 'HUMID_COOL'],
+        options: [
+          trkOpt('輕盈爽快', '清陽升發無濕困', { '痰濕質': -2.0, '濕熱質': -1.0, '平和質': 1.5 }, '清陽出上竅、實四肢，毫無濕遏'),
+          trkOpt('頭重眼瞓', '濕蒙清竅清陽不升', { '痰濕質': 2.5, '氣虛質': 1.0, '平和質': -1.0 }, '內外濕邪困阻脾經，清陽不升（頭重如裹）', 'heavy_body'),
+          trkOpt('四肢微重', '脾主四肢受濕氣困阻', { '痰濕質': 2.5, '濕熱質': 1.0, '平和質': -1.0 }, '濕性重濁流注四肢經絡', 'heavy_body')
+        ]
+      },
+      {
+        id: 'APPETITE_L1', slot: 'Q2', locus: 'head_appetite', level: 1,
+        prompt: '今日胃口同飯後腹脹？',
+        axes: { '痰濕質': 0.9, '氣虛質': 0.7, '氣鬱質': 0.6 },
+        causalTags: ['煎炸', '凍飲', '少菜', '多菜', '谷氣'], weatherTags: ['HUMID'],
+        options: [
+          trkOpt('開胃正常', '胃受納與脾運化健旺', { '痰濕質': -1.5, '氣虛質': -1.0, '氣鬱質': -1.0, '平和質': 1.0 }, '中焦脾升胃降樞機順暢'),
+          trkOpt('微飽少食', '濕困中焦納呆微飽', { '痰濕質': 2.0, '濕熱質': 1.0, '氣虛質': 1.0, '平和質': -1.0 }, '脾為濕困，受納腐熟減緩', 'bloated'),
+          trkOpt('飯後脘腹脹', '肝脾氣滯或食積不化', { '氣鬱質': 2.0, '痰濕質': 1.5, '氣虛質': 1.0, '平和質': -1.0 }, '木鬱乘土，中焦氣機壅滯作脹', 'bloated')
+        ]
+      },
+      {
+        id: 'HEAVY_L3', slot: 'Q2', locus: 'head_appetite', level: 3, reqAbn: ['heavy_body', 'bloated'],
+        prompt: '今日頭身重感比尋日點？',
+        axes: { '痰濕質': 1.0, '濕熱質': 0.5 },
+        causalTags: ['運動', '多菜', '早睡'], weatherTags: ['CLEAR', 'DRY', 'HUMID'],
+        options: [
+          trkOpt('輕盈返晒', '外內濕困完全消散', { '痰濕質': -2.5, '濕熱質': -1.5, '平和質': 1.5 }, '脾陽振奮化濕，清陽復升'),
+          trkOpt('減輕咗', '濕滯較昨日消減', { '痰濕質': -1.5, '平和質': 1.0 }, '中焦水濕漸化'),
+          trkOpt('仍頭重微睏', '濕氣留戀未淨', { '痰濕質': 1.5, '平和質': -0.5 }, '高濕或痰濁尚困太陰', 'heavy_body')
+        ]
+      },
+      {
+        id: 'NOSE_L1', slot: 'Q1', locus: 'allergy_stasis', level: 1,
+        prompt: '今朝鼻敏感或皮膚痕癢？',
+        axes: { '特稟質': 1.0, '陽虛質': 0.5, '氣虛質': 0.4 },
+        causalTags: ['凍飲', '飲酒', '辛辣'], weatherTags: ['COLD', 'COOL', 'HUMID'],
+        options: [
+          trkOpt('完全無', '肺衛固密腠理安和', { '特稟質': -0.5, '平和質': 0.5 }, '手太陰肺衛固密，無風邪引動'),
+          trkOpt('晨起微噴嚏', '衛陽稍弱遇涼鼻敏', { '特稟質': 2.5, '陽虛質': 1.0, '氣虛質': 1.0, '平和質': -0.5 }, '肺開竅於鼻，溫煦稍弱遇涼噴嚏', 'allergy'),
+          trkOpt('皮膚微痕', '風濕血熱微蘊肌表', { '特稟質': 2.5, '濕熱質': 1.0, '血瘀質': 0.5, '平和質': -1.0 }, '風濕熱邪微鬱湊理', 'allergy')
+        ]
+      }
+    ];
+
+    const PROBE_BY_ID = PROBE_POOL.reduce((acc, p) => ({ ...acc, [p.id]: p }), {});
+
+    // 多因子臨床效用評分 ＋ 因果追問 ＋ 防重複冷卻器（核心路由引擎，原型原樣移植）
+    // records 需為引擎格式：{ probe_ids, q3_tags, loci, abnormal_loci }
+    function scoreAndSelectQuestions(scoresInt, records, weatherObj) {
+      const last1 = records.length >= 1 ? records[records.length - 1] : null;
+      const last2 = records.length >= 2 ? records[records.length - 2] : null;
+      const last3 = records.length >= 3 ? records[records.length - 3] : null;
+      const recent4ProbeIds = records.slice(-4).flatMap(r => r.probe_ids || []);
+
+      const yestTags = (last1 && last1.q3_tags) || [];
+      const yestLoci = (last1 && last1.loci) || [];
+      const prev2Loci = (last2 && last2.loci) || [];
+      const prev3Loci = (last3 && last3.loci) || [];
+      const yestAbn = (last1 && last1.abnormal_loci) || {};
+
+      const daysSinceLocusAsked = {};
+      Object.keys(LOCUS_LABELS).forEach(loc => {
+        let dist = 99;
+        for (let i = records.length - 1; i >= 0; i--) {
+          if ((records[i].loci || []).includes(loc)) {
+            dist = records.length - i;
+            break;
+          }
+        }
+        daysSinceLocusAsked[loc] = dist;
+      });
+
+      const evaluated = PROBE_POOL.map(probe => {
+        let axisScore = 0;
+        Object.entries(probe.axes).forEach(([ax, w]) => {
+          if (ax === '平和質') return;
+          axisScore += Math.max(0, (scoresInt[ax] || 0) - 20) * w * 0.85;
+        });
+        axisScore = Math.round(axisScore);
+
+        const matchedCausal = probe.causalTags.filter(t => yestTags.includes(t));
+        const causalScore = matchedCausal.length > 0 ? (28 + Math.min(12, (matchedCausal.length - 1) * 12)) : 0;
+
+        const weatherMatched = probe.weatherTags.includes(weatherObj.tag) ||
+          (weatherObj.rh >= 85 && probe.weatherTags.includes('HUMID')) ||
+          (weatherObj.temp <= 20 && probe.weatherTags.includes('COLD'));
+        const weatherScore = weatherMatched ? 35 : 0;
+
+        const abnTypeAtLocus = yestAbn[probe.locus];
+        let drillScore = 0;
+        let canDrill = false;
+
+        if (probe.level === 1) {
+          drillScore = 8;
+        } else if (probe.reqAbn) {
+          if (abnTypeAtLocus && probe.reqAbn.includes(abnTypeAtLocus)) {
+            if (!prev2Loci.includes(probe.locus)) {
+              canDrill = true;
+              const hasRecoveryTag = yestTags.some(t => ['早睡', '多菜', '運動'].includes(t));
+              drillScore = (probe.level === 3 && hasRecoveryTag) ? 52 : 45;
+            } else {
+              drillScore = -80;
+            }
+          } else {
+            drillScore = -160;
+          }
+        } else if (probe.level === 2) {
+          drillScore = abnTypeAtLocus ? 32 : 4;
+        }
+
+        const dSince = daysSinceLocusAsked[probe.locus];
+        const freshnessScore = dSince >= 5 ? 18 : (dSince === 4 ? 10 : 0);
+
+        let cooldownPenalty = 0;
+        const cooldownReasons = [];
+
+        if (recent4ProbeIds.includes(probe.id)) {
+          cooldownPenalty += 200;
+          cooldownReasons.push('4天內已問同題(-200)');
+        }
+        if (yestLoci.includes(probe.locus)) {
+          if (canDrill && !recent4ProbeIds.includes(probe.id)) {
+            cooldownReasons.push('昨日異常觸發L2/L3遞進豁免');
+          } else {
+            cooldownPenalty += 120;
+            cooldownReasons.push('昨日剛問同部位(-120)');
+          }
+        } else if (prev2Loci.includes(probe.locus)) {
+          cooldownPenalty += 60;
+          cooldownReasons.push('前天問過同部位(-60)');
+        } else if (prev3Loci.includes(probe.locus)) {
+          cooldownPenalty += 25;
+          cooldownReasons.push('大前天問過(-25)');
+        }
+
+        const totalScore = axisScore + causalScore + weatherScore + drillScore + freshnessScore - cooldownPenalty;
+
+        return {
+          probe,
+          totalScore,
+          breakdown: {
+            axisScore,
+            causalScore,
+            matchedCausal,
+            weatherScore,
+            weatherMatched,
+            drillScore,
+            freshnessScore,
+            cooldownPenalty,
+            cooldownReasons
+          }
+        };
+      });
+
+      const q1Candidates = evaluated.filter(e => e.probe.slot === 'Q1').sort((a, b) => b.totalScore - a.totalScore);
+      const q2Candidates = evaluated.filter(e => e.probe.slot === 'Q2').sort((a, b) => b.totalScore - a.totalScore);
+
+      const chosenQ1 = q1Candidates[0];
+      const chosenQ2 = q2Candidates.find(c => c.probe.locus !== chosenQ1.probe.locus) || q2Candidates[0];
+
+      const coolingLoci = [
+        ...yestLoci.map(loc => ({ locus: loc, label: LOCUS_LABELS[loc], tag: '昨日已問 (-120分冷卻)' })),
+        ...prev2Loci.filter(l => !yestLoci.includes(l)).map(loc => ({ locus: loc, label: LOCUS_LABELS[loc], tag: '前日已問 (-60分冷卻)' }))
+      ];
+
+      return {
+        q1: chosenQ1,
+        q2: chosenQ2,
+        topQ1List: q1Candidates.slice(0, 4),
+        topQ2List: q2Candidates.slice(0, 4),
+        coolingLoci
+      };
+    }
+
+    // 非線性邊際阻尼器：分數越高越難再升、越低越難再跌
+    function applyMarginalDamping(currentVal, rawDelta, axis) {
+      if (!rawDelta || Math.abs(rawDelta) < 0.01) return currentVal;
+      let d = rawDelta;
+      if (axis === '平和質') {
+        if (rawDelta > 0 && currentVal > 68) d = rawDelta * Math.max(0.25, (95 - currentVal) / 27);
+        else if (rawDelta < 0 && currentVal < 36) d = rawDelta * Math.max(0.25, (currentVal - 15) / 21);
+        return Number(Math.min(92, Math.max(18, currentVal + d)).toFixed(2));
+      }
+      if (rawDelta > 0 && currentVal > 65) d = rawDelta * Math.max(0.22, (92 - currentVal) / 27);
+      else if (rawDelta < 0 && currentVal < 25) d = rawDelta * Math.max(0.22, (currentVal - 5) / 20);
+      return Number(Math.min(92, Math.max(5, currentVal + d)).toFixed(2));
+    }
+
+    // 閉環反推問卷：由當前動態分數反推一組問卷答案（與網站 QUESTIONNAIRE_30 同一題號空間；圖表呈現放第二期）
+    function deriveClosedLoopQuestionnaire(stateScores, baselineRaw, gender) {
+      const derivedRaw = { ...baselineRaw };
+      const derivedScores = {};
+
+      AXES.forEach(axis => {
+        const qs = QUESTIONNAIRE_30.filter(q => q.axis === axis && (q.g === 'ALL' || q.g === gender));
+        const nEff = qs.length;
+        let targetSum = Math.round(nEff + (stateScores[axis] / 100) * 4 * nEff);
+        targetSum = Math.max(nEff, Math.min(5 * nEff, targetSum));
+
+        const effVals = qs.map(q => {
+          const b = Number(baselineRaw[q.id] || 2);
+          return q.rev ? (6 - b) : b;
+        });
+        let curSum = effVals.reduce((a, b) => a + b, 0);
+        let guard = 0;
+        while (curSum !== targetSum && guard < 30) {
+          guard++;
+          if (curSum < targetSum) {
+            let minIdx = 0;
+            for (let i = 1; i < effVals.length; i++) if (effVals[i] < effVals[minIdx]) minIdx = i;
+            if (effVals[minIdx] < 5) { effVals[minIdx]++; curSum++; }
+          } else {
+            let maxIdx = 0;
+            for (let i = 1; i < effVals.length; i++) if (effVals[i] > effVals[maxIdx]) maxIdx = i;
+            if (effVals[maxIdx] > 1) { effVals[maxIdx]--; curSum--; }
+          }
+        }
+        qs.forEach((q, idx) => { derivedRaw[q.id] = q.rev ? (6 - effVals[idx]) : effVals[idx]; });
+        derivedScores[axis] = Math.round(((targetSum - nEff) / (4 * nEff)) * 100);
+      });
+
+      if (gender === 'M') derivedRaw[19] = 1;
+      if (gender === 'F') derivedRaw[20] = 1;
+      const mae = Number((AXES.reduce((s, a) => s + Math.abs(derivedScores[a] - stateScores[a]), 0) / AXES.length).toFixed(2));
+      return { derivedRaw, derivedScores, mae };
+    }
+
+    // 八綱本虛標實比
+    function computeXuShiRatio(scores) {
+      const xu = Math.max(0, scores['氣虛質'] - 10) + Math.max(0, scores['陽虛質'] - 10) + Math.max(0, scores['陰虛質'] - 10);
+      const shi = Math.max(0, scores['痰濕質'] - 10) + Math.max(0, scores['濕熱質'] - 10) + Math.max(0, scores['血瘀質'] - 10) + Math.max(0, scores['氣鬱質'] - 10);
+      const xuPct = Math.round((xu / (xu + shi || 1)) * 100);
+      const shiPct = 100 - xuPct;
+      const xuTop = ['陽虛質', '陰虛質', '氣虛質'].sort((a, b) => scores[b] - scores[a])[0];
+      const shiTop = ['濕熱質', '氣鬱質', '痰濕質', '血瘀質'].sort((a, b) => scores[b] - scores[a])[0];
+      return {
+        xuPct,
+        shiPct,
+        xuTop,
+        shiTop,
+        summary: `本虛標實（本虛 ${xuPct}% / 標實 ${shiPct}%）——以${TRK_AXIS_META[xuTop].short}為本虛底色，${TRK_AXIS_META[shiTop].short}為標實主導`
+      };
+    }
+
+    // 自訂文字關鍵字解析
+    function parseCustomText(text) {
+      const clean = (text || '').trim();
+      if (!clean) return { matchedLabels: [], deltas: {}, notes: [] };
+      const deltas = {};
+      const matchedLabels = [];
+      const notes = [];
+      CUSTOM_KEYWORD_RULES.forEach(rule => {
+        if (rule.kw.some(k => clean.includes(k))) {
+          matchedLabels.push(rule.label);
+          notes.push(rule.mer);
+          Object.entries(rule.deltas).forEach(([ax, val]) => {
+            deltas[ax] = (deltas[ax] || 0) + val;
+          });
+        }
+      });
+      return { matchedLabels, deltas, notes };
+    }
+
+    // ==================== 30 天追蹤：狀態、開始流程與 Supabase 讀寫 ====================
+    function trkText(key) {
+      const dict = UI_I18N[currentLang] || UI_I18N.zh;
+      return dict[key] !== undefined ? dict[key] : (UI_I18N.zh[key] || '');
+    }
+
+    function trkAxisName(ax) {
+      if (currentLang === 'en') {
+        const meta = constitutionsData.find(c => c.name === ax);
+        return meta ? meta.nameEn : ax;
+      }
+      return ax;
+    }
+
+    // 香港日期（UTC+8，全年無夏令時間）：打卡日期與「每日一次」判定以此為準
+    function hkTodayStr() {
+      return new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10);
+    }
+
+    function trkUuid() {
+      if (window.crypto && typeof window.crypto.randomUUID === 'function') return window.crypto.randomUUID();
+      return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+        const r = Math.floor(Math.random() * 16);
+        const v = c === 'x' ? r : ((r & 0x3) | 0x8);
+        return v.toString(16);
+      });
+    }
+
+    function isTableMissingError(err) {
+      if (!err) return false;
+      const msg = String((err && err.message) || '').toLowerCase();
+      const code = String((err && err.code) || '');
+      return code === '42P01' || code === 'PGRST205' ||
+        (msg.includes('daily_checkins') && (msg.includes('does not exist') || msg.includes('not found') || msg.includes('schema cache')));
+    }
+
+    let trackState = {
+      phase: 'idle', // idle | loading | error | no-baseline | stale | ready-start | active | completed
+      errorKind: null,
+      latestResult: null,
+      cycleId: null,
+      baselineResult: null,
+      baselineScores: null,
+      baselineGender: 'F',
+      records: [],
+      stateFloat: null,
+      skipCycleId: null,
+      visibleAxes: null,
+      submitting: false,
+      draft: null
+    };
+
+    function resetTrackDraft() {
+      trackState.draft = {
+        weatherId: HKO_WEATHERS[0].id,
+        q1Idx: 0,
+        q2Idx: 0,
+        tags: [],
+        noneSelected: false,
+        customText: ''
+      };
+    }
+    resetTrackDraft();
+
+    function trkTrackedAxes() {
+      const base = trackState.baselineScores || {};
+      const patho = AXES.filter(a => a !== '平和質').slice().sort((a, b) => (base[b] || 0) - (base[a] || 0));
+      return [...patho.slice(0, 3), '平和質'];
+    }
+
+    function initTrackVisibleAxes() {
+      trackState.visibleAxes = new Set(trkTrackedAxes());
+    }
+
+    function trkScoresInt() {
+      if (trackState.records.length > 0) return trackState.records[trackState.records.length - 1].scores || {};
+      return trackState.baselineScores || {};
+    }
+
+    function trkEngineRecords() {
+      return trackState.records.map(r => {
+        const ans = (r.answers && typeof r.answers === 'object') ? r.answers : {};
+        return {
+          probe_ids: Array.isArray(r.probe_ids) ? r.probe_ids : [],
+          q3_tags: Array.isArray(ans.q3_tags) ? ans.q3_tags : [],
+          loci: Array.isArray(ans.loci) ? ans.loci : [],
+          abnormal_loci: (ans.abnormal_loci && typeof ans.abnormal_loci === 'object') ? ans.abnormal_loci : {}
+        };
+      });
+    }
+
+    function trkCurrentWeather() {
+      return HKO_WEATHERS.find(w => w.id === trackState.draft.weatherId) || HKO_WEATHERS[0];
+    }
+
+    function trkRouted() {
+      return scoreAndSelectQuestions(trkScoresInt(), trkEngineRecords(), trkCurrentWeather());
+    }
+
+    function trkTodayRecord() {
+      const today = hkTodayStr();
+      return trackState.records.find(r => r.checkin_date === today) || null;
+    }
+
+    function handleTrackingClick() {
+      if (!authUser) {
+        // 追蹤一定要登入：未登入即彈登入框（跟「我的體質」做法一致），唔設訪客後備
+        showToast(trkText('trk_login_toast'));
+        openAuthModal('login');
+        return;
+      }
+      openTrackingView();
+    }
+
+    function openTrackingView() {
+      closeMyConstitutionView();
+      const view = document.getElementById('trackingFullView');
+      const heroSec = document.getElementById('top');
+      const mainSec = document.getElementById('mainEditorialSections');
+      const navBtn = document.getElementById('navTrackingBtn');
+      if (!view) return;
+      if (heroSec) heroSec.classList.add('hidden');
+      if (mainSec) {
+        mainSec.querySelectorAll(':scope > section').forEach(sec => {
+          if (sec !== view && !sec.classList.contains('hidden')) {
+            sec.classList.add('hidden');
+            sec.setAttribute('data-zhiji-hidden-by-track', '1');
+          }
+        });
+      }
+      view.classList.remove('hidden');
+      if (navBtn) navBtn.classList.add('underline', 'underline-offset-8');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      loadTrackingState();
+    }
+
+    function closeTrackingView() {
+      const view = document.getElementById('trackingFullView');
+      const heroSec = document.getElementById('top');
+      const mainSec = document.getElementById('mainEditorialSections');
+      const navBtn = document.getElementById('navTrackingBtn');
+      if (view && !view.classList.contains('hidden')) {
+        view.classList.add('hidden');
+        if (heroSec) heroSec.classList.remove('hidden');
+        if (mainSec) {
+          mainSec.querySelectorAll('[data-zhiji-hidden-by-track]').forEach(sec => {
+            sec.classList.remove('hidden');
+            sec.removeAttribute('data-zhiji-hidden-by-track');
+          });
+        }
+      }
+      if (navBtn) navBtn.classList.remove('underline', 'underline-offset-8');
+    }
+
+    function trkResultAgeDays(resultRow) {
+      const t = new Date(resultRow.created_at).getTime();
+      if (Number.isNaN(t)) return 999;
+      return (Date.now() - t) / 86400000;
+    }
+
+    // 由 Supabase 重建追蹤狀態：最新週期（cycle_id）＋其基線結果，唔靠 localStorage
+    async function loadTrackingState() {
+      if (!authUser) return;
+      trackState.phase = 'loading';
+      trackState.errorKind = null;
+      renderTrackingBody();
+      try {
+        const client = await loadSupabaseClient();
+        const [resRes, chkRes] = await Promise.all([
+          client.from('results')
+            .select('id, created_at, main_constitution, scores, answers, language')
+            .eq('user_id', authUser.id)
+            .order('created_at', { ascending: false })
+            .limit(1),
+          client.from('daily_checkins')
+            .select('*')
+            .eq('user_id', authUser.id)
+            .order('created_at', { ascending: false })
+            .limit(90)
+        ]);
+        if (chkRes.error) throw chkRes.error;
+        if (resRes.error) throw resRes.error;
+
+        trackState.latestResult = (resRes.data && resRes.data[0]) || null;
+        const rows = chkRes.data || [];
+
+        let cycleRows = [];
+        if (rows.length > 0) {
+          const cid = rows[0].cycle_id;
+          if (cid && cid !== trackState.skipCycleId) {
+            cycleRows = rows.filter(r => r.cycle_id === cid).slice().sort((a, b) => a.day_num - b.day_num);
+          }
+        }
+
+        if (cycleRows.length > 0) {
+          trackState.cycleId = cycleRows[0].cycle_id;
+          const firstAudit = (cycleRows[0].audit && typeof cycleRows[0].audit === 'object') ? cycleRows[0].audit : {};
+          trackState.baselineScores = (firstAudit.baseline_scores && typeof firstAudit.baseline_scores === 'object') ? { ...firstAudit.baseline_scores } : null;
+          trackState.baselineGender = firstAudit.baseline_gender === 'M' ? 'M' : (firstAudit.baseline_gender === 'F' ? 'F' : quizGender);
+          const brid = cycleRows[0].baseline_result_id;
+          trackState.baselineResult = (trackState.latestResult && trackState.latestResult.id === brid) ? trackState.latestResult : null;
+          if (!trackState.baselineResult && brid) {
+            const { data: brow } = await client.from('results')
+              .select('id, created_at, main_constitution, scores, answers, language')
+              .eq('id', brid)
+              .limit(1);
+            trackState.baselineResult = (brow && brow[0]) || null;
+          }
+          if (!trackState.baselineScores && trackState.baselineResult && trackState.baselineResult.scores) {
+            trackState.baselineScores = { ...trackState.baselineResult.scores };
+          }
+          trackState.records = cycleRows;
+          const lastRow = cycleRows[cycleRows.length - 1];
+          const lastAudit = (lastRow.audit && typeof lastRow.audit === 'object') ? lastRow.audit : {};
+          trackState.stateFloat = (lastAudit.state_float && typeof lastAudit.state_float === 'object')
+            ? { ...lastAudit.state_float }
+            : { ...(lastRow.scores || {}) };
+          initTrackVisibleAxes();
+          trackState.phase = cycleRows.length >= 30 ? 'completed' : 'active';
+        } else {
+          trackState.cycleId = null;
+          trackState.records = [];
+          trackState.stateFloat = null;
+          trackState.baselineResult = null;
+          trackState.baselineScores = null;
+          if (!trackState.latestResult) trackState.phase = 'no-baseline';
+          else if (trkResultAgeDays(trackState.latestResult) > 14) trackState.phase = 'stale';
+          else trackState.phase = 'ready-start';
+        }
+      } catch (err) {
+        trackState.phase = 'error';
+        trackState.errorKind = isTableMissingError(err) ? 'table' : 'generic';
+      }
+      resetTrackDraft();
+      renderTrackingBody();
+    }
+
+    // 開始一輪追蹤：鎖定基線（baseline_result_id＋分數快照）並產生 cycle_id；
+    // 週期由第一筆打卡寫入 daily_checkins 後即可完全由 Supabase 重建
+    function startTrackingCycle() {
+      const res = trackState.latestResult;
+      if (!res || !res.scores) return;
+      trackState.cycleId = trkUuid();
+      trackState.baselineResult = res;
+      trackState.baselineScores = { ...res.scores };
+      trackState.baselineGender = quizGender;
+      trackState.records = [];
+      trackState.stateFloat = { ...res.scores };
+      trackState.skipCycleId = null;
+      initTrackVisibleAxes();
+      resetTrackDraft();
+      trackState.phase = 'active';
+      renderTrackingBody();
+    }
+
+    function startNewTrackCycle() {
+      // 標記跳過已完成的週期，重新行開始流程（基線用最新結果，超過 14 日會提示重做）
+      trackState.skipCycleId = trackState.cycleId;
+      trackState.cycleId = null;
+      trackState.records = [];
+      loadTrackingState();
+    }
+
+    // ==================== 30 天追蹤：介面渲染 ====================
+    function trkWeatherIconSvg(weatherId) {
+      const cls = 'w-4 h-4 shrink-0';
+      const common = `xmlns="http://www.w3.org/2000/svg" class="${cls}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"`;
+      if (weatherId === 'autumn_clear' || weatherId === 'partly_cloudy') {
+        return `<svg ${common}><circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>`;
+      }
+      if (weatherId === 'humid_fog' || weatherId === 'sea_drizzle') {
+        return `<svg ${common}><path stroke-linecap="round" stroke-linejoin="round" d="M7 15a4.5 4.5 0 1 1 .8-8.93A5.5 5.5 0 0 1 18.6 8.6 3.8 3.8 0 0 1 17.5 15H7z"/><path stroke-linecap="round" d="M8 18.5v2M12 18.5v2M16 18.5v2"/></svg>`;
+      }
+      if (weatherId === 'north_cold') {
+        return `<svg ${common}><path stroke-linecap="round" d="M12 3v18M5.2 7.5l13.6 9M18.8 7.5l-13.6 9"/></svg>`;
+      }
+      return `<svg ${common}><path stroke-linecap="round" stroke-linejoin="round" d="M3 8h9.5a2.75 2.75 0 1 0-2.6-3.3M2 12.5h14.5a2.75 2.75 0 1 1-2.6 3.3M3 17h6"/></svg>`;
+    }
+
+    function trkScoresBlockHtml() {
+      const isEn = currentLang === 'en';
+      const cur = trkScoresInt();
+      const base = trackState.baselineScores || {};
+      return `
+        <div class="p-6 sm:p-8 rounded-sm bg-linenLight border border-[#D5D2CA] space-y-4">
+          <span class="text-xs sm:text-sm font-medium tracking-[0.08em] text-charcoal block">${escapeHtml(trkText('trk_scores_title'))}</span>
+          <div class="grid grid-cols-3 gap-2.5 sm:gap-3">
+            ${AXES.map(ax => {
+              const sc = typeof cur[ax] === 'number' ? Math.round(cur[ax]) : 0;
+              const d = sc - (typeof base[ax] === 'number' ? Math.round(base[ax]) : 0);
+              const dTxt = trackState.records.length > 0
+                ? `<span class="text-[10px] ${d > 0 ? 'text-woodWarm' : d < 0 ? 'text-herbSage' : 'text-stoneText'}">${d > 0 ? '+' : ''}${d}</span>`
+                : '';
+              return `
+                <div class="p-3 rounded-sm bg-linen border border-[#D5D2CA]">
+                  <div class="flex items-center gap-1.5 min-w-0">
+                    <span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${TRK_AXIS_META[ax].color}"></span>
+                    <span class="text-[11px] sm:text-xs font-medium text-charcoal truncate">${escapeHtml(trkAxisName(ax))}</span>
+                  </div>
+                  <div class="flex items-baseline gap-1.5 mt-1.5">
+                    <span class="font-mono text-base sm:text-lg font-semibold text-charcoal">${sc}</span>
+                    ${dTxt}
+                  </div>
+                  <div class="w-full h-1.5 bg-charcoal/10 rounded-full overflow-hidden mt-1.5">
+                    <div class="h-full rounded-full" style="width: ${Math.min(100, Math.max(2, sc))}%; background-color: ${TRK_AXIS_META[ax].color}"></div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+          <p class="text-[11px] text-stoneText">${isEn ? 'Change shown vs Day 0 baseline.' : '變化為與 Day 0 基線之差。'}</p>
+        </div>
+      `;
+    }
+
+    function buildTrendChartSvg() {
+      const base = trackState.baselineScores;
+      if (!base) return '';
+      const series = [{ day: 0, scores: base }].concat(
+        trackState.records.map(r => ({ day: r.day_num, scores: r.scores || {} }))
+      );
+      const W = 680, H = 300, padL = 36, padR = 12, padT = 14, padB = 28;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const lastDay = series[series.length - 1].day;
+      const maxDay = Math.max(10, lastDay);
+      const x = day => padL + (day / maxDay) * plotW;
+      const y = v => padT + (1 - Math.max(0, Math.min(100, v)) / 100) * plotH;
+      let svg = `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto" role="img" aria-label="${escapeHtml(trkText('trk_chart_title'))}">`;
+      [0, 25, 50, 75, 100].forEach(g => {
+        svg += `<line x1="${padL}" y1="${y(g)}" x2="${W - padR}" y2="${y(g)}" stroke="var(--border-hairline)" stroke-width="1"/>`;
+        svg += `<text x="${padL - 6}" y="${y(g) + 3.5}" text-anchor="end" font-size="10" fill="var(--text-stone)">${g}</text>`;
+      });
+      series.forEach(pt => {
+        if (pt.day % 5 === 0 || pt.day === lastDay || series.length <= 8) {
+          svg += `<text x="${x(pt.day)}" y="${H - 8}" text-anchor="middle" font-size="10" fill="var(--text-stone)">D${pt.day}</text>`;
+        }
+      });
+      const visible = trackState.visibleAxes || new Set();
+      AXES.forEach(ax => {
+        if (!visible.has(ax)) return;
+        const color = TRK_AXIS_META[ax].color;
+        const pts = series.map(pt => `${x(pt.day).toFixed(1)},${y(Number(pt.scores[ax] || 0)).toFixed(1)}`).join(' ');
+        svg += `<polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+        series.forEach(pt => {
+          svg += `<circle cx="${x(pt.day).toFixed(1)}" cy="${y(Number(pt.scores[ax] || 0)).toFixed(1)}" r="2.6" fill="${color}"/>`;
+        });
+      });
+      svg += '</svg>';
+      return svg;
+    }
+
+    function trkChartHtml() {
+      if (trackState.records.length === 0) return '';
+      const visible = trackState.visibleAxes || new Set();
+      return `
+        <div class="p-6 sm:p-8 rounded-sm bg-linenLight border border-[#D5D2CA] space-y-4">
+          <div class="flex flex-wrap items-baseline justify-between gap-2">
+            <span class="text-xs sm:text-sm font-medium tracking-[0.08em] text-charcoal">${escapeHtml(trkText('trk_chart_title'))}</span>
+            <span class="text-[11px] text-stoneText">${escapeHtml(trkText('trk_chart_hint'))}</span>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            ${AXES.map(ax => {
+              const on = visible.has(ax);
+              return `
+                <button type="button" data-action="track-axis-toggle" data-axis="${ax}" aria-pressed="${on ? 'true' : 'false'}" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-sm border text-[11px] tracking-[0.04em] transition-colors cursor-pointer ${on ? 'bg-linen border-[#D5D2CA] text-charcoal' : 'bg-linen border-transparent text-stoneText opacity-55 hover:opacity-90'}">
+                  <span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${TRK_AXIS_META[ax].color}"></span>${escapeHtml(trkAxisName(ax))}
+                </button>
+              `;
+            }).join('')}
+          </div>
+          <div class="w-full overflow-hidden">${buildTrendChartSvg()}</div>
+        </div>
+      `;
+    }
+
+    function trkFeedbackHtml(recordRow) {
+      const audit = (recordRow.audit && typeof recordRow.audit === 'object') ? recordRow.audit : {};
+      const ans = (recordRow.answers && typeof recordRow.answers === 'object') ? recordRow.answers : {};
+      const q1 = ans.q1 || {};
+      const q2 = ans.q2 || {};
+      return `
+        <div class="p-6 sm:p-8 rounded-sm bg-linenLight border border-herbSage/70 space-y-3.5">
+          <span class="text-xs sm:text-sm font-medium tracking-[0.08em] text-charcoal block">${escapeHtml(trkText('trk_feedback_title'))} · Day ${recordRow.day_num}</span>
+          ${audit.delta_str ? `<p class="font-serif text-lg sm:text-xl text-charcoal tracking-[0.06em]">${escapeHtml(audit.delta_str)}</p>` : ''}
+          <div class="text-xs sm:text-[13px] text-stoneText space-y-1 leading-relaxed">
+            ${q1.prompt ? `<p>Q1 ${escapeHtml(q1.prompt)} → <span class="text-charcoal">${escapeHtml(q1.label || '')}</span></p>` : ''}
+            ${q2.prompt ? `<p>Q2 ${escapeHtml(q2.prompt)} → <span class="text-charcoal">${escapeHtml(q2.label || '')}</span></p>` : ''}
+            ${ans.q3_raw ? `<p>Q3 <span class="text-charcoal">${escapeHtml(ans.q3_raw)}</span></p>` : ''}
+          </div>
+          ${audit.rationale ? `<p class="text-xs sm:text-[13px] text-charcoal/90 leading-[1.85]">${escapeHtml(audit.rationale)}</p>` : ''}
+          ${audit.xushi_summary ? `<p class="text-[11px] sm:text-xs text-woodWarm"><span class="font-medium">${escapeHtml(trkText('trk_xushi_label'))}：</span>${escapeHtml(audit.xushi_summary)}</p>` : ''}
+        </div>
+      `;
+    }
+
+    function trkHistoryHtml() {
+      const isEn = currentLang === 'en';
+      const rows = trackState.records.slice().reverse();
+      return `
+        <div class="p-6 sm:p-8 rounded-sm bg-linenLight border border-[#D5D2CA] space-y-3.5">
+          <span class="text-xs sm:text-sm font-medium tracking-[0.08em] text-charcoal block">${escapeHtml(trkText('trk_history_title'))}</span>
+          ${rows.length === 0
+            ? `<p class="text-xs text-stoneText">${escapeHtml(trkText('trk_history_empty'))}</p>`
+            : rows.map(r => {
+              const ans = (r.answers && typeof r.answers === 'object') ? r.answers : {};
+              const w = HKO_WEATHERS.find(x => x.id === r.weather_id);
+              const wName = w ? (isEn ? w.nameEn : w.name) : '';
+              const audit = (r.audit && typeof r.audit === 'object') ? r.audit : {};
+              return `
+                <div class="px-3.5 py-3 rounded-sm bg-linen border border-[#D5D2CA] space-y-1">
+                  <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+                    <span class="text-xs sm:text-[13px] font-medium text-charcoal">Day ${r.day_num} <span class="text-stoneText font-normal">· ${escapeHtml(r.checkin_date || '')}</span></span>
+                    ${audit.delta_str ? `<span class="text-[11px] text-woodWarm">${escapeHtml(audit.delta_str)}</span>` : ''}
+                  </div>
+                  ${wName ? `<p class="text-[11px] text-stoneText">${escapeHtml(wName)}</p>` : ''}
+                  <p class="text-[11.5px] sm:text-xs text-stoneText leading-relaxed">
+                    ${ans.q1 && ans.q1.prompt ? `Q1 ${escapeHtml(ans.q1.prompt)} → ${escapeHtml(ans.q1.label || '')}` : ''}
+                    ${ans.q2 && ans.q2.prompt ? `<br>Q2 ${escapeHtml(ans.q2.prompt)} → ${escapeHtml(ans.q2.label || '')}` : ''}
+                    ${ans.q3_raw ? `<br>Q3 ${escapeHtml(ans.q3_raw)}` : ''}
+                  </p>
+                </div>
+              `;
+            }).join('')}
+        </div>
+      `;
+    }
+
+    function trkProbeBlockHtml(slot, routedEntry, selectedIdx) {
+      const probe = routedEntry.probe;
+      const isEn = currentLang === 'en';
+      const action = slot === 'Q1' ? 'track-q1-opt' : 'track-q2-opt';
+      return `
+        <div class="space-y-2.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2 py-0.5 rounded-sm bg-charcoal text-linen text-[10.5px] tracking-[0.1em]">${slot}</span>
+            <span class="text-[11px] text-stoneText">${escapeHtml(LOCUS_LABELS[probe.locus] || '')} · L${probe.level}</span>
+          </div>
+          <p class="font-serif text-base sm:text-lg text-charcoal tracking-[0.04em]">${escapeHtml(probe.prompt)}</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            ${probe.options.map((opt, idx) => {
+              const sel = idx === selectedIdx;
+              return `
+                <button type="button" data-action="${action}" data-idx="${idx}" aria-pressed="${sel ? 'true' : 'false'}" class="text-left px-3.5 py-2.5 rounded-sm border transition-colors cursor-pointer ${sel ? 'bg-charcoal text-linen border-charcoal' : 'bg-linen border-[#D5D2CA] text-charcoal hover:bg-linenDark/60'}">
+                  <span class="block text-xs sm:text-[13px] font-medium">${escapeHtml(opt.label)}</span>
+                  <span class="block text-[10.5px] mt-0.5 ${sel ? 'text-linen/70' : 'text-stoneText'}">${escapeHtml(opt.sub)}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function trkCheckinFormHtml() {
+      const isEn = currentLang === 'en';
+      const d = trackState.draft;
+      const routed = trkRouted();
+      const dayNum = trackState.records.length + 1;
+      const weather = trkCurrentWeather();
+      const tagGroups = [
+        ['sleep', trkText('trk_tag_group_sleep')],
+        ['diet', trkText('trk_tag_group_diet')],
+        ['moodSport', trkText('trk_tag_group_mood')]
+      ];
+      return `
+        <div class="p-6 sm:p-8 rounded-sm bg-linenLight border border-[#D5D2CA] space-y-6">
+          <div class="flex flex-wrap items-baseline justify-between gap-2 pb-4 border-b border-[#D5D2CA]">
+            <span class="font-serif text-xl sm:text-2xl text-charcoal tracking-[0.1em]">${escapeHtml(trkText('trk_checkin_title'))} · Day ${dayNum}</span>
+            <span class="text-[11px] sm:text-xs text-stoneText">${escapeHtml(hkTodayStr())} · ${escapeHtml(trkText('trk_progress').replace('{done}', String(trackState.records.length)))}</span>
+          </div>
+
+          <div class="space-y-2.5">
+            <span class="text-[11px] tracking-[0.12em] text-stoneText block">${escapeHtml(trkText('trk_weather_label'))}</span>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              ${HKO_WEATHERS.map(w => {
+                const sel = w.id === d.weatherId;
+                return `
+                  <button type="button" data-action="track-weather" data-id="${w.id}" aria-pressed="${sel ? 'true' : 'false'}" class="flex items-start gap-2 text-left px-3 py-2.5 rounded-sm border transition-colors cursor-pointer ${sel ? 'bg-charcoal text-linen border-charcoal' : 'bg-linen border-[#D5D2CA] text-charcoal hover:bg-linenDark/60'}">
+                    ${trkWeatherIconSvg(w.id)}
+                    <span class="min-w-0">
+                      <span class="block text-[11px] sm:text-xs font-medium leading-snug">${escapeHtml(isEn ? w.nameEn : w.name)}</span>
+                      ${isEn ? '' : `<span class="block text-[10px] mt-0.5 leading-snug ${sel ? 'text-linen/70' : 'text-stoneText'}">${escapeHtml(w.desc)}</span>`}
+                    </span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          ${isEn && trkText('trk_probe_note') ? `<p class="text-[11px] text-woodWarm">${escapeHtml(trkText('trk_probe_note'))}</p>` : ''}
+
+          ${trkProbeBlockHtml('Q1', routed.q1, d.q1Idx)}
+          ${trkProbeBlockHtml('Q2', routed.q2, d.q2Idx)}
+
+          <div class="space-y-3">
+            <span class="text-[11px] tracking-[0.12em] text-stoneText block">${escapeHtml(trkText('trk_q3_label'))}</span>
+            ${tagGroups.map(([groupKey, groupLabel]) => `
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[11px] text-stoneText w-14 shrink-0">${escapeHtml(groupLabel)}</span>
+                ${ATOMIC_TAGS[groupKey].map(item => {
+                  const sel = d.tags.includes(item.tag);
+                  return `
+                    <button type="button" data-action="track-tag" data-tag="${item.tag}" aria-pressed="${sel ? 'true' : 'false'}" class="px-3 py-1.5 rounded-sm border text-xs tracking-[0.04em] transition-colors cursor-pointer ${sel ? 'bg-woodWarm text-linen border-woodWarm' : 'bg-linen border-[#D5D2CA] text-charcoal hover:bg-linenDark/60'}">${escapeHtml(isEn ? item.en : item.tag)}</button>
+                  `;
+                }).join('')}
+              </div>
+            `).join('')}
+            <div>
+              <button type="button" data-action="track-tag-none" aria-pressed="${d.noneSelected ? 'true' : 'false'}" class="px-3 py-1.5 rounded-sm border text-xs tracking-[0.04em] transition-colors cursor-pointer ${d.noneSelected ? 'bg-charcoal text-linen border-charcoal' : 'bg-linen border-[#D5D2CA] text-stoneText hover:text-charcoal'}">${escapeHtml(trkText('trk_tag_none'))}</button>
+            </div>
+            <div class="space-y-1.5">
+              <label for="trackCustomInput" class="text-[11px] text-stoneText block">${escapeHtml(trkText('trk_custom_label'))}</label>
+              <input type="text" id="trackCustomInput" value="${escapeHtml(d.customText)}" placeholder="${escapeHtml(trkText('trk_custom_placeholder'))}" class="w-full px-3.5 py-2.5 rounded-sm bg-linen border border-[#D5D2CA] text-xs sm:text-sm text-charcoal placeholder-stoneText/70 focus:outline-none focus:border-woodWarm" />
+            </div>
+          </div>
+
+          <button type="button" data-action="track-submit" ${trackState.submitting ? 'disabled' : ''} class="w-full sm:w-auto px-6 py-3 rounded-sm bg-charcoal hover:opacity-85 text-linen text-xs sm:text-sm tracking-[0.1em] transition-opacity cursor-pointer text-center ${trackState.submitting ? 'opacity-60 cursor-wait' : ''}">
+            ${escapeHtml(trackState.submitting ? trkText('trk_submitting') : trkText('trk_submit'))}
+          </button>
+          <p class="text-[11px] text-stoneText leading-relaxed">${escapeHtml(trkText('trk_disclaimer'))}</p>
+        </div>
+      `;
+    }
+
+    function trkBaselineCardHtml(resultRow, showStartBtn) {
+      const isEn = currentLang === 'en';
+      const meta = constitutionsData.find(c => c.name === resultRow.main_constitution);
+      const primaryName = isEn ? (meta ? meta.nameEn : resultRow.main_constitution) : resultRow.main_constitution;
+      const scores = resultRow.scores || {};
+      return `
+        <div class="p-6 sm:p-8 rounded-sm bg-linenLight border border-[#D5D2CA] space-y-4">
+          <span class="font-serif text-lg sm:text-xl text-charcoal tracking-[0.08em] block">${escapeHtml(trkText('trk_start_title'))}</span>
+          <p class="text-xs sm:text-[13px] text-stoneText leading-relaxed">${escapeHtml(trkText('trk_start_body'))}</p>
+          <div class="p-4 rounded-sm bg-linen border border-[#D5D2CA] space-y-1.5 text-xs sm:text-[13px]">
+            <p class="text-charcoal"><strong class="font-medium">${escapeHtml(trkText('trk_primary'))}：</strong>${escapeHtml(primaryName)}${typeof scores[resultRow.main_constitution] === 'number' ? `（${scores[resultRow.main_constitution]}${escapeHtml(trkText('trk_axis_unit'))}）` : ''}</p>
+            <p class="text-stoneText"><strong class="font-medium text-charcoal">${escapeHtml(trkText('trk_baseline_date'))}：</strong>${escapeHtml(formatRecordDate(resultRow.created_at, isEn))}</p>
+          </div>
+          ${showStartBtn ? `<button type="button" data-action="track-start" class="px-6 py-3 rounded-sm bg-charcoal hover:opacity-85 text-linen text-xs sm:text-sm tracking-[0.1em] transition-opacity cursor-pointer">${escapeHtml(trkText('trk_start_btn'))}</button>` : ''}
+        </div>
+      `;
+    }
+
+    function trkCompletedHtml() {
+      const isEn = currentLang === 'en';
+      const base = trackState.baselineScores || {};
+      const finalRow = trackState.records[trackState.records.length - 1];
+      const fin = (finalRow && finalRow.scores) || {};
+      let maeHtml = '';
+      if (trackState.baselineResult && trackState.baselineResult.answers) {
+        try {
+          const closed = deriveClosedLoopQuestionnaire(fin, trackState.baselineResult.answers, trackState.baselineGender);
+          maeHtml = `<p class="text-xs sm:text-[13px] text-stoneText">${escapeHtml(trkText('trk_closed_loop'))}：<span class="text-charcoal font-medium">${closed.mae}</span></p>`;
+        } catch (e) { /* 閉環覆評屬輔助資訊，計算失敗時略過 */ }
+      }
+      const xushi = computeXuShiRatio(fin);
+      return `
+        <div class="p-6 sm:p-8 rounded-sm bg-linenLight border border-herbSage/70 space-y-4">
+          <span class="font-serif text-xl sm:text-2xl text-charcoal tracking-[0.08em] block">${escapeHtml(trkText('trk_completed_title'))}</span>
+          <p class="text-xs sm:text-[13px] text-stoneText leading-relaxed">${escapeHtml(trkText('trk_completed_body'))}</p>
+          <div class="overflow-hidden rounded-sm border border-[#D5D2CA]">
+            <table class="w-full text-xs sm:text-[13px]">
+              <thead>
+                <tr class="bg-linenDark/50 text-left">
+                  <th class="px-3.5 py-2.5 font-medium text-charcoal">${isEn ? 'Axis' : '體質軸'}</th>
+                  <th class="px-3.5 py-2.5 font-medium text-charcoal text-right">${escapeHtml(trkText('trk_day0_col'))}</th>
+                  <th class="px-3.5 py-2.5 font-medium text-charcoal text-right">${escapeHtml(trkText('trk_day30_col'))}</th>
+                  <th class="px-3.5 py-2.5 font-medium text-charcoal text-right">${escapeHtml(trkText('trk_change_col'))}</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${AXES.map(ax => {
+                  const b = typeof base[ax] === 'number' ? Math.round(base[ax]) : 0;
+                  const f = typeof fin[ax] === 'number' ? Math.round(fin[ax]) : 0;
+                  const d = f - b;
+                  return `
+                    <tr class="border-t border-[#D5D2CA] bg-linen">
+                      <td class="px-3.5 py-2"><span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${TRK_AXIS_META[ax].color}"></span>${escapeHtml(trkAxisName(ax))}</span></td>
+                      <td class="px-3.5 py-2 text-right font-mono">${b}</td>
+                      <td class="px-3.5 py-2 text-right font-mono">${f}</td>
+                      <td class="px-3.5 py-2 text-right font-mono ${d > 0 ? 'text-woodWarm' : d < 0 ? 'text-herbSage' : 'text-stoneText'}">${d > 0 ? '+' : ''}${d}</td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+          <p class="text-[11px] sm:text-xs text-woodWarm"><span class="font-medium">${escapeHtml(trkText('trk_xushi_label'))}：</span>${escapeHtml(xushi.summary)}</p>
+          ${maeHtml}
+          <button type="button" data-action="track-new-cycle" class="px-6 py-3 rounded-sm bg-charcoal hover:opacity-85 text-linen text-xs sm:text-sm tracking-[0.1em] transition-opacity cursor-pointer">${escapeHtml(trkText('trk_new_cycle_btn'))}</button>
+        </div>
+      `;
+    }
+
+    function renderTrackingBody() {
+      const bodyEl = document.getElementById('trackingViewBody');
+      if (!bodyEl) return;
+      const isEn = currentLang === 'en';
+      const phase = trackState.phase;
+
+      if (phase === 'idle' || phase === 'loading') {
+        bodyEl.innerHTML = `<div class="p-6 sm:p-8 rounded-sm bg-linenLight border border-[#D5D2CA]"><p class="text-xs sm:text-sm text-stoneText">${escapeHtml(trkText('trk_loading'))}</p></div>`;
+        return;
+      }
+      if (phase === 'error') {
+        bodyEl.innerHTML = `
+          <div class="p-6 sm:p-8 rounded-sm bg-linenLight border border-woodWarm/60 space-y-3.5">
+            <p class="text-xs sm:text-sm text-charcoal leading-relaxed">${escapeHtml(trackState.errorKind === 'table' ? trkText('trk_table_missing') : trkText('trk_load_error'))}</p>
+            <button type="button" data-action="track-retry" class="px-4 py-2.5 rounded-sm bg-charcoal hover:opacity-85 text-linen text-xs tracking-[0.08em] transition-opacity cursor-pointer">${escapeHtml(trkText('trk_retry'))}</button>
+          </div>
+        `;
+        return;
+      }
+      if (phase === 'no-baseline') {
+        bodyEl.innerHTML = `
+          <div class="p-6 sm:p-8 rounded-sm bg-linenLight border border-[#D5D2CA] space-y-3.5">
+            <span class="font-serif text-lg sm:text-xl text-charcoal tracking-[0.08em] block">${escapeHtml(trkText('trk_no_baseline_title'))}</span>
+            <p class="text-xs sm:text-[13px] text-stoneText leading-relaxed">${escapeHtml(trkText('trk_no_baseline_body'))}</p>
+            <button type="button" data-action="track-goto-quiz" class="px-5 py-2.5 rounded-sm bg-charcoal hover:opacity-85 text-linen text-xs tracking-[0.08em] transition-opacity cursor-pointer">${escapeHtml(trkText('trk_goto_quiz'))}</button>
+          </div>
+        `;
+        return;
+      }
+      if (phase === 'stale') {
+        bodyEl.innerHTML = `
+          <div class="p-6 sm:p-8 rounded-sm bg-linenLight border border-woodWarm/60 space-y-3.5">
+            <span class="font-serif text-lg sm:text-xl text-charcoal tracking-[0.08em] block">${escapeHtml(trkText('trk_stale_title'))}</span>
+            <p class="text-xs sm:text-[13px] text-stoneText leading-relaxed">${escapeHtml(trkText('trk_stale_body'))} ${escapeHtml(formatRecordDate(trackState.latestResult.created_at, isEn))}</p>
+            <button type="button" data-action="track-goto-quiz" class="px-5 py-2.5 rounded-sm bg-charcoal hover:opacity-85 text-linen text-xs tracking-[0.08em] transition-opacity cursor-pointer">${escapeHtml(trkText('trk_goto_quiz'))}</button>
+          </div>
+        `;
+        return;
+      }
+      if (phase === 'ready-start') {
+        bodyEl.innerHTML = `<div class="space-y-6 sm:space-y-8">${trkBaselineCardHtml(trackState.latestResult, true)}</div>`;
+        return;
+      }
+      if (phase === 'completed') {
+        bodyEl.innerHTML = `<div class="space-y-6 sm:space-y-8">${trkCompletedHtml()}${trkScoresBlockHtml()}${trkChartHtml()}${trkHistoryHtml()}</div>`;
+        return;
+      }
+      // active
+      const todayRec = trkTodayRecord();
+      const doneCount = trackState.records.length;
+      const progressHtml = `
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] tracking-[0.12em] text-stoneText">${escapeHtml(trkText('trk_progress').replace('{done}', String(doneCount)))}</span>
+            <span class="text-[11px] text-stoneText">${Math.round((doneCount / 30) * 100)}%</span>
+          </div>
+          <div class="w-full h-1.5 bg-charcoal/10 rounded-full overflow-hidden">
+            <div class="h-full bg-woodWarm rounded-full" style="width: ${Math.min(100, (doneCount / 30) * 100)}%"></div>
+          </div>
+        </div>
+      `;
+      let mainHtml;
+      if (todayRec) {
+        mainHtml = `
+          <div class="p-6 sm:p-8 rounded-sm bg-linenLight border border-[#D5D2CA] space-y-2">
+            <span class="font-serif text-lg sm:text-xl text-charcoal tracking-[0.08em] block">${escapeHtml(trkText('trk_today_done'))}</span>
+            <p class="text-xs sm:text-[13px] text-stoneText leading-relaxed">${escapeHtml(trkText('trk_today_done_body'))}</p>
+          </div>
+          ${trkFeedbackHtml(todayRec)}
+        `;
+      } else {
+        mainHtml = trkCheckinFormHtml();
+      }
+      bodyEl.innerHTML = `<div class="space-y-6 sm:space-y-8">${progressHtml}${mainHtml}${trkScoresBlockHtml()}${trkChartHtml()}${trkHistoryHtml()}</div>`;
+    }
+
+    // ==================== 30 天追蹤：打卡互動與提交 ====================
+    function selectTrackWeather(id) {
+      if (!HKO_WEATHERS.some(w => w.id === id)) return;
+      trackState.draft.weatherId = id;
+      // 天氣改變會重新路由出題，選項索引歸零避免越界
+      trackState.draft.q1Idx = 0;
+      trackState.draft.q2Idx = 0;
+      renderTrackingBody();
+    }
+
+    function selectTrackOption(slot, idx) {
+      if (slot === 'Q1') trackState.draft.q1Idx = idx;
+      else trackState.draft.q2Idx = idx;
+      renderTrackingBody();
+    }
+
+    function toggleTrackTag(tag) {
+      const d = trackState.draft;
+      if (!ALL_ATOMIC_MAP[tag]) return;
+      d.noneSelected = false;
+      if (d.tags.includes(tag)) {
+        d.tags = d.tags.filter(t => t !== tag);
+      } else {
+        // 互斥規則（跟原型一致）：早睡／熬夜、少菜／多菜唔可以同時揀
+        let next = d.tags.slice();
+        if (tag === '早睡') next = next.filter(t => t !== '熬夜');
+        if (tag === '熬夜') next = next.filter(t => t !== '早睡');
+        if (tag === '少菜') next = next.filter(t => t !== '多菜');
+        if (tag === '多菜') next = next.filter(t => t !== '少菜');
+        next.push(tag);
+        d.tags = next;
+      }
+      renderTrackingBody();
+    }
+
+    function selectTrackNone() {
+      trackState.draft.tags = [];
+      trackState.draft.customText = '';
+      trackState.draft.noneSelected = true;
+      renderTrackingBody();
+    }
+
+    function toggleTrackAxis(axis) {
+      if (!trackState.visibleAxes) trackState.visibleAxes = new Set();
+      if (trackState.visibleAxes.has(axis)) trackState.visibleAxes.delete(axis);
+      else trackState.visibleAxes.add(axis);
+      renderTrackingBody();
+    }
+
+    async function submitTrackCheckin() {
+      if (trackState.submitting || trackState.phase !== 'active' || !authUser) return;
+      if (trkTodayRecord()) { renderTrackingBody(); return; }
+      const d = trackState.draft;
+      const weather = trkCurrentWeather();
+      const routed = trkRouted();
+      const p1 = routed.q1.probe;
+      const p2 = routed.q2.probe;
+      const opt1 = p1.options[d.q1Idx] || p1.options[0];
+      const opt2 = p2.options[d.q2Idx] || p2.options[0];
+      const customParsed = parseCustomText(d.customText);
+      const scoresInt = trkScoresInt();
+      const stateFloat = trackState.stateFloat || { ...scoresInt };
+
+      // 向量疊加：天氣微擾＋Q1/Q2 選項＋Q3 原子標籤＋自訂文字關鍵字（原型原公式）
+      const rawDeltas = {};
+      AXES.forEach(ax => {
+        let raw = (weather.deltas[ax] || 0) + (opt1.deltas[ax] || 0) + (opt2.deltas[ax] || 0) + (customParsed.deltas[ax] || 0);
+        d.tags.forEach(t => {
+          const item = ALL_ATOMIC_MAP[t];
+          if (item && item.deltas[ax]) raw += item.deltas[ax];
+        });
+        // 跨軸微耦合：氣鬱高企且再度谷氣／熬夜，木鬱化火微調濕熱
+        if (ax === '濕熱質' && (scoresInt['氣鬱質'] || 0) >= 58 && (d.tags.includes('谷氣') || d.tags.includes('熬夜'))) {
+          raw += 0.8;
+        }
+        rawDeltas[ax] = Number(raw.toFixed(1));
+      });
+
+      const dampedFloat = {};
+      const dampedInt = {};
+      const netIntDeltas = {};
+      AXES.forEach(ax => {
+        dampedFloat[ax] = applyMarginalDamping(Number(stateFloat[ax] || 0), rawDeltas[ax], ax);
+        dampedInt[ax] = Math.round(dampedFloat[ax]);
+        netIntDeltas[ax] = dampedInt[ax] - Math.round(Number(scoresInt[ax] || 0));
+      });
+
+      const abnLoci = {};
+      if (opt1.abnormal) abnLoci[p1.locus] = opt1.abnormal;
+      if (opt2.abnormal) abnLoci[p2.locus] = opt2.abnormal;
+
+      const q3Parts = d.tags.slice();
+      if (d.customText.trim()) q3Parts.push(d.customText.trim());
+      const q3RawStr = q3Parts.length > 0 ? q3Parts.join('＋') : '以上皆無';
+
+      const xushi = computeXuShiRatio(dampedInt);
+      const deltaStr = trkTrackedAxes()
+        .map(ax => `${TRK_AXIS_META[ax].short}${netIntDeltas[ax] >= 0 ? '+' : ''}${netIntDeltas[ax]}`)
+        .join(' / ');
+
+      const merNotes = [
+        opt1.mer,
+        opt2.mer,
+        ...d.tags.map(t => (ALL_ATOMIC_MAP[t] ? ALL_ATOMIC_MAP[t].mer : null)).filter(Boolean),
+        ...customParsed.notes
+      ];
+
+      const rationaleText = [
+        `1. 動態路由依據：Q1[${p1.id}・${LOCUS_LABELS[p1.locus]}・效用${routed.q1.totalScore}分] ＋ Q2[${p2.id}・${LOCUS_LABELS[p2.locus]}・效用${routed.q2.totalScore}分]（避開冷卻部位：${routed.coolingLoci.map(c => c.label).join('、') || '無'}）；`,
+        `2. 體徵與原子標籤疊加：Q1「${opt1.label}」、Q2「${opt2.label}」、Q3「${q3RawStr}」${customParsed.matchedLabels.length ? `（自由詞命中：${customParsed.matchedLabels.join('、')}）` : ''}，疊加天氣「${weather.name}」；`,
+        `3. 經絡三焦辨證：${merNotes.slice(0, 3).join('；')}。${xushi.summary}。`
+      ].join('');
+
+      const dayNum = trackState.records.length + 1;
+      const payload = {
+        user_id: authUser.id,
+        cycle_id: trackState.cycleId,
+        baseline_result_id: trackState.baselineResult ? trackState.baselineResult.id : null,
+        checkin_date: hkTodayStr(),
+        day_num: dayNum,
+        probe_ids: [p1.id, p2.id],
+        answers: {
+          q1: { id: p1.id, idx: d.q1Idx, prompt: p1.prompt, label: opt1.label },
+          q2: { id: p2.id, idx: d.q2Idx, prompt: p2.prompt, label: opt2.label },
+          q3_tags: d.tags.slice(),
+          q3_raw: q3RawStr,
+          custom_text: d.customText.trim(),
+          loci: [p1.locus, p2.locus],
+          abnormal_loci: abnLoci
+        },
+        weather_id: weather.id,
+        scores: dampedInt,
+        deltas: netIntDeltas,
+        audit: {
+          protocol: 'V3.2',
+          rationale: rationaleText,
+          delta_str: deltaStr,
+          xushi_summary: xushi.summary,
+          xu_pct: xushi.xuPct,
+          shi_pct: xushi.shiPct,
+          state_float: dampedFloat,
+          baseline_scores: trackState.baselineScores,
+          baseline_gender: trackState.baselineGender,
+          q1_score: routed.q1.totalScore,
+          q2_score: routed.q2.totalScore
+        }
+      };
+
+      trackState.submitting = true;
+      renderTrackingBody();
+      try {
+        const client = await loadSupabaseClient();
+        const { data, error } = await client.from('daily_checkins').insert(payload).select('*');
+        if (error) throw error;
+        const savedRow = (data && data[0]) ? data[0] : { ...payload, id: null, created_at: new Date().toISOString() };
+        trackState.records = trackState.records.concat([savedRow]).sort((a, b) => a.day_num - b.day_num);
+        trackState.stateFloat = dampedFloat;
+        trackState.submitting = false;
+        resetTrackDraft();
+        if (trackState.records.length >= 30) trackState.phase = 'completed';
+        renderTrackingBody();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (err) {
+        trackState.submitting = false;
+        if (err && String(err.code || '') === '23505') {
+          // 資料庫唯一約束：今日已經打咗卡，重新載入狀態顯示今日完成
+          showToast(trkText('trk_today_done'));
+          loadTrackingState();
+          return;
+        }
+        if (isTableMissingError(err)) {
+          trackState.phase = 'error';
+          trackState.errorKind = 'table';
+          renderTrackingBody();
+          return;
+        }
+        showToast(trkText('trk_submit_error'));
+        renderTrackingBody();
+      }
+    }
+
+    // 自訂文字輸入：以事件委派保存草稿（唔觸發重繪，避免打字時遺失焦點）
+    document.addEventListener('input', (e) => {
+      if (e.target && e.target.id === 'trackCustomInput') {
+        trackState.draft.customText = e.target.value;
+        if (e.target.value.trim()) trackState.draft.noneSelected = false;
+      }
+    });
+
     // 初始化登錄系統：載入 Supabase 客戶端、還原 session（重新開啟頁面保持登入）、監聽狀態變化
     async function initAuth() {
       renderAuthUI();
@@ -4671,6 +6305,10 @@
             if (fullView && !fullView.classList.contains('hidden')) {
               renderFullViewBody();
             }
+            const trackViewEl = document.getElementById('trackingFullView');
+            if (trackViewEl && !trackViewEl.classList.contains('hidden')) {
+              loadTrackingState();
+            }
           }
           if (event === 'SIGNED_OUT') {
             selectedHistoryRecord = null;
@@ -4678,6 +6316,14 @@
             cloudSaveState = 'idle';
             lastCloudSaveSig = '';
             renderCloudSaveBanner();
+            // 登出後追蹤檢視唔再成立（追蹤一定要登入），關閉並清空追蹤狀態
+            closeTrackingView();
+            trackState.phase = 'idle';
+            trackState.records = [];
+            trackState.cycleId = null;
+            trackState.baselineResult = null;
+            trackState.baselineScores = null;
+            trackState.stateFloat = null;
           }
         });
       } catch (e) {
@@ -4761,10 +6407,24 @@
         : null;
       if (!el) return;
       switch (el.getAttribute('data-action')) {
-        case 'nav-home': closeMobileMenu(); closeMyConstitutionView(); break;
-        case 'close-constitution': closeMyConstitutionView(); break;
+        case 'nav-home': closeMobileMenu(); closeMyConstitutionView(); closeTrackingView(); break;
+        case 'close-constitution': closeMyConstitutionView(); closeTrackingView(); break;
         case 'my-constitution': handleMyConstitutionClick(); break;
         case 'my-constitution-mobile': closeMobileMenu(); handleMyConstitutionClick(); break;
+        case 'tracking': handleTrackingClick(); break;
+        case 'tracking-mobile': closeMobileMenu(); handleTrackingClick(); break;
+        case 'close-tracking': closeTrackingView(); window.scrollTo({ top: 0, behavior: 'smooth' }); break;
+        case 'track-retry': loadTrackingState(); break;
+        case 'track-goto-quiz': closeTrackingView(); scrollToSection('quiz-section'); break;
+        case 'track-start': startTrackingCycle(); break;
+        case 'track-new-cycle': startNewTrackCycle(); break;
+        case 'track-weather': selectTrackWeather(el.getAttribute('data-id')); break;
+        case 'track-q1-opt': selectTrackOption('Q1', Number(el.getAttribute('data-idx'))); break;
+        case 'track-q2-opt': selectTrackOption('Q2', Number(el.getAttribute('data-idx'))); break;
+        case 'track-tag': toggleTrackTag(el.getAttribute('data-tag')); break;
+        case 'track-tag-none': selectTrackNone(); break;
+        case 'track-submit': submitTrackCheckin(); break;
+        case 'track-axis-toggle': toggleTrackAxis(el.getAttribute('data-axis')); break;
         case 'toggle-lang': toggleLanguage(); break;
         case 'toggle-theme': toggleDarkMode(); break;
         case 'toggle-search': toggleSearchBar(); break;
@@ -4824,6 +6484,7 @@
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         closeMyConstitutionView();
+        closeTrackingView();
         closePrivacyModal();
         closeTermsModal();
         closeAuthModal();
