@@ -420,6 +420,82 @@
         margin-bottom: 2.5rem;
       }
     }
+    /* 節氣專題文章（冬至／小寒／大寒／立春）：自訂規則，不依賴預編譯 Tailwind 收錄 */
+    .solar-article {
+      margin-top: 2.5rem;
+      border: 1px solid var(--border-hairline);
+      background-color: var(--bg-linen-light);
+      border-radius: 0.125rem;
+      padding: 1.25rem;
+      min-width: 0;
+    }
+    @media (min-width: 640px) { .solar-article { padding: 2rem; margin-top: 3rem; } }
+    .solar-article-tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.25rem; }
+    .solar-article-tab {
+      padding: 0.45rem 0.9rem; border-radius: 0.125rem; cursor: pointer;
+      border: 1px solid var(--border-hairline); background-color: var(--bg-linen);
+      color: var(--text-stone); font-size: 12px; letter-spacing: 0.1em;
+      font-family: inherit; transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    .solar-article-tab:hover { color: var(--text-charcoal); }
+    .solar-article-tab[aria-pressed="true"] {
+      background-color: var(--text-charcoal); color: var(--bg-linen); border-color: var(--text-charcoal);
+    }
+    .solar-article-badge { font-size: 11px; letter-spacing: 0.14em; color: var(--accent-wood); }
+    .solar-article h3 {
+      font-family: "Noto Serif TC", "Songti TC", serif; font-weight: 400;
+      font-size: 1.25rem; letter-spacing: 0.1em; color: var(--text-charcoal);
+      margin: 0.4rem 0 0; line-height: 1.5; overflow-wrap: break-word;
+    }
+    @media (min-width: 640px) { .solar-article h3 { font-size: 1.5rem; } }
+    .solar-article-intro {
+      margin-top: 0.75rem; font-size: 13px; line-height: 1.9;
+      color: var(--text-stone); overflow-wrap: break-word;
+    }
+    .solar-article-grid { display: grid; gap: 1.5rem; margin-top: 1.5rem; }
+    @media (min-width: 1024px) {
+      .solar-article-grid { grid-template-columns: minmax(0, 1fr) 20rem; gap: 2.5rem; }
+    }
+    .solar-article-sec { border-top: 1px solid var(--border-hairline); padding-top: 1rem; }
+    .solar-article-sec + .solar-article-sec { margin-top: 1rem; }
+    .solar-article-sec h4 {
+      margin: 0 0 0.4rem; font-size: 11px; font-weight: 500;
+      letter-spacing: 0.16em; color: var(--accent-wood);
+    }
+    .solar-article-sec p {
+      margin: 0; font-size: 13px; line-height: 1.9;
+      color: var(--text-stone); overflow-wrap: break-word;
+    }
+    .solar-article-side { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+    .solar-article-box {
+      border: 1px solid var(--border-hairline); background-color: var(--bg-linen);
+      border-radius: 0.125rem; padding: 1rem 1.1rem;
+    }
+    .solar-article-box h4 {
+      margin: 0 0 0.5rem; font-size: 11px; font-weight: 500;
+      letter-spacing: 0.16em; color: var(--accent-wood);
+    }
+    .solar-article-tea-name {
+      font-family: "Noto Serif TC", "Songti TC", serif; font-size: 15px;
+      letter-spacing: 0.06em; color: var(--text-charcoal); margin: 0;
+    }
+    .solar-article-box p { margin: 0.45rem 0 0; font-size: 12px; line-height: 1.8; color: var(--text-stone); }
+    .solar-article-box .solar-article-caution { color: var(--accent-wood); }
+    .solar-watch-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.55rem; }
+    .solar-watch-list li { font-size: 12.5px; line-height: 1.75; color: var(--text-stone); }
+    .solar-watch-list a {
+      color: var(--text-charcoal); font-weight: 500; text-decoration: underline;
+      text-underline-offset: 4px; white-space: nowrap;
+    }
+    .solar-share-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+      padding: 0.7rem 1.4rem; border-radius: 0.125rem; cursor: pointer; border: none;
+      background-color: var(--text-charcoal); color: var(--bg-linen);
+      font-size: 12.5px; letter-spacing: 0.12em; font-family: inherit;
+      transition: opacity 0.25s ease; width: 100%;
+    }
+    .solar-share-btn:hover { opacity: 0.85; }
+    .solar-article-note { margin-top: 1.25rem; font-size: 11px; line-height: 1.8; color: var(--text-stone); }
     /* 當令節氣卡（#solar-section 當令框）響應式佈局：
        主文欄可收縮換行、茶飲卡不再以 shrink-0 搶佔闊度；
        窄屏至小桌面一律上下堆疊（茶飲卡全寬、頂部細線分隔），
@@ -1722,6 +1798,9 @@
         <div id="solarSeasonsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-t border-l border-[#D5D2CA] bg-linenLight/60">
           <!-- 由 JS 依語言動態渲染四季卡片 -->
         </div>
+
+        <!-- 節氣專題文章：冬至完整內容＋小寒／大寒／立春，由 JS 依日期與語言渲染（見 renderSolarArticle） -->
+        <div id="solarArticle"></div>
 
       </div>
     </section>
@@ -3052,6 +3131,7 @@
       applyDarkMode(false);
       renderSolarFeature();
       renderSolarSeasons();
+      renderSolarArticle();
       renderFilters();
       renderConstitutionsGrid();
       const myFullView = document.getElementById('myConstitutionFullView');
@@ -3569,6 +3649,10 @@
     }
 
     function setAnswerScore(questionId, val) {
+      // GA4：新一輪測評首次作答視為開始（不傳送任何答案內容）
+      if (Object.keys(rawAnswers).length === 0) {
+        trackGaEvent('assessment_start', { language: currentLang });
+      }
       rawAnswers[questionId] = val;
       saveLocalState();
       const isEn = currentLang === 'en';
@@ -3633,6 +3717,8 @@
             : `尚有題目未完成 — 已為您跳至第${PART_LABELS_ZH[missStep]}部分，請補填後再送出`);
           return;
         }
+        // GA4：完成測評（不傳送分數或答案內容）
+        trackGaEvent('assessment_complete', { language: currentLang });
         renderQuizResult();
       }
     }
@@ -3990,6 +4076,13 @@
               </button>
               <button
                 type="button"
+                data-action="share-result-card"
+                class="flex-1 sm:flex-initial px-3.5 py-2.5 rounded-sm bg-woodWarm hover:opacity-85 text-linen text-xs tracking-[0.08em] transition-opacity cursor-pointer text-center"
+              >
+                ${isEn ? 'Share with Friends' : '分享俾朋友'}
+              </button>
+              <button
+                type="button"
                 data-action="export-pdf"
                 class="flex-1 sm:flex-initial px-3.5 py-2.5 rounded-sm border border-woodWarm/60 bg-linenLight hover:bg-linenDark text-xs tracking-[0.08em] text-charcoal transition-colors cursor-pointer text-center"
               >
@@ -4131,12 +4224,20 @@
                 <span>${isExpanded ? (isEn ? 'Hide Care Plan' : '收合食療參考') : (isEn ? 'Expand Care Plan' : '展開食療參考')}</span>
                 <span class="text-[10px]">${isExpanded ? '−' : '+'}</span>
               </button>
-              <a
-                href="#quiz-section"
-                class="text-[11px] text-stoneText hover:text-charcoal tracking-[0.04em] transition-colors shrink-0"
-              >
-                ${isEn ? 'Assess Profile →' : '前往體質測評 →'}
-              </a>
+              <span class="flex items-center gap-3 shrink-0">
+                <a
+                  href="assets/${item.id}.html"
+                  class="text-[11px] text-woodWarm hover:opacity-70 tracking-[0.04em] transition-opacity"
+                >
+                  ${isEn ? 'Full Guide →' : '詳閱介紹 →'}
+                </a>
+                <a
+                  href="#quiz-section"
+                  class="text-[11px] text-stoneText hover:text-charcoal tracking-[0.04em] transition-colors"
+                >
+                  ${isEn ? 'Assess Profile →' : '前往體質測評 →'}
+                </a>
+              </span>
             </div>
           </article>
         `;
@@ -4179,6 +4280,452 @@
         `;
       }).join('');
     }
+
+
+// ==================== 推廣第一期：GA4 事件、結果分享卡、節氣專題 ====================
+// GA4 事件共用工具：只傳送行為名稱與非健康參數，絕不傳送答案、分數或體質結果
+function trackGaEvent(eventName, params) {
+try {
+if (typeof gtag === 'function') gtag('event', eventName, params || {});
+} catch (err) { /* 分析失敗不影響使用 */}
+}
+
+const SHARE_CARD_URL = 'https://www.knowmybodyconstitution.com/?utm_source=share_card';
+let shareCardBusy = false;
+
+function loadShareCardImage(src) {
+return new Promise((resolve) => {
+const img = new Image();
+img.onload = () => resolve(img);
+img.onerror = () => resolve(null);
+img.src = src;
+});
+}
+
+function wrapCanvasLines(ctx, text, maxWidth) {
+const useWords = /[A-Za-z]/.test(text) && text.indexOf(' ') >= 0;
+const tokens = useWords? text.split(' '): Array.from(text);
+const joiner = useWords? ' ': '';
+const lines = [];
+let line = '';
+tokens.forEach((token) => {
+const candidate = line? line + joiner + token: token;
+if (ctx.measureText(candidate).width > maxWidth && line) {
+lines.push(line);
+line = token;
+} else {
+line = candidate;
+}
+});
+if (line) lines.push(line);
+return lines;
+}
+
+// 生成結果分享圖（1080×1350）：只顯示主體質名稱與一句特點，不顯示九軸分數等詳細健康數據
+async function buildShareCardCanvas(result, isEn) {
+const W = 1080;
+const H = 1350;
+const canvas = document.createElement('canvas');
+canvas.width = W;
+canvas.height = H;
+const ctx = canvas.getContext('2d');
+const linen = '#EAE8E3';
+const panel = '#F3F1ED';
+const charcoal = '#1A1A1A';
+const stone = '#5C5953';
+const wood = '#6E533D';
+const hairline = '#D5D2CA';
+const serif = '"Noto Serif TC", "Songti TC", "PingFang TC", serif';
+const sans = '"Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif';
+try { if (document.fonts && document.fonts.ready) await document.fonts.ready;} catch (err) {}
+
+ctx.fillStyle = linen;
+ctx.fillRect(0, 0, W, H);
+ctx.fillStyle = panel;
+ctx.fillRect(44, 44, W - 88, H - 88);
+ctx.strokeStyle = hairline;
+ctx.lineWidth = 2;
+ctx.strokeRect(44, 44, W - 88, H - 88);
+ctx.textAlign = 'center';
+ctx.textBaseline = 'alphabetic';
+
+// 印章式品牌標記
+ctx.fillStyle = wood;
+ctx.fillRect(W / 2 - 38, 84, 76, 76);
+ctx.fillStyle = panel;
+ctx.font = '34px ' + serif;
+ctx.fillText('知己', W / 2, 134);
+
+ctx.fillStyle = charcoal;
+try { ctx.letterSpacing = '14px';} catch (err) {}
+ctx.font = '58px ' + serif;
+ctx.fillText(isEn? 'ZHIJI': '知己體質', W / 2, 238);
+try { ctx.letterSpacing = '5px';} catch (err) {}
+ctx.fillStyle = stone;
+ctx.font = '21px ' + sans;
+ctx.fillText(isEn? 'KNOW YOUR BODY CONSTITUTION': 'KNOWMYBODYCONSTITUTION', W / 2, 280);
+try { ctx.letterSpacing = '0px';} catch (err) {}
+
+// 分隔線
+ctx.strokeStyle = hairline;
+ctx.lineWidth = 2;
+ctx.beginPath();
+ctx.moveTo(340, 318);
+ctx.lineTo(740, 318);
+ctx.stroke();
+ctx.fillStyle = wood;
+ctx.beginPath();
+ctx.arc(W / 2, 318, 5, 0, Math.PI * 2);
+ctx.fill();
+
+try { ctx.letterSpacing = '8px';} catch (err) {}
+ctx.fillStyle = wood;
+ctx.font = '26px ' + sans;
+ctx.fillText(isEn? 'MY PRIMARY CONSTITUTION': '我的主體質傾向', W / 2, 396);
+try { ctx.letterSpacing = '0px';} catch (err) {}
+
+// 主體質名稱（英文較長，自動縮小字體適配）
+ctx.fillStyle = charcoal;
+const displayName = isEn? result.nameEn: result.name;
+let nameSize = isEn? 96: 168;
+ctx.font = nameSize + 'px ' + serif;
+while (ctx.measureText(displayName).width > 880 && nameSize > 44) {
+nameSize -= 6;
+ctx.font = nameSize + 'px ' + serif;
+}
+ctx.fillText(displayName, W / 2, 566);
+
+// 一句特點
+ctx.fillStyle = stone;
+ctx.font = '38px ' + sans;
+const tendencyLines = wrapCanvasLines(ctx, isEn? result.tendencyEn: result.tendency, 840).slice(0, 2);
+tendencyLines.forEach((line, idx) => {
+ctx.fillText(line, W / 2, 640 + idx * 52);
+});
+
+// 九宮格母題（中央格填色並標示體質序號）
+const cell = 34;
+const gap = 14;
+const gridW = cell * 3 + gap * 2;
+const gx = W / 2 - gridW / 2;
+const gy = 742;
+for (let r = 0; r < 3; r++) {
+for (let c = 0; c < 3; c++) {
+const x = gx + c * (cell + gap);
+const y = gy + r * (cell + gap);
+if (r === 1 && c === 1) {
+ctx.fillStyle = wood;
+ctx.fillRect(x, y, cell, cell);
+ctx.fillStyle = panel;
+ctx.font = '20px ' + serif;
+ctx.fillText(isEn? result.numeralEn: result.numeral, x + cell / 2, y + cell / 2 + 7);
+} else {
+ctx.strokeStyle = hairline;
+ctx.lineWidth = 2;
+ctx.strokeRect(x, y, cell, cell);
+}
+}
+}
+
+ctx.fillStyle = charcoal;
+ctx.font = '42px ' + serif;
+const invite = isEn? 'Which one are you? Try the free assessment': '你係邊種體質？做個免費測評睇下';
+let inviteSize = 42;
+while (ctx.measureText(invite).width > 900 && inviteSize > 26) {
+inviteSize -= 2;
+ctx.font = inviteSize + 'px ' + serif;
+}
+ctx.fillText(invite, W / 2, 946);
+
+// QR code（連往附 UTM 的主頁）＋網址
+const qrImg = await loadShareCardImage('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAnAAAAJwAQMAAAAz3c7gAAAABlBMVEUaGhrz8e12QCNaAAACVUlEQVR42u3c20rDUBAF0IP//8+KDyVzi4iU0pEVqNpg1ktgM3Nu5/Op18HhcDgcDofD4XA4HO6F3ElX/v74Fh460zPf18d56oXD4XBPvGKC1TR7/MyZmP8v/+1V4HC4DXl3VXM9+3IK3j/jVeBwuG15Fz9XrZdzUN7hcLj/knd9ZK/WevIOh8PtzLvap9Z5iuue8TscDrc57/K9332641XgcLh3z7u2TCVUcjHbprG8eHkVOBxuSz97N44X+9tJUN/hcLh9eZdTLo/m5XuxE1bf4XC4Pf1s7lhz3ZbTbup25R0Ohzvr5iv6+N00M9GzUt7hcLg99V3fMdZX38XRvbrfTN7hcLgdeZertkeaTbtm6zPyDofDbetnpy522jN7N9Yn73A43JZ+9sq8vJ9sWn0XK0H1HQ6H25Z30y6yPjMbs6+no1eBw+E25V1fWxcrv2luVt7hcLht/WwerZtnYfM+C+vvcDjcvryrqVfv9RPxcjLKOxwOtyfvYoVXq7hpb9l0eoBXgcPh3j3v+vxDzrrcvc5PyTscDrenvqsnAUy7Zuue2ax4FTgcblPe1dUn8y6y+Ky8w+Fwm/rZaZSu/o59bc9LeYfD4bbUd30n7d2sRMzJvFrFq8DhcBvqu3ivV3Ex/czP4nC4zXl3d+LJNJJXx/n0szgcblfe1Q52Og8gVntRcN4nDofbmnc/76Woc7bqOxwOtz3vaic7nfEu73A43L68qyN2dytVplOO5R0Ohztr52fn0z7v6jrjdzgc7ixdf/fXC4fD4XA4HA6Hw+FwuJdwX4up5NuzLXtuAAAAAElFTkSuQmCC');
+const qrSize = 196;
+const qrX = 150;
+const qrY = 992;
+if (qrImg) {
+ctx.drawImage(qrImg, qrX, qrY, qrSize, qrSize);
+} else {
+ctx.strokeStyle = hairline;
+ctx.strokeRect(qrX, qrY, qrSize, qrSize);
+}
+ctx.textAlign = 'left';
+ctx.fillStyle = charcoal;
+ctx.font = '34px ' + serif;
+ctx.fillText(isEn? 'Scan for the free assessment': '掃碼做免費體質測評', 392, 1052);
+ctx.fillStyle = wood;
+ctx.font = '27px ' + sans;
+ctx.fillText('www.knowmybodyconstitution.com', 392, 1106);
+ctx.fillStyle = stone;
+ctx.font = '22px ' + sans;
+ctx.fillText(isEn? 'A constitution tendency reference, not a diagnosis': '體質傾向參考，並非診斷', 392, 1156);
+
+return canvas;
+}
+
+function downloadShareCardBlob(blob) {
+const url = URL.createObjectURL(blob);
+const a = document.createElement('a');
+a.href = url;
+a.download = 'zhiji-constitution-share.png';
+document.body.appendChild(a);
+a.click();
+a.remove();
+setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+
+// 分享俾朋友：優先 Web Share API 分享圖片；不支援就下載圖片＋複製分享文案
+async function shareResultCard(btn) {
+if (shareCardBusy) return;
+const isEn = currentLang === 'en';
+trackGaEvent('share_card_click', { share_surface: 'quiz_result', language: currentLang});
+const calc = computeQuestionnaireScores(rawAnswers, quizGender);
+const result = constitutionsData.find(c => c.name === calc.primary) || constitutionsData[0];
+const shareText = isEn
+? 'My primary constitution tendency is ' + result.nameEn + '. What is yours? Take the free assessment: ' + SHARE_CARD_URL
+: '我係' + result.name + '，你呢？做個免費體質測評睇下：' + SHARE_CARD_URL;
+const originalLabel = btn? btn.textContent: '';
+shareCardBusy = true;
+if (btn) {
+btn.disabled = true;
+btn.textContent = isEn? 'Preparing…': '生成中…';
+}
+try {
+const canvas = await buildShareCardCanvas(result, isEn);
+const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+if (!blob) throw new Error('share card blob failed');
+const file = new File([blob], 'zhiji-constitution-share.png', { type: 'image/png'});
+if (navigator.share && navigator.canShare && navigator.canShare({ files: [file]})) {
+try {
+await navigator.share({
+files: [file],
+title: isEn? 'ZHIJI Constitution': '知己體質',
+text: shareText
+});
+showToast(isEn? 'Share card sent': '分享卡已寄出');
+return;
+} catch (err) {
+if (err && err.name === 'AbortError') return; // 用戶取消分享，不作下載
+// 其他錯誤降級至下載＋複製文案
+}
+}
+downloadShareCardBlob(blob);
+const copied = await copyTextToClipboard(shareText);
+showToast(copied
+? (isEn? 'Image downloaded and share text copied': '圖片已下載，分享文案已複製')
+: (isEn? 'Image downloaded': '圖片已下載'));
+} catch (err) {
+showToast(isEn? 'Could not create the share card — please try again': '分享卡生成失敗，請再試一次');
+} finally {
+shareCardBusy = false;
+if (btn) {
+btn.disabled = false;
+btn.textContent = originalLabel;
+}
+}
+}
+
+// 節氣專題內容：跟網站現有節氣講法（冬藏／春生、四季茶飲與禁忌），不作療效宣稱
+const SOLAR_ARTICLE_ORDER = ['冬至', '小寒', '大寒', '立春'];
+const SOLAR_ARTICLE_DATA = {
+'冬至': {
+id: 'winter_solstice', dateZh: '12月21日', dateEn: 'Dec 21',
+watch: [
+{ id: 'yangxu', zh: '手腳偏涼、怕冷，頸、腰腹與足踝要保暖，少食生冷。', en: 'Cool hands and feet and cold sensitivity — keep neck, waist, and ankles warm and go easy on raw, cold foods.'},
+{ id: 'qixu', zh: '容易疲倦、換季易受風，避免過勞與大汗淋漓，運動以和緩為主。', en: 'Prone to fatigue and seasonal drafts — avoid overexertion and heavy sweating; keep exercise gentle.'},
+{ id: 'yinxu', zh: '口乾、手足心偏熱，溫補適可而止，辛辣煎炸少吃。', en: 'Dry mouth and warm palms — keep warming foods moderate and limit spicy, fried dishes.'}
+],
+zh: {
+headline: '冬至 · 夜最長，藏精護陽',
+intro: '冬至係一年之中夜晚最長嘅日子，傳統養生視之為一陽初生、冬藏嘅關鍵節點。呢段時間寒氣漸盛，陽氣深潛於內，日常重點唔係進補求快，而係避寒就溫、作息規律，等身體有足夠休息迎接來年春天。',
+rhythm: '宜早臥晚起，起身前稍作伸展；外出注意頭頸、腰腹同足踝保暖，冷氣房避免直吹背部。運動以散步、八段錦等和緩活動為主，避免劇烈發汗耗氣；睡前可用溫熱水泡腳，幫助放鬆。',
+food: '食養宜選黑豆、核桃、山藥等平補溫潤之品，佐少許陳皮理氣防滯；湯水溫熱飲用，少食生冷瓜果同冰飲。進補要適量，過於燥熱反而容易口乾咽痛，唔係補得越多越好。',
+tea: '黑豆桂圓陳皮溫飲', meridian: '歸經參考：腎經 · 脾經',
+caution: '禁忌提示：桂圓性溫，陰虛火旺、口乾咽痛者不宜多食；需控制血糖者亦應適量。孕婦、長期病患或服藥者飲用前請先諮詢註冊中醫師。'
+},
+en: {
+headline: 'Winter Solstice — The Longest Night, Store and Rest',
+intro: 'The Winter Solstice brings the longest night of the year and is traditionally seen as a turning point in winter storage. As cold deepens and Yang retreats inward, the focus is not heavy tonification but warmth, regular sleep, and enough rest for spring ahead.',
+rhythm: 'Sleep early and rise with the sun, stretching gently before getting up. Keep the head, neck, waist, and ankles warm outdoors, and avoid air-conditioning blowing directly on the back. Favor gentle exercise such as walking or Baduanjin over heavy sweating; a warm foot soak before bed can help you unwind.',
+food: 'Choose gentle warming foods such as black beans, walnuts, and Chinese yam, with a little aged tangerine peel to keep Qi moving. Serve soups and drinks warm and go easy on raw, cold foods and iced drinks. Keep tonification moderate — overly hot, drying foods can leave the mouth and throat dry.',
+tea: 'Black Bean, Longan & Tangerine Peel Tea', meridian: 'Meridian Reference: Kidney & Spleen',
+caution: 'Caution: Longan is warming — those with Yin-deficiency heat or dry sore throat should go easy, as should anyone managing blood sugar. If pregnant, living with a chronic condition, or taking medication, consult a registered TCM practitioner first.'
+}
+},
+'小寒': {
+id: 'minor_cold', dateZh: '1月5日', dateEn: 'Jan 5',
+watch: [
+{ id: 'yangxu', zh: '畏寒肢冷明顯，保暖之餘少飲冰飲，睡前溫水泡腳。', en: 'Noticeable cold limbs — dress warmly, avoid iced drinks, and soak feet in warm water before bed.'},
+{ id: 'qixu', zh: '易疲乏、易受風著涼，午間小憩，避免過度勞累。', en: 'Easily fatigued and sensitive to drafts — take a short midday rest and avoid overwork.'},
+{ id: 'tebing', zh: '對季節交替較敏感，晨起噴嚏鼻癢，換季注意頭頸保暖。', en: 'Sensitive to seasonal shifts with morning sneezing — keep head and neck warm during transitions.'}
+],
+zh: {
+headline: '小寒 · 寒氣漸深，溫潤以待',
+intro: '小寒之後寒意更深，仍屬冬藏時節。起居飲食延續冬至嘅方向：避寒就溫、平補溫潤，唔使因為天氣凍就大量進補燥熱之品。',
+rhythm: '早臥晚起，作息規律；外出戴頸巾、著夠衣物，特別護住頸、腰同足踝。運動和緩至微汗即可，大汗後及時更衣保暖，避免受風。',
+food: '可選黑豆、山藥、核桃等溫潤食材煮湯或粥，佐陳皮少許；飲食溫熱，少生冷。口乾咽痛時減少桂圓、肉桂等溫熱食材份量。',
+tea: '黑豆桂圓陳皮溫飲', meridian: '歸經參考：腎經 · 脾經',
+caution: '禁忌提示：桂圓性溫，陰虛火旺、口乾咽痛者不宜多食；需控制血糖者亦應適量。'
+},
+en: {
+headline: 'Minor Cold — Deepening Cold, Gentle Warmth',
+intro: 'After Minor Cold the chill deepens, still within the season of winter storage. Keep the Winter Solstice direction: stay warm, eat gently warming foods, and resist heavy, drying tonics just because it is cold.',
+rhythm: 'Sleep early, rise after sunrise, and keep a regular routine. Wear a scarf and enough layers outdoors, especially around the neck, waist, and ankles. Exercise gently to a light sweat and change into dry clothes promptly afterwards.',
+food: 'Black beans, Chinese yam, and walnuts make warming soups and congees, with a little tangerine peel. Eat and drink warm and limit raw, cold foods; cut back on longan and cinnamon if your mouth or throat feels dry.',
+tea: 'Black Bean, Longan & Tangerine Peel Tea', meridian: 'Meridian Reference: Kidney & Spleen',
+caution: 'Caution: Longan is warming — those with Yin-deficiency heat or dry sore throat should go easy, as should anyone managing blood sugar.'
+}
+},
+'大寒': {
+id: 'major_cold', dateZh: '1月20日', dateEn: 'Jan 20',
+watch: [
+{ id: 'yangxu', zh: '手腳常年偏涼，腰腹足踝保暖，少食生冷瓜果。', en: 'Persistently cool hands and feet — keep waist and ankles warm and limit raw, cold produce.'},
+{ id: 'yinxu', zh: '口乾咽燥、夜間盜汗，溫補不過燥，減少熬夜。', en: 'Dry mouth and night sweats — keep warming foods gentle and avoid staying up late.'},
+{ id: 'tanshi', zh: '身體沉重困倦、口中黏膩，飲食清淡少甜膩，保持活動。', en: 'Heavy, sluggish feeling and sticky mouth — eat lightly, limit sweet and greasy foods, and stay active.'}
+],
+zh: {
+headline: '大寒 · 冬藏尾段，平補不燥',
+intro: '大寒係冬藏嘅尾段，寒氣雖盛，春天已經唔遠。呢個時候更要作息規律、飲食有節，為立春升發做好準備，唔好喺冬季最後階段過度進補或熬夜耗神。',
+rhythm: '早臥晚起，必待日光；保持室內通風但避免冷風直吹。日間多曬太陽、散步伸展，運動以和緩、微汗為度。',
+food: '延續平補溫潤：黑豆、山藥、核桃適量，佐陳皮理氣防滯；少辛辣煎炸同過甜膩食物，令脾胃輕鬆啲迎接春天。',
+tea: '黑豆桂圓陳皮溫飲', meridian: '歸經參考：腎經 · 脾經',
+caution: '禁忌提示：桂圓性溫，陰虛火旺、口乾咽痛者不宜多食；需控制血糖者亦應適量。'
+},
+en: {
+headline: 'Major Cold — Late Winter Storage, Gentle and Not Drying',
+intro: 'Major Cold is the final stretch of winter storage; the cold is at its deepest, yet spring is near. Regular sleep and measured eating now prepare the body for spring rising — avoid heavy tonification or late nights at the end of winter.',
+rhythm: 'Sleep early and rise after sunrise. Keep rooms ventilated without cold drafts, get daylight and gentle walks, and exercise only to a light sweat.',
+food: 'Continue gentle warming foods — black beans, Chinese yam, and walnuts in moderation, with tangerine peel to keep Qi moving. Limit spicy, fried, and overly sweet or greasy foods so digestion stays light into spring.',
+tea: 'Black Bean, Longan & Tangerine Peel Tea', meridian: 'Meridian Reference: Kidney & Spleen',
+caution: 'Caution: Longan is warming — those with Yin-deficiency heat or dry sore throat should go easy, as should anyone managing blood sugar.'
+}
+},
+'立春': {
+id: 'start_of_spring', dateZh: '2月4日', dateEn: 'Feb 4',
+watch: [
+{ id: 'qiyu', zh: '情緒易受環境影響、常嘆氣，多接觸陽光自然，睡前遠離螢幕。', en: 'Emotionally sensitive with frequent sighing — seek sunlight and nature, and unplug before bed.'},
+{ id: 'tebing', zh: '換季敏感、晨起噴嚏，勤換洗寢具，注意頭頸保暖。', en: 'Seasonal sensitivity and morning sneezing — refresh bedding often and keep head and neck warm.'},
+{ id: 'qixu', zh: '換季較易受風著涼，衣物增減有度，避免大汗後吹風。', en: 'Sensitive to drafts at seasonal change — adjust layers gradually and avoid wind after sweating.'}
+],
+zh: {
+headline: '立春 · 春生升發，疏肝養陽',
+intro: '立春係春天嘅開始，陽氣升發、萬物萌動。養生方向由冬藏轉為升發：作息逐步提早起身，多伸展活動，飲食選芽菜等升發之品，情緒保持舒暢。',
+rhythm: '夜臥早起，披髮緩行；多伸展舒筋、到戶外散步曬太陽。早晚仍涼，衣物增減有度，唔好太早收起厚衣。',
+food: '飲食選芽菜、韭菜、春筍等升發之品，佐玫瑰花、佛手疏肝理氣，少食酸收；辛辣煎炸適量，唔好一下子轉食大量生冷。',
+tea: '玫瑰佛手陳皮茶', meridian: '歸經參考：肝經 · 脾經',
+caution: '禁忌提示：玫瑰花有活血之效，孕婦及月經量多者慎用。'
+},
+en: {
+headline: 'Start of Spring — Rising Yang, Soothe the Liver',
+intro: 'The Start of Spring opens the season of rising Yang and new growth. Care shifts from winter storage to gentle activation: rise a little earlier, stretch and move more, choose sprouting foods, and keep the mood unhurried.',
+rhythm: 'Sleep a little later and rise early, walking outdoors in daylight. Stretch often, but keep warm layers for cool mornings and evenings rather than packing them away too soon.',
+food: 'Choose sprouting foods such as bean sprouts, chives, and bamboo shoots, with rosebud and finger citron to smooth Liver Qi. Go easy on sour, astringent flavors and avoid switching abruptly to lots of raw, cold food.',
+tea: 'Rosebud, Finger Citron & Tangerine Peel Tea', meridian: 'Meridian Reference: Liver & Spleen',
+caution: 'Caution: Rosebud moves blood — use with caution in pregnancy or with heavy menstrual flow.'
+}
+}
+};
+let solarArticleTerm = null;
+
+function solarArticleDefaultTerm() {
+const now = new Date();
+const key = (now.getMonth() + 1) * 100 + now.getDate();
+const current = getCurrentSolarTerm(now);
+if (SOLAR_ARTICLE_DATA[current.zh]) return current.zh;
+const upcoming = SOLAR_TERMS_24
+.filter(t => SOLAR_ARTICLE_DATA[t.zh] && (t.m * 100 + t.d) > key)
+.sort((a, b) => (a.m * 100 + a.d) - (b.m * 100 + b.d));
+return upcoming.length? upcoming[0].zh: '小寒';
+}
+
+function solarArticleStatus(termZh) {
+const now = new Date();
+const key = (now.getMonth() + 1) * 100 + now.getDate();
+if (getCurrentSolarTerm(now).zh === termZh) return 'current';
+const next = SOLAR_TERMS_24.find(t => (t.m * 100 + t.d) > key) || SOLAR_TERMS_24[0];
+return next.zh === termZh? 'upcoming': '';
+}
+
+function selectSolarArticle(termZh) {
+if (!SOLAR_ARTICLE_DATA[termZh]) return;
+solarArticleTerm = termZh;
+renderSolarArticle();
+}
+
+function renderSolarArticle() {
+const container = document.getElementById('solarArticle');
+if (!container) return;
+const isEn = currentLang === 'en';
+if (!solarArticleTerm ||!SOLAR_ARTICLE_DATA[solarArticleTerm]) {
+solarArticleTerm = solarArticleDefaultTerm();
+}
+const termZh = solarArticleTerm;
+const data = SOLAR_ARTICLE_DATA[termZh];
+const copy = isEn? data.en: data.zh;
+const status = solarArticleStatus(termZh);
+const statusLabel = status === 'current'
+? (isEn? 'Current Solar Term Feature': '當令節氣專題')
+: status === 'upcoming'
+? (isEn? 'Coming Up Next': '即將到來')
+: (isEn? 'Solar Term Feature': '節氣專題');
+const termMeta = SOLAR_TERMS_24.find(t => t.zh === termZh);
+const badge = isEn
+? statusLabel + ' · ' + (termMeta? termMeta.en: termZh) + ' (' + data.dateEn + ')'
+: statusLabel + ' · ' + termZh + '（' + data.dateZh + '）';
+const tabs = SOLAR_ARTICLE_ORDER.map((t) => {
+const meta = SOLAR_TERMS_24.find(x => x.zh === t);
+const label = isEn? (meta? meta.en: t): t;
+return '<button type="button" class="solar-article-tab" data-action="solar-article-tab" data-term="' + t + '" aria-pressed="' + (t === termZh? 'true': 'false') + '">' + escapeHtml(label) + '</button>';
+}).join('');
+const watchItems = data.watch.map((w) => {
+const meta = constitutionsData.find(c => c.id === w.id);
+const name = meta? (isEn? meta.nameEn: meta.name): w.id;
+return '<li><a href="assets/' + w.id + '.html">' + escapeHtml(name) + '</a> — ' + escapeHtml(isEn? w.en: w.zh) + '</li>';
+}).join('');
+
+container.innerHTML =
+'<article class="solar-article">' +
+'<div class="solar-article-tabs" role="group" aria-label="' + (isEn? 'Solar term features': '節氣專題') + '">' + tabs + '</div>' +
+'<p class="solar-article-badge">' + escapeHtml(badge) + '</p>' +
+'<h3>' + escapeHtml(copy.headline) + '</h3>' +
+'<p class="solar-article-intro">' + escapeHtml(copy.intro) + '</p>' +
+'<div class="solar-article-grid">' +
+'<div>' +
+'<div class="solar-article-sec"><h4>' + (isEn? 'DAILY RHYTHM': '起居') + '</h4><p>' + escapeHtml(copy.rhythm) + '</p></div>' +
+'<div class="solar-article-sec"><h4>' + (isEn? 'FOOD & DRINK': '飲食') + '</h4><p>' + escapeHtml(copy.food) + '</p></div>' +
+'</div>' +
+'<div class="solar-article-side">' +
+'<div class="solar-article-box"><h4>' + (isEn? 'CONSTITUTIONS TO TAKE EXTRA CARE': '邊種體質要留意') + '</h4>' +
+'<ul class="solar-watch-list">' + watchItems + '</ul></div>' +
+'<div class="solar-article-box"><h4>' + (isEn? 'SEASONAL INFUSION': '當令茶飲') + '</h4>' +
+'<p class="solar-article-tea-name">' + escapeHtml(copy.tea) + '</p>' +
+'<p>' + escapeHtml(copy.meridian) + '</p>' +
+'<p class="solar-article-caution">' + escapeHtml(copy.caution) + '</p></div>' +
+'<button type="button" class="solar-share-btn" data-action="solar-share">' + (isEn? 'Share This Article': '分享呢篇') + '</button>' +
+'</div>' +
+'</div>' +
+'<p class="solar-article-note">' + (isEn
+? 'Seasonal notes are general wellness reference based on traditional solar-term practice, not medical advice. If symptoms persist or worsen, please seek care from a registered practitioner.'
+: '節氣內容為傳統順時養生嘅一般參考，並非醫療建議；如不適持續或加重，請諮詢註冊中醫師或其他醫護人員。') + '</p>' +
+'</article>';
+}
+
+// 分享呢篇：複製連結＋文案（連結附 UTM，方便量度節氣內容帶嚟嘅流量）
+async function shareSolarArticle() {
+const isEn = currentLang === 'en';
+const termZh = solarArticleTerm || solarArticleDefaultTerm();
+const data = SOLAR_ARTICLE_DATA[termZh];
+if (!data) return;
+trackGaEvent('solar_share_click', { solar_term: data.id, language: currentLang});
+const url = 'https://www.knowmybodyconstitution.com/?utm_source=solar_share&utm_medium=share#solar-section';
+const copy = isEn? data.en: data.zh;
+const text = isEn
+? '[ZHIJI Solar Term Feature] ' + copy.headline + ' — daily rhythm, food, and seasonal infusion notes: ' + url
+: '' + copy.headline + '——起居、飲食同當令茶飲參考：' + url;
+const ok = await copyTextToClipboard(text);
+showToast(ok
+? (isEn? 'Article link and text copied': '已複製節氣專題連結同文案')
+: (isEn? 'Copy failed — please copy the page link manually': '複製失敗，請手動複製頁面連結'));
+}
 
     let toastTimer = null;
     function showToast(message) {
@@ -4834,6 +5381,7 @@
             }
           });
           if (error) throw error;
+          trackGaEvent('sign_up', { method: 'email' });
           if (data && data.session) {
             closeAuthModal();
             showToast(isEn ? 'Account created — you are signed in' : '註冊成功，已為您登入');
@@ -7328,6 +7876,9 @@
         channelState.savedPhone = payload.whatsapp_phone || '';
         channelState.savedConsentAt = payload.whatsapp_consent_at;
         syncChannelDraftFromSaved();
+        if (payload.tracking_channel === 'whatsapp') {
+          trackGaEvent('whatsapp_tracking_selected', { language: currentLang });
+        }
         showToast(trkText(payload.tracking_channel === 'whatsapp' ? 'chan_saved_wa' : 'chan_saved_web'));
       } catch (err) {
         channelState.error = trkText('chan_save_error');
@@ -7664,6 +8215,7 @@
       initTrackVisibleAxes();
       resetTrackDraft();
       trackState.phase = 'active';
+      trackGaEvent('tracking_start', { language: currentLang });
       renderTrackingBody();
     }
 
@@ -10091,6 +10643,9 @@ return out;
         case 'close-search': closeSearchBar(); break;
         case 'copy-social': copySocialHandle(); break;
         case 'copy-summary': copyQuizSummary(); break;
+        case 'share-result-card': shareResultCard(el); break;
+        case 'solar-article-tab': selectSolarArticle(el.getAttribute('data-term')); break;
+        case 'solar-share': shareSolarArticle(); break;
         case 'export-image': exportMyConstitutionImage(); break;
         case 'export-pdf': printResultPdf(); break;
         case 'close-my-view': closeMyConstitutionView(); window.scrollTo({ top: 0, behavior: 'smooth' }); break;
