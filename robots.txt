@@ -1,0 +1,6 @@
+# 知己體質 ZHIJI Constitution — robots.txt
+# 正式網域 knowmybodyconstitution.com 綁定後，本檔案應置於網站根目錄。
+User-agent: *
+Allow: /
+
+Sitemap: https://www.knowmybodyconstitution.com/sitemap.xml
