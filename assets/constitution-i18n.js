@@ -1,7 +1,8 @@
-/* 九型體質獨立頁英文版：跟返主站語言設定（localStorage zhiji_pref_lang_v1，
-   與主站 STORAGE_KEYS.lang 相同），主站揀英文時自動顯示英文、揀中文顯示中文。
-   九頁本身不設切換掣；切換只在主站進行，經 storage 事件即時同步到已開啟的體質頁。
-   中文版為 canonical，英文以同頁文字替換呈現，不改 canonical 與 sitemap。 */
+/* 九型體質獨立頁共用腳本：英文版跟返主站語言設定（localStorage zhiji_pref_lang_v1，
+   與主站 STORAGE_KEYS.lang 相同）；頁首登入／語言／日夜／搜尋與頁尾跟首頁一致，
+   語言與日夜（zhiji_pref_theme_v1）喺九頁切換會同步主站設定，經 storage 事件
+   即時同步到其他已開啟頁面。中文版為 canonical，英文以同頁文字替換呈現，
+   不改 canonical 與 sitemap。 */
 (function () {
   "use strict";
   var LANG_KEY = "zhiji_pref_lang_v1";
@@ -49,6 +50,17 @@
     "知己體質 · 香港上環。測評依據《中醫體質分類與判定》（GB/T 46939-2025）題項編製，只作體質傾向與日常養生參考，並非醫療診斷或處方；如有持續或嚴重不適，請諮詢註冊中醫師。":
       "ZHIJI · Sheung Wan, Hong Kong. The assessment is based on the items in the Classification and Determination of TCM Constitutions (GB/T 46939-2025) and is for constitution-tendency and everyday wellness reference only; it is not a medical diagnosis or prescription. If discomfort persists or is severe, please consult a registered TCM practitioner.",
     "返回主頁": "Back to homepage",
+    "登入": "Sign In",
+    "登出": "Sign Out",
+    "登入／註冊": "Sign In / Register",
+    "關閉": "Close",
+    "小紅書": "Xiaohongshu",
+    "東方九體辨識與節氣本草研習所": "Oriental Nine-Constitution & Seasonal Herbal Apothecary",
+    "使用條款": "Terms of Use",
+    "回到頂部": "Back to top",
+    "搜尋體質、症狀或草本關鍵字": "Search constitutions, symptoms, or herbs",
+    "免責聲明：知己體質 · 香港上環。本網站提供之《中醫體質分類與判定》（GB/T 46939-2025）測評與食療茶飲建議只作體質傾向與日常養生參考，不構成醫療診斷或處方。孕婦、長期病患或正在服藥者飲用草本茶飲前請先諮詢註冊中醫師；如身體出現嚴重或急性不適，請立即就醫。":
+      "Disclaimer: ZHIJI · Sheung Wan, Hong Kong. The GB/T 46939-2025 assessment and dietary herbal infusions provided on this site are for constitution-tendency and general health education only and do not constitute medical diagnosis or prescription. Pregnant individuals, those with chronic conditions, or those taking medication should consult a registered Chinese medicine practitioner before consuming herbal infusions. Seek immediate medical attention for acute or severe symptoms.",
     "私隱政策": "Privacy Policy",
     "｜": "|"
   };
@@ -56,7 +68,10 @@
   var ATTR_SHARED = {
     "知己體質 logo": "ZHIJI logo",
     "主導覽連結": "Main navigation",
-    "九型體質介紹": "The nine constitution types"
+    "九型體質介紹": "The nine constitution types",
+    "知己體質 Instagram 主頁 @knowmybodyconstitution": "ZHIJI Instagram profile @knowmybodyconstitution",
+    "複製知己體質小紅書帳號 @zhiji.studio": "Copy ZHIJI Xiaohongshu handle @zhiji.studio",
+    "搜尋體質、症狀或草本關鍵字": "Search constitutions, symptoms, or herbs"
   };
 
   var PAGES = {
@@ -480,8 +495,368 @@
     else restore();
   }
 
+
+  /* ==================== 頁首工具列與頁尾（跟首頁一致） ==================== */
+  var THEME_KEY = "zhiji_pref_theme_v1";
+  var HOME_URL = "https://www.knowmybodyconstitution.com/";
+  var SUPABASE_URL = "https://qupygyommswmumnwndhf.supabase.co";
+  var SUPABASE_PUBLISHABLE_KEY = "sb_publishable_S9B7Xk5f0mNG71y9BEk_9w_1xIR0Zr1";
+  /* 搜尋資料與主站 constitutionsData 搜尋欄位一致，結果連去對應體質獨立頁 */
+  var SEARCH_DATA = [{"id": "pinghe", "numeral": "壹", "numeralEn": "I", "name": "平和質", "nameEn": "Balanced (Pinghe)", "tendency": "陰陽調和 · 氣血充盈", "tendencyEn": "Yin-Yang Harmony · Abundant Qi & Blood", "traits": "面色潤澤、精力充沛、睡眠安穩、寒熱適中，對自然環境與季節變化適應力佳。", "traitsEn": "Lustrous complexion, steady energy, restful sleep, balanced thermal tolerance, and strong adaptability across seasons.", "herb": "茯苓、山藥、芡實、蓮子", "herbEn": "Poria, Chinese Yam, Euryale Seed, Lotus Seed", "tea": "四神平補溫飲（茯苓、山藥、芡實、蓮子）", "teaEn": "Four-Spirit Harmonizing Broth (Poria, Yam, Euryale, Lotus Seed)", "searchKeywords": "精力充沛 睡眠安穩 適應力強 正常 健康 均衡", "searchKeywordsEn": "energetic good sleep adaptable normal healthy balanced", "lifestyle": "順應四時作息，飲食有節、不過飽過飢，維持適度伸展與散步即可。", "lifestyleEn": "Follow seasonal sleep rhythms, eat moderately on schedule, and maintain daily walks or gentle stretching."}, {"id": "qixu", "numeral": "貳", "numeralEn": "II", "name": "氣虛質", "nameEn": "Qi Deficiency", "tendency": "元氣不足 · 易感疲乏", "tendencyEn": "Low Vital Qi · Easily Fatigued", "traits": "說話聲音偏低、容易疲倦乏力、稍微活動便易出汗，換季時較容易受風著涼。", "traitsEn": "Soft voice, prone to fatigue and shortness of breath, sweats easily upon mild exertion, sensitive to seasonal drafts.", "herb": "黃耆、黨參、白朮、紅棗、陳皮", "herbEn": "Astragalus, Codonopsis, Atractylodes, Jujube, Aged Tangerine Peel", "tea": "黃耆紅棗陳皮茶（溫潤補氣而不燥）", "teaEn": "Astragalus, Jujube & Aged Tangerine Peel Infusion", "searchKeywords": "疲倦 乏力 氣短 容易感冒 自汗 聲音低 無力 易累", "searchKeywordsEn": "fatigue tired shortness of breath frequent colds spontaneous sweating low voice weak stamina", "lifestyle": "避免過度勞累與大汗淋漓，適合八段錦、太極或慢走等和緩運動，午間可小憩15分鐘。", "lifestyleEn": "Avoid overexertion and heavy sweating; practice Baduanjin, Tai Chi, or brisk walking, plus a 15-min midday rest."}, {"id": "yangxu", "numeral": "參", "numeralEn": "III", "name": "陽虛質", "nameEn": "Yang Deficiency", "tendency": "陽氣偏弱 · 畏寒肢冷", "tendencyEn": "Low Warming Yang · Cold Extremities", "traits": "手腳常年偏涼、喜熱飲食、精神偏靜，吹風或進入冷氣房時容易覺得背部發冷。", "traitsEn": "Persistently cool hands and feet, prefers warm food and drinks, quiet demeanor, sensitive to air-conditioning on the back.", "herb": "乾薑、肉桂、核桃、桂圓", "herbEn": "Dried Ginger, Cinnamon Bark, Walnut, Longan", "tea": "黑糖乾薑肉桂茶（暖胃溫陽、驅散寒氣）", "teaEn": "Dried Ginger, Cinnamon Bark & Brown Sugar Infusion", "searchKeywords": "手腳冰冷 畏寒 怕冷 腰膝冷 背冷 冷氣房 大便稀溏 凍手凍腳", "searchKeywordsEn": "cold hands cold feet chills aversion to cold cold limbs cold sensitivity air conditioning", "lifestyle": "注意腰腹與足踝保暖，睡前可用溫熱水泡腳15分鐘，少食生冷瓜果與冰飲。", "lifestyleEn": "Keep lower back and ankles warm, soak feet in warm water for 15 mins before bed, and avoid iced drinks."}, {"id": "yinxu", "numeral": "肆", "numeralEn": "IV", "name": "陰虛質", "nameEn": "Yin Deficiency", "tendency": "陰液虧少 · 虛熱內生", "tendencyEn": "Depleted Yin Fluids · Internal Dryness", "traits": "手足心偏熱、口乾咽燥、夜間偶有盜汗、大便偏乾，性格較急躁或思慮較多。", "traitsEn": "Warm palms and soles, dry mouth and throat, occasional night sweats, dry stools, and a brisk or restless temperament.", "herb": "麥門冬、百合、玉竹、枸杞", "herbEn": "Ophiopogon, Lily Bulb, Polygonatum, Goji Berry", "tea": "百合麥冬枸杞露（滋陰潤燥、安神生津）", "teaEn": "Lily Bulb, Ophiopogon & Goji Berry Nectar", "searchKeywords": "手足心熱 口乾 盜汗 失眠 大便乾 潮熱 皮膚乾 燥熱", "searchKeywordsEn": "hot palms dry mouth night sweats insomnia constipation hot flashes dry skin restlessness", "lifestyle": "務必減少熬夜（子時前入睡最為養陰），少吃辛辣煎炸與燒烤，適合靜坐與深呼吸。", "lifestyleEn": "Sleep before 11 PM to replenish Yin, minimize spicy or grilled foods, and practice quiet breathing."}, {"id": "tanshi", "numeral": "伍", "numeralEn": "V", "name": "痰濕質", "nameEn": "Phlegm-Dampness", "tendency": "水液停聚 · 體態沈重", "tendencyEn": "Fluid Stagnation · Heavy Sensation", "traits": "身體易感沉重困倦、面部油脂較多、口中黏膩，梅雨季或潮濕天氣時格外不適。", "traitsEn": "Heavy, sluggish limbs, oily facial skin, sticky sensation in the mouth, heightened discomfort in humid weather.", "herb": "陳皮、茯苓、薏苡仁、蒼朮", "herbEn": "Aged Tangerine Peel, Poria, Coix Seed, Atractylodes", "tea": "陳皮茯苓炒薏仁茶（健脾化濕、輕身理氣）", "teaEn": "Aged Tangerine Peel, Poria & Roasted Coix Tea", "searchKeywords": "肥胖 水腫 痰多 身體沉重 困倦 口黏 油膩 濕重", "searchKeywordsEn": "obesity weight gain edema phlegm heavy body drowsiness sticky mouth dampness", "lifestyle": "飲食宜清淡少甜膩，居住環境保持通風乾燥，每週維持三至四次微出汗的有氧運動。", "lifestyleEn": "Favor light meals low in sugar and grease, keep living spaces airy, and exercise 3–4 times weekly."}, {"id": "shire", "numeral": "陸", "numeralEn": "VI", "name": "濕熱質", "nameEn": "Damp-Heat", "tendency": "濕熱內蘊 · 易生面垢", "tendencyEn": "Internal Damp-Heat · Oily & Irritable", "traits": "面鼻易出油光、口苦口乾、身重困倦、大便黏滯或偏乾，情緒較易煩躁。", "traitsEn": "Shiny oily T-zone, bitter or dry taste in the mouth, sluggish heaviness, sticky stools, and irritability.", "herb": "荷葉、淡竹葉、赤小豆、甘草", "herbEn": "Lotus Leaf, Bamboo Leaf, Adzuki Bean, Licorice", "tea": "荷葉赤小豆甘草飲（清熱利濕、舒緩燥熱）", "teaEn": "Lotus Leaf, Adzuki Bean & Licorice Infusion", "searchKeywords": "口苦 痘痘 痤瘡 出油 面油 大便黏 尿黃 煩躁 濕熱", "searchKeywordsEn": "bitter taste acne oily skin pimples sticky stool dark urine irritability damp heat", "lifestyle": "戒除煙酒與辛辣油膩，穿著透氣棉麻衣物，避免在濕熱環境中長時間停留。", "lifestyleEn": "Avoid smoking, alcohol, and spicy or fried foods; wear breathable linen or cotton and avoid prolonged heat exposure."}, {"id": "xueyu", "numeral": "柒", "numeralEn": "VII", "name": "血瘀質", "nameEn": "Blood Stasis", "tendency": "血行不暢 · 膚色偏暗", "tendencyEn": "Sluggish Circulation · Dull Tone", "traits": "膚色偏暗沉、眼周易有黑眼圈、肩頸或身體局部偶有固定痠痛感，健忘。", "traitsEn": "Dull complexion, dark under-eye circles, localized stiffness or fixed soreness in shoulders and neck.", "herb": "山楂、玫瑰花、丹參、洛神花", "herbEn": "Hawthorn Berry, Rosebud, Salvia Root, Hibiscus", "tea": "洛神山楂玫瑰飲（活血理氣、疏通經絡）", "teaEn": "Hibiscus, Hawthorn & Rosebud Infusion", "searchKeywords": "黑眼圈 痛經 刺痛 固定痛 瘀斑 膚色暗沉 健忘 唇色暗", "searchKeywordsEn": "dark circles bruising stabbing pain fixed pain dull complexion dark spots dysmenorrhea forgetfulness", "lifestyle": "避免久坐不動，每工作一小時起身伸展肩頸，保持心情舒暢、忌生悶氣。", "lifestyleEn": "Avoid prolonged sitting; stand and stretch shoulders every hour and keep emotions flowing freely."}, {"id": "qiyu", "numeral": "捌", "numeralEn": "VIII", "name": "氣鬱質", "nameEn": "Qi Stagnation", "tendency": "氣機鬱滯 · 敏感多慮", "tendencyEn": "Constrained Qi · Sensitive & Pensive", "traits": "情緒容易受環境影響、常不自覺嘆氣、胸脅或胃脘偶有脹悶感，入睡前思緒紛飛。", "traitsEn": "Emotionally sensitive to surroundings, frequent sighing, fullness in chest or ribs, racing thoughts before sleep.", "herb": "佛手、玫瑰花、陳皮、合歡皮", "herbEn": "Finger Citron, Rosebud, Aged Tangerine Peel, Albizia Bark", "tea": "佛手玫瑰陳皮舒肝茶（疏肝解鬱、寬胸理氣）", "teaEn": "Finger Citron, Rosebud & Tangerine Peel Tea", "searchKeywords": "憂鬱 焦慮 情緒低落 嘆氣 胸悶 脹悶 失眠 多慮 壓力", "searchKeywordsEn": "depression anxiety low mood sighing chest tightness stress insomnia overthinking", "lifestyle": "多接觸自然山林與陽光，培養書寫、茶道或音樂等靜心嗜好，睡前遠離螢幕。", "lifestyleEn": "Spend time in sunlight and nature, cultivate journaling or tea rituals, and unplug before bedtime."}, {"id": "tebing", "numeral": "玖", "numeralEn": "IX", "name": "特稟質", "nameEn": "Inherited Special", "tendency": "先天敏感 · 易受外邪", "tendencyEn": "Innate Sensitivity · Reactive", "traits": "對季節交替、花粉、塵蟎或特定食物較為敏感，晨起偶有打噴嚏、鼻癢或皮膚泛紅。", "traitsEn": "Sensitive to seasonal shifts, pollen, dust, or specific foods; prone to morning sneezing or skin redness.", "herb": "紫蘇葉、防風、烏梅、甘草", "herbEn": "Perilla Leaf, Saposhnikovia, Smoked Plum, Licorice", "tea": "紫蘇烏梅甘草飲（固表斂氣、溫潤護衛）", "teaEn": "Perilla Leaf, Smoked Plum & Licorice Infusion", "searchKeywords": "過敏 鼻敏感 打噴嚏 蕁麻疹 皮膚敏感 花粉 塵蟎 氣喘 易敏感", "searchKeywordsEn": "allergy allergic sneezing hives sensitive skin pollen dust mites asthma reactive", "lifestyle": "居室勤換洗寢具、保持潔淨，換季時注意頭頸保暖並配戴口罩，飲食力求單純天然。", "lifestyleEn": "Keep bedding fresh, protect neck and airways during seasonal transitions, and favor simple whole foods."}];
+
+  function curLang() {
+    try { return window.localStorage.getItem(LANG_KEY) === "en" ? "en" : "zh"; }
+    catch (e) { return "zh"; }
+  }
+  function isEn() { return curLang() === "en"; }
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, function (m) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m];
+    });
+  }
+
+  var toastTimer = null;
+  function showToast(message) {
+    var box = document.getElementById("toastBox");
+    var text = document.getElementById("toastText");
+    if (!box || !text) return;
+    text.textContent = message;
+    box.classList.remove("hidden");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { box.classList.add("hidden"); }, 2800);
+  }
+
+  /* ---- 日夜：跟主站 zhiji_pref_theme_v1，未設定時跟系統 ---- */
+  function effectiveDark() {
+    var root = document.documentElement;
+    if (root.classList.contains("dark")) return true;
+    if (root.classList.contains("light")) return false;
+    return !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  }
+  function applyThemeUI() {
+    var dark = effectiveDark();
+    var moon = document.getElementById("themeIconMoon");
+    var sun = document.getElementById("themeIconSun");
+    var btn = document.getElementById("themeToggleBtn");
+    var meta = document.getElementById("metaThemeColor");
+    if (moon) moon.classList.toggle("hidden", dark);
+    if (sun) sun.classList.toggle("hidden", !dark);
+    if (meta) meta.setAttribute("content", dark ? "#181715" : "#EAE8E3");
+    if (btn) {
+      btn.setAttribute("aria-pressed", dark ? "true" : "false");
+      btn.setAttribute("title", dark
+        ? (isEn() ? "Switch to Light Mode" : "切換至日間亞麻模式")
+        : (isEn() ? "Switch to Dark Mode" : "切換至夜間墨韻模式"));
+    }
+  }
+  function setTheme(dark, notify) {
+    var root = document.documentElement;
+    root.classList.toggle("dark", dark);
+    root.classList.toggle("light", !dark);
+    try { window.localStorage.setItem(THEME_KEY, dark ? "dark" : "light"); } catch (e) {}
+    applyThemeUI();
+    if (notify) {
+      showToast(dark
+        ? (isEn() ? "Switched to Night Ink Mode" : "已切換至夜間墨韻模式")
+        : (isEn() ? "Switched to Daylight Linen Mode" : "已切換至日間亞麻模式"));
+    }
+  }
+  function applyStoredTheme() {
+    var saved = null;
+    try { saved = window.localStorage.getItem(THEME_KEY); } catch (e) { saved = null; }
+    var root = document.documentElement;
+    root.classList.toggle("dark", saved === "dark");
+    root.classList.toggle("light", saved === "light");
+    applyThemeUI();
+  }
+
+  /* ---- 登入狀態：同主站 Supabase session，未登入連去主站登入彈窗（#login 深連結） ---- */
+  var authUser = null;
+  var sbClient = null;
+  var sbClientPromise = null;
+
+  function authDisplayName(user) {
+    if (!user) return "";
+    var meta = user.user_metadata || {};
+    return meta.display_name || meta.full_name || meta.name || user.email || "";
+  }
+  function renderAuth() {
+    var en = isEn();
+    var navArea = document.getElementById("authNavArea");
+    var drawerArea = document.getElementById("authDrawerArea");
+    if (navArea) {
+      if (authUser) {
+        navArea.innerHTML =
+          '<span class="auth-name" title="' + escapeHtml(authUser.email || "") + '">' +
+          escapeHtml(authDisplayName(authUser)) + "</span>" +
+          '<button type="button" class="tool-pill logout js-logout">' + (en ? "Sign Out" : "登出") + "</button>";
+      } else {
+        navArea.innerHTML =
+          '<a class="tool-pill" href="' + HOME_URL + '#login">' + (en ? "Sign In" : "登入") + "</a>";
+      }
+    }
+    if (drawerArea) {
+      if (authUser) {
+        drawerArea.innerHTML =
+          '<div class="auth-drawer-user"><span>' + escapeHtml(authDisplayName(authUser)) + "</span>" +
+          '<button type="button" class="js-logout">' + (en ? "Sign Out" : "登出") + "</button></div>";
+      } else {
+        drawerArea.innerHTML =
+          '<a class="auth-drawer-login" href="' + HOME_URL + '#login">' +
+          (en ? "Sign In / Register" : "登入／註冊") + "</a>";
+      }
+    }
+  }
+  function loadSupabaseClient() {
+    if (sbClient) return Promise.resolve(sbClient);
+    if (sbClientPromise) return sbClientPromise;
+    var scriptEl = document.querySelector('script[src$="constitution-i18n.js"]');
+    var localSrc = scriptEl ? new URL("supabase.min.js", scriptEl.src).href : "assets/supabase.min.js";
+    function loadScript(src) {
+      return new Promise(function (resolve, reject) {
+        var el = document.createElement("script");
+        el.src = src;
+        el.onload = function () { resolve(); };
+        el.onerror = function () { reject(new Error("supabase load failed")); };
+        document.head.appendChild(el);
+      });
+    }
+    var attempt = (async function () {
+      var hasGlobal = function () {
+        return typeof window.supabase !== "undefined" && window.supabase &&
+          typeof window.supabase.createClient === "function";
+      };
+      if (!hasGlobal()) {
+        /* 只載入站內本地託管的 supabase.min.js，不用第三方 CDN 後備 */
+        await loadScript(localSrc);
+      }
+      if (!hasGlobal()) throw new Error("supabase global missing");
+      sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+      return sbClient;
+    })();
+    var timed = Promise.race([
+      attempt,
+      new Promise(function (resolve, reject) {
+        setTimeout(function () { reject(new Error("supabase load timeout")); }, 8000);
+      })
+    ]);
+    sbClientPromise = timed.catch(function (err) { sbClientPromise = null; throw err; });
+    return sbClientPromise;
+  }
+  function initAuth() {
+    renderAuth();
+    loadSupabaseClient().then(function (client) {
+      return client.auth.getSession().then(function (res) {
+        var session = res && res.data ? res.data.session : null;
+        authUser = session ? session.user : null;
+        renderAuth();
+        client.auth.onAuthStateChange(function (event, newSession) {
+          authUser = newSession ? newSession.user : null;
+          renderAuth();
+        });
+      });
+    }).catch(function () {
+      /* 載入失敗保持「登入」連結，撳入主站再處理，唔假裝已登入 */
+      renderAuth();
+    });
+  }
+  function signOut() {
+    loadSupabaseClient().then(function (client) {
+      return client.auth.signOut();
+    }).catch(function () {}).then(function () {
+      authUser = null;
+      renderAuth();
+    });
+  }
+
+  /* ---- 搜尋：跟首頁搜尋列行為，結果連去體質獨立頁 ---- */
+  function closeDrawer() {
+    var drawer = document.getElementById("mobileNavDrawer");
+    var btn = document.getElementById("mobileMenuBtn");
+    var openIcon = document.getElementById("menuIconOpen");
+    var closeIcon = document.getElementById("menuIconClose");
+    if (drawer) drawer.classList.add("hidden");
+    if (openIcon) openIcon.classList.remove("hidden");
+    if (closeIcon) closeIcon.classList.add("hidden");
+    if (btn) btn.setAttribute("aria-expanded", "false");
+  }
+  function closeSearch() {
+    var bar = document.getElementById("searchBar");
+    var btn = document.getElementById("searchToggleBtn");
+    if (bar && !bar.classList.contains("hidden")) {
+      var focusInside = bar.contains(document.activeElement);
+      bar.classList.add("hidden");
+      if (btn) {
+        btn.setAttribute("aria-expanded", "false");
+        if (focusInside) btn.focus();
+      }
+    }
+  }
+  function toggleSearch() {
+    var bar = document.getElementById("searchBar");
+    var input = document.getElementById("searchInput");
+    var btn = document.getElementById("searchToggleBtn");
+    if (!bar) return;
+    if (bar.classList.contains("hidden")) {
+      closeDrawer();
+      bar.classList.remove("hidden");
+      if (btn) btn.setAttribute("aria-expanded", "true");
+      if (input) setTimeout(function () { input.focus(); }, 50);
+    } else {
+      closeSearch();
+    }
+  }
+  function handleSearch(keyword) {
+    var wrap = document.getElementById("searchResults");
+    var list = document.getElementById("searchResultsList");
+    if (!wrap || !list) return;
+    var query = keyword.trim().toLowerCase();
+    var en = isEn();
+    if (!query) {
+      wrap.classList.add("hidden");
+      list.innerHTML = "";
+      return;
+    }
+    var matched = SEARCH_DATA.filter(function (item) {
+      return [item.name, item.nameEn, item.tendency, item.tendencyEn, item.traits,
+        item.traitsEn, item.herb, item.herbEn, item.tea, item.teaEn, item.lifestyle,
+        item.lifestyleEn, item.searchKeywords, item.searchKeywordsEn]
+        .some(function (v) { return (v || "").toLowerCase().indexOf(query) !== -1; });
+    });
+    wrap.classList.remove("hidden");
+    if (matched.length === 0) {
+      list.innerHTML = '<p class="search-none">' + (en
+        ? 'No matching records for "' + escapeHtml(keyword) + '". Try "Qi", "Tangerine Peel", or start the Day 0 assessment.'
+        : "找不到與「" + escapeHtml(keyword) + "」相符的紀錄，建議試試「氣虛」、「陳皮」或直接進行體質基線測評。") + "</p>";
+      return;
+    }
+    list.innerHTML = matched.map(function (item) {
+      return '<a class="search-result" href="' + item.id + '.html">' +
+        '<span class="search-result-top">' +
+        '<span class="search-result-name">' +
+        escapeHtml(en ? item.numeralEn + " · " + item.nameEn : item.numeral + " · " + item.name) +
+        '</span><span class="search-result-tendency">' +
+        escapeHtml(en ? item.tendencyEn : item.tendency) + "</span></span>" +
+        '<p class="search-result-herb">' +
+        escapeHtml(en ? "Botanicals: " + item.herbEn : "調養本草：" + item.herb) + "</p></a>";
+    }).join("");
+  }
+
+  /* ---- 語言切換後同步工具列／搜尋／登入區文字 ---- */
+  function syncLangUI() {
+    var en = isEn();
+    var langBtn = document.getElementById("langToggleBtn");
+    if (langBtn) {
+      langBtn.textContent = en ? "繁中" : "EN";
+      langBtn.setAttribute("aria-label", en ? "Switch Language" : "切換網站語言");
+    }
+    var themeBtn = document.getElementById("themeToggleBtn");
+    if (themeBtn) themeBtn.setAttribute("aria-label", en ? "Toggle Dark Mode" : "切換日間與夜間模式");
+    var searchBtn = document.getElementById("searchToggleBtn");
+    if (searchBtn) searchBtn.setAttribute("aria-label", en ? "Search constitutions and herbs" : "搜尋體質與草本");
+    var menuBtn = document.getElementById("mobileMenuBtn");
+    if (menuBtn) menuBtn.setAttribute("aria-label", en ? "Toggle Navigation Menu" : "開啟導覽選單");
+    var input = document.getElementById("searchInput");
+    if (input) {
+      input.placeholder = en
+        ? "Search symptoms, constitution types, or herbs (e.g., cold hands, Qi Deficiency, Tangerine Peel)..."
+        : "輸入症狀、體質名稱或草本關鍵字（例如：手腳冰冷、氣虛、陳皮、枸杞）...";
+      input.setAttribute("aria-label", en
+        ? "Search constitutions, symptoms, or herbs" : "搜尋體質、症狀或草本關鍵字");
+      if (input.value.trim()) handleSearch(input.value);
+    }
+    var closeBtn = document.getElementById("searchCloseBtn");
+    if (closeBtn) closeBtn.textContent = en ? "Close" : "關閉";
+    var copyBtn = document.getElementById("copySocialBtn");
+    if (copyBtn) copyBtn.setAttribute("aria-label", en
+      ? "Copy ZHIJI Xiaohongshu handle @zhiji.studio" : "複製知己體質小紅書帳號 @zhiji.studio");
+    applyThemeUI();
+    renderAuth();
+  }
+
+  function copyTextToClipboard(text) {
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand("copy") === true; } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      return ok;
+    }
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      return navigator.clipboard.writeText(text).then(function () { return true; }, fallback);
+    }
+    return Promise.resolve(fallback());
+  }
+
+  function initHeaderFooter() {
+    var langBtn = document.getElementById("langToggleBtn");
+    if (langBtn) langBtn.addEventListener("click", function () {
+      try { window.localStorage.setItem(LANG_KEY, isEn() ? "zh" : "en"); } catch (e) {}
+      applyLanguage();
+      syncLangUI();
+    });
+    var themeBtn = document.getElementById("themeToggleBtn");
+    if (themeBtn) themeBtn.addEventListener("click", function () {
+      setTheme(!effectiveDark(), true);
+    });
+    var searchBtn = document.getElementById("searchToggleBtn");
+    if (searchBtn) searchBtn.addEventListener("click", toggleSearch);
+    var searchClose = document.getElementById("searchCloseBtn");
+    if (searchClose) searchClose.addEventListener("click", closeSearch);
+    var searchInput = document.getElementById("searchInput");
+    if (searchInput) searchInput.addEventListener("input", function (e) {
+      handleSearch(e.target.value);
+    });
+    /* 抽屜同搜尋列互斥：頁內原有抽屜腳本先行切換，之後若抽屜開啟就收合搜尋 */
+    var menuBtn = document.getElementById("mobileMenuBtn");
+    if (menuBtn) menuBtn.addEventListener("click", function () {
+      var drawer = document.getElementById("mobileNavDrawer");
+      if (drawer && !drawer.classList.contains("hidden")) closeSearch();
+    });
+    document.addEventListener("click", function (e) {
+      var el = e.target && typeof e.target.closest === "function"
+        ? e.target.closest(".js-logout") : null;
+      if (el) signOut();
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") closeSearch();
+    });
+    var copyBtn = document.getElementById("copySocialBtn");
+    if (copyBtn) copyBtn.addEventListener("click", function () {
+      copyTextToClipboard("@zhiji.studio").then(function (ok) {
+        showToast(ok
+          ? (isEn() ? "Copied @zhiji.studio Xiaohongshu handle" : "已複製「知己體質 @zhiji.studio」小紅書帳號")
+          : (isEn() ? "Copy failed — find us at @zhiji.studio" : "複製失敗，請手動搜尋 @zhiji.studio"));
+      });
+    });
+    var topLink = document.getElementById("backToTopLink");
+    if (topLink) topLink.addEventListener("click", function (e) {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+    if (window.matchMedia) {
+      var mq = window.matchMedia("(prefers-color-scheme: dark)");
+      var onScheme = function () {
+        var root = document.documentElement;
+        if (!root.classList.contains("dark") && !root.classList.contains("light")) applyThemeUI();
+      };
+      if (mq.addEventListener) mq.addEventListener("change", onScheme);
+      else if (mq.addListener) mq.addListener(onScheme);
+    }
+    syncLangUI();
+    applyThemeUI();
+    initAuth();
+  }
+
   applyLanguage();
+  initHeaderFooter();
   window.addEventListener("storage", function (e) {
-    if (e.key === LANG_KEY) applyLanguage();
+    if (e.key === LANG_KEY) { applyLanguage(); syncLangUI(); }
+    if (e.key === THEME_KEY) applyStoredTheme();
   });
 })();
