@@ -1384,16 +1384,26 @@
       <div id="homeWeatherCard" class="w-full mb-5" role="region" aria-label="今日日期、農曆、節氣與香港天文台實時天氣 / Today's Date, Lunar Date, Solar Term & Hong Kong Observatory Live Weather"></div>
 
       <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-5 lg:gap-4">
-        <div class="shrink-0">
+        <div class="shrink-0 flex items-center gap-4">
           <button
             type="button"
             data-action="copy-social"
-            aria-label="複製知己體質社群帳號 @zhiji.studio"
+            aria-label="複製知己體質小紅書帳號 @zhiji.studio"
             class="inline-flex items-center gap-1 text-xs sm:text-[13px] font-medium tracking-[0.03em] text-charcoal hover:opacity-55 transition-opacity cursor-pointer"
           >
-            <span data-i18n="strip_social">小紅書 / Instagram</span>
+            <span data-i18n="strip_xiaohongshu">小紅書</span>
             <span class="text-[11px] leading-none">↗</span>
           </button>
+          <a
+            href="https://www.instagram.com/knowmybodyconstitution/"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="知己體質 Instagram 主頁 @knowmybodyconstitution"
+            class="inline-flex items-center gap-1 text-xs sm:text-[13px] font-medium tracking-[0.03em] text-charcoal hover:opacity-55 transition-opacity"
+          >
+            <span data-i18n="strip_instagram">Instagram</span>
+            <span class="text-[11px] leading-none">↗</span>
+          </a>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-x-6 sm:gap-x-10 gap-y-4 lg:gap-x-14 flex-1 max-w-3xl lg:mx-auto">
@@ -2387,7 +2397,8 @@
         hero_desc: '以傳統九型體質辨識為經，二十四節氣草本為緯，為身體尋回安靜而平衡的日常節奏。',
         hero_cta_primary: '開始體質測試',
         hero_cta_secondary: '瀏覽九型體質',
-        strip_social: '小紅書 / Instagram',
+        strip_xiaohongshu: '小紅書',
+        strip_instagram: 'Instagram',
         strip_col1_title: '體質辨識 · 順時而養',
         strip_col1_sub: '東方九體與節氣本草',
         strip_col2_title: '知己研習所',
@@ -2550,7 +2561,8 @@
         hero_desc: 'Guided by traditional nine-constitution differentiation and twenty-four solar term botanicals to restore calm, balanced daily rhythms.',
         hero_cta_primary: 'Start Assessment',
         hero_cta_secondary: 'Explore 9 Types',
-        strip_social: 'Xiaohongshu / Instagram',
+        strip_xiaohongshu: 'Xiaohongshu',
+        strip_instagram: 'Instagram',
         strip_col1_title: 'Constitution & Seasons',
         strip_col1_sub: '9 Body Types & Herbal Care',
         strip_col2_title: 'Zhiji Apothecary Studio',
@@ -3124,7 +3136,7 @@
       const searchInputEl = document.getElementById('searchInput');
       if (searchInputEl) searchInputEl.setAttribute('aria-label', dict.search_label);
       const socialBtnLabel = document.querySelector('[data-action="copy-social"]');
-      if (socialBtnLabel) socialBtnLabel.setAttribute('aria-label', isEn ? 'Copy ZHIJI social handle @zhiji.studio' : '複製知己體質社群帳號 @zhiji.studio');
+      if (socialBtnLabel) socialBtnLabel.setAttribute('aria-label', isEn ? 'Copy ZHIJI Xiaohongshu handle @zhiji.studio' : '複製知己體質小紅書帳號 @zhiji.studio');
 
       renderPrivacyPolicyContent();
       renderTermsContent();
@@ -3800,12 +3812,12 @@
       return ok;
     }
 
-    // 「小紅書 / Instagram」按鈕：真正複製社群帳號，成功才顯示「已複製」
+    // 「小紅書」按鈕：真正複製小紅書帳號，成功才顯示「已複製」
     async function copySocialHandle() {
       const isEn = currentLang === 'en';
       const ok = await copyTextToClipboard('@zhiji.studio');
       if (ok) {
-        showToast(isEn ? 'Copied @zhiji.studio social handle' : '已複製「知己體質 @zhiji.studio」社群帳號');
+        showToast(isEn ? 'Copied @zhiji.studio Xiaohongshu handle' : '已複製「知己體質 @zhiji.studio」小紅書帳號');
       } else {
         showToast(isEn ? 'Copy failed — find us at @zhiji.studio' : '複製失敗，請手動搜尋 @zhiji.studio');
       }
