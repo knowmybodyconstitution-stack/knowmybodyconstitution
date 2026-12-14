@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" id="metaThemeColor" content="#EAE8E3">
 <title>痰濕質係咩？特徵、飲食調養｜知己體質</title>
 <meta name="description" content="痰濕質係九型體質之一，特點係水液停聚 · 體態沈重。了解痰濕質常見表現、飲食起居建議同茶飲參考，再做免費體質測評睇下自己傾向邊種。測評只作傾向參考，並非診斷。">
 <meta name="keywords" content="痰濕質,痰濕質特徵,痰濕質飲食,痰濕質調養,九型體質,體質測評,知己體質">
@@ -95,19 +96,24 @@ gtag('config', 'G-8Z06VM3GET');
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<script>
+/* 日夜設定跟主站同步（zhiji_pref_theme_v1）：繪製前先套用，避免閃爍；未設定時跟系統 */
+try{var __t=localStorage.getItem('zhiji_pref_theme_v1');if(__t==='dark')document.documentElement.classList.add('dark');else if(__t==='light')document.documentElement.classList.add('light');}catch(e){}
+</script>
 <style>
-:root{--linen:#EAE8E3;--panel:#F3F1ED;--charcoal:#1A1A1A;--stone:#5C5953;--wood:#6E533D;--line:#D5D2CA;--linen-dark:#DFDCD4;--header-bg:rgba(234,232,227,.94);--sage:#7D8B6A;--clay:#B0764F;--plum:#7A5C68}
-@media (prefers-color-scheme:dark){:root{--linen:#181715;--panel:#22201D;--charcoal:#ECE8DF;--stone:#A59F94;--wood:#CFA478;--line:#34312C;--linen-dark:#2C2925;--header-bg:rgba(24,23,21,.94);--sage:#9DB08A;--clay:#C98F66;--plum:#B08E9B}}
+:root{color-scheme:light;--linen:#EAE8E3;--panel:#F3F1ED;--charcoal:#1A1A1A;--stone:#5C5953;--wood:#6E533D;--line:#D5D2CA;--linen-dark:#DFDCD4;--header-bg:rgba(234,232,227,.94);--sage:#7D8B6A;--clay:#B0764F;--plum:#7A5C68}
+html.dark{color-scheme:dark;--linen:#181715;--panel:#22201D;--charcoal:#ECE8DF;--stone:#A59F94;--wood:#CFA478;--line:#34312C;--linen-dark:#2C2925;--header-bg:rgba(24,23,21,.94);--sage:#9DB08A;--clay:#C98F66;--plum:#B08E9B}
+@media (prefers-color-scheme:dark){html:not(.light):not(.dark){color-scheme:dark;--linen:#181715;--panel:#22201D;--charcoal:#ECE8DF;--stone:#A59F94;--wood:#CFA478;--line:#34312C;--linen-dark:#2C2925;--header-bg:rgba(24,23,21,.94);--sage:#9DB08A;--clay:#C98F66;--plum:#B08E9B}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--linen);color:var(--charcoal);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.85}
-main{max-width:760px;margin:0 auto;padding:28px 22px 64px}
+main{max-width:760px;margin:0 auto;padding:28px 22px 48px}
 a{color:var(--charcoal)}
-.site-header,.mobile-drawer,.crumb{font-family:"Inter","Noto Sans TC","PingFang TC","PingFang SC","Microsoft JhengHei","Microsoft YaHei",sans-serif}
-.site-header,.site-header a,.site-header button,.mobile-drawer,.mobile-drawer a,.crumb a{transition:background-color .55s cubic-bezier(.22,1,.36,1),color .55s cubic-bezier(.22,1,.36,1),border-color .55s cubic-bezier(.22,1,.36,1),opacity .35s ease}
+.site-header,.mobile-drawer,.search-bar,.site-footer,.crumb{font-family:"Inter","Noto Sans TC","PingFang TC","PingFang SC","Microsoft JhengHei","Microsoft YaHei",sans-serif}
+.site-header,.site-header a,.site-header button,.mobile-drawer,.mobile-drawer a,.mobile-drawer button,.search-bar,.search-bar a,.search-bar button,.search-bar input,.site-footer,.site-footer a,.site-footer button,.crumb a{transition:background-color .55s cubic-bezier(.22,1,.36,1),color .55s cubic-bezier(.22,1,.36,1),border-color .55s cubic-bezier(.22,1,.36,1),opacity .35s ease}
 .site-header{width:100%;height:56px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;gap:8px;position:sticky;top:0;z-index:30;background:var(--header-bg);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);border-bottom:1px solid transparent}
 .header-brand{display:flex;align-items:center;min-width:0}
 .brand-link{display:flex;align-items:center;gap:6px;text-decoration:none;flex-shrink:0;min-width:0}
-.brand-link:focus-visible,.main-nav a:focus-visible,.menu-btn:focus-visible,.mobile-drawer a:focus-visible,.crumb a:focus-visible{outline:1px solid var(--wood);outline-offset:3px}
+.brand-link:focus-visible,.main-nav a:focus-visible,.menu-btn:focus-visible,.tool-pill:focus-visible,.icon-btn:focus-visible,.mobile-drawer a:focus-visible,.mobile-drawer button:focus-visible,.search-bar a:focus-visible,.search-bar button:focus-visible,.site-footer a:focus-visible,.site-footer button:focus-visible,.crumb a:focus-visible{outline:1px solid var(--wood);outline-offset:3px}
 .brand-logo{display:block;height:32px;width:auto;object-fit:contain;flex-shrink:0;user-select:none;mix-blend-mode:multiply;filter:contrast(1.08)}
 .brand{font-size:13px;font-weight:700;letter-spacing:.12em;color:var(--charcoal);text-transform:uppercase;white-space:nowrap}
 .brand-sub{display:none;font-size:10px;font-weight:400;letter-spacing:.22em;color:var(--stone);white-space:nowrap}
@@ -121,7 +127,7 @@ a{color:var(--charcoal)}
 .menu-btn:hover{opacity:.55}
 .menu-btn svg{width:16px;height:16px;display:block}
 .menu-btn .hidden{display:none}
-.mobile-drawer{width:100%;background:var(--panel);border-bottom:1px solid var(--line);padding:14px 16px;position:relative;z-index:20}
+.mobile-drawer{width:100%;background:var(--panel);border-bottom:1px solid var(--line);padding:14px 16px;position:sticky;top:56px;z-index:20}
 .mobile-drawer.hidden{display:none}
 .mobile-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px}
 .mobile-grid a{padding:10px 12px;border-radius:2px;background:var(--linen);border:1px solid var(--line);font-weight:500;letter-spacing:.06em;color:var(--charcoal);text-decoration:none;text-align:center}
@@ -131,10 +137,69 @@ a{color:var(--charcoal)}
 .crumb{font-size:12px;letter-spacing:.06em;color:var(--stone);line-height:1.6;margin:0 0 8px}
 .crumb a{color:var(--stone);text-decoration:none}
 .crumb a:hover{color:var(--charcoal)}
-@media (min-width:640px){.site-header{height:64px;padding:0 32px}.brand-link{gap:10px}.brand-logo{height:36px}.brand{font-size:15px;letter-spacing:.18em}.header-tools{gap:12px}.mobile-drawer{padding:14px 32px}}
-@media (min-width:1024px){.site-header{padding:0 40px}.header-brand{flex:1;justify-content:flex-start}.main-nav{display:flex}.header-tools{flex:1}.menu-btn{display:none}.mobile-drawer{display:none}}
+
+.auth-area{display:flex;align-items:center;gap:6px;flex-shrink:0;min-width:0}
+.auth-name{display:none;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;color:var(--stone)}
+.tool-pill{display:inline-block;padding:4px 8px;border-radius:2px;border:1px solid var(--line);background:var(--panel);font-size:10.5px;font-weight:500;letter-spacing:.06em;color:var(--charcoal);text-decoration:none;white-space:nowrap;flex-shrink:0;cursor:pointer;font-family:inherit;line-height:1.5}
+.tool-pill:hover{background:var(--charcoal);color:var(--linen);border-color:var(--charcoal)}
+.tool-pill.logout:hover{background:var(--linen-dark);color:var(--charcoal);border-color:var(--line)}
+.icon-btn{display:flex;align-items:center;justify-content:center;padding:6px;background:none;border:none;color:var(--charcoal);cursor:pointer;flex-shrink:0}
+.icon-btn:hover{opacity:.55}
+.icon-btn svg{width:16px;height:16px;display:block}
+.icon-btn .hidden{display:none}
+.auth-drawer{margin-top:8px}
+.auth-drawer-login{display:block;width:100%;padding:10px 12px;border-radius:2px;background:var(--charcoal);color:var(--linen);font-size:12px;font-weight:500;letter-spacing:.1em;text-align:center;text-decoration:none}
+.auth-drawer-user{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:2px;background:var(--linen);border:1px solid var(--line)}
+.auth-drawer-user span{font-size:12px;color:var(--stone);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.auth-drawer-user button{background:none;border:none;padding:0;font-size:12px;font-weight:500;letter-spacing:.06em;color:var(--wood);cursor:pointer;flex-shrink:0;font-family:inherit}
+.auth-drawer-user button:hover{opacity:.7}
+.search-bar{width:100%;background:var(--panel);border-bottom:1px solid var(--line);padding:14px 16px;position:sticky;top:56px;z-index:20}
+.search-bar.hidden{display:none}
+.search-bar:not(.hidden),.mobile-drawer:not(.hidden){box-shadow:0 16px 24px -18px rgba(26,26,26,.38)}
+.search-inner{max-width:896px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.search-inner>svg{width:16px;height:16px;color:var(--stone);flex-shrink:0}
+.search-inner input{width:100%;min-width:0;background:transparent;border:none;font-size:12px;color:var(--charcoal);font-family:inherit;padding:0}
+.search-inner input::placeholder{color:color-mix(in srgb,var(--stone) 70%,transparent)}
+.search-inner input:focus{outline:none}
+.search-close{background:none;border:none;font-size:12px;color:var(--stone);padding:4px 8px;cursor:pointer;flex-shrink:0;font-family:inherit}
+.search-close:hover{color:var(--charcoal)}
+.search-results{max-width:896px;margin:10px auto 0;padding-top:10px;border-top:1px solid var(--line)}
+.search-results.hidden{display:none}
+.search-results-list{display:grid;grid-template-columns:1fr;gap:8px;font-size:12px}
+.search-result{display:block;text-align:left;padding:10px;border-radius:2px;background:var(--linen);border:1px solid var(--line);text-decoration:none}
+.search-result:hover{background:color-mix(in srgb,var(--linen-dark) 70%,transparent)}
+.search-result-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.search-result-name{font-weight:500;color:var(--charcoal)}
+.search-result-tendency{font-size:10px;color:var(--wood);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.search-result-herb{font-size:11px;color:var(--stone);margin:4px 0 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.6}
+.search-none{color:var(--stone);padding:4px 0;margin:0;font-size:12px;line-height:1.7}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.site-footer{width:100%;padding:32px 16px;border-top:1px solid var(--line);background:var(--linen);color:var(--charcoal)}
+.footer-inner{max-width:1152px;margin:0 auto}
+.footer-row{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:16px;font-size:12px;line-height:1.7}
+.footer-brand-group{display:flex;flex-wrap:wrap;align-items:center;gap:10px;color:var(--stone);min-width:0}
+.footer-brand-link{display:inline-flex;align-items:center;gap:10px;text-decoration:none;flex-shrink:0}
+.footer-logo{display:block;height:28px;width:auto;object-fit:contain;flex-shrink:0;user-select:none;mix-blend-mode:multiply;filter:contrast(1.08)}
+.footer-brand{font-weight:700;letter-spacing:.16em;color:var(--charcoal)}
+.footer-sep{color:var(--line)}
+.footer-link{color:var(--stone);text-decoration:none}
+.footer-link.underline{text-decoration:underline;text-underline-offset:4px}
+.footer-link:hover{color:var(--charcoal)}
+.footer-side{display:flex;flex-direction:column;align-items:flex-start;gap:8px;flex-shrink:0}
+.social-link{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:500;letter-spacing:.03em;color:var(--charcoal);text-decoration:none;background:none;border:none;padding:0;cursor:pointer;font-family:inherit;line-height:1.6}
+.social-link:hover{opacity:.55}
+.social-link .arrow{font-size:11px;line-height:1}
+.back-to-top{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;letter-spacing:.06em;color:var(--charcoal);text-decoration:none}
+.back-to-top:hover{opacity:.55}
+.footer-disclaimer{font-size:11px;color:color-mix(in srgb,var(--stone) 85%,transparent);line-height:1.8;border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent);padding-top:12px;margin:16px 0 0}
+.toast{position:fixed;bottom:48px;left:50%;transform:translateX(-50%);z-index:50;max-width:calc(100vw - 32px);padding:10px 16px;border-radius:2px;background:var(--charcoal);color:var(--linen);font-size:12px;letter-spacing:.06em;box-shadow:0 10px 24px rgba(26,26,26,.25);text-align:center;line-height:1.6}
+.toast.hidden{display:none}
+@media (min-width:640px){.site-header{height:64px;padding:0 32px}.brand-link{gap:10px}.brand-logo{height:36px}.brand{font-size:15px;letter-spacing:.18em}.header-tools{gap:12px}.auth-area{gap:8px}.tool-pill{padding:4px 10px;font-size:11px}.icon-btn{padding:8px}.mobile-drawer{padding:14px 32px;top:64px}.search-bar{padding:14px 32px;top:64px}.search-inner input{font-size:14px}.search-results-list{grid-template-columns:1fr 1fr}.site-footer{padding:32px}.footer-row{flex-direction:row;align-items:center}.footer-brand-group{gap:14px}.footer-logo{height:32px}.footer-side{align-items:flex-end}.social-link{font-size:13px}}
+@media (min-width:768px){.auth-name{display:inline-block}}
+@media (min-width:1024px){.site-header{padding:0 40px}.search-bar{padding:14px 40px}.search-results-list{grid-template-columns:1fr 1fr 1fr}.site-footer{padding:32px 40px}.header-brand{flex:1;justify-content:flex-start}.main-nav{display:flex}.header-tools{flex:1}.menu-btn{display:none}.mobile-drawer{display:none}}
 @media (min-width:1280px){.main-nav{gap:44px}.brand-sub{display:inline-block}}
-@media (prefers-color-scheme:dark){.brand-logo{mix-blend-mode:screen;filter:invert(1) brightness(.92) contrast(1.15)}}
+html.dark .brand-logo,html.dark .footer-logo{mix-blend-mode:screen;filter:invert(1) brightness(.92) contrast(1.15)}
+@media (prefers-color-scheme:dark){html:not(.light):not(.dark) .brand-logo,html:not(.light):not(.dark) .footer-logo{mix-blend-mode:screen;filter:invert(1) brightness(.92) contrast(1.15)}}
 h1{font-family:"Noto Serif TC","Songti TC",serif;font-weight:400;font-size:30px;letter-spacing:.08em;line-height:1.45;margin:6px 0 4px}
 .tendency{color:var(--wood);font-size:14px;letter-spacing:.1em;margin:0 0 18px}
 .type-art{margin:2px 0 24px;background:var(--panel);border:1px solid var(--line);border-radius:2px;padding:8px 4px 0}
@@ -167,9 +232,7 @@ li{font-size:15px;color:var(--stone);margin:4px 0}
 .others a{border:1px solid var(--line);background:var(--panel);border-radius:2px;padding:6px 14px;font-size:13.5px;letter-spacing:.08em;text-decoration:none}
 .others a:hover{border-color:var(--wood)}
 .others a[aria-current="page"]{background:var(--charcoal);color:var(--linen);border-color:var(--charcoal)}
-footer{margin-top:44px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--stone)}
-footer a{color:var(--stone)}
-@media (max-width:480px){h1{font-size:25px}main{padding:22px 18px 52px}}
+@media (max-width:480px){h1{font-size:25px}main{padding:22px 18px 40px}}
 </style>
 </head>
 <body>
@@ -189,6 +252,15 @@ footer a{color:var(--stone)}
 <a class="nav-wood" href="https://www.knowmybodyconstitution.com/#tracking">30 天追蹤</a>
 </nav>
 <div class="header-tools">
+<div class="auth-area" id="authNavArea"><a class="tool-pill" href="https://www.knowmybodyconstitution.com/#login">登入</a></div>
+<button type="button" class="tool-pill" id="langToggleBtn" aria-label="切換網站語言 / Switch Language">EN</button>
+<button type="button" class="icon-btn" id="themeToggleBtn" aria-label="切換日間與夜間模式 / Toggle Dark Mode" aria-pressed="false" title="切換日間 / 夜間模式">
+<svg id="themeIconMoon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+<svg id="themeIconSun" class="hidden" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>
+</button>
+<button type="button" class="icon-btn" id="searchToggleBtn" aria-label="搜尋體質與草本" aria-expanded="false" aria-controls="searchBar">
+<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+</button>
 <button type="button" class="menu-btn" id="mobileMenuBtn" aria-label="開啟導覽選單 / Toggle Navigation Menu" aria-expanded="false" aria-controls="mobileNavDrawer">
 <svg id="menuIconOpen" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16"/></svg>
 <svg id="menuIconClose" class="hidden" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -203,6 +275,16 @@ footer a{color:var(--stone)}
 <a class="nav-wood" href="https://www.knowmybodyconstitution.com/#my-constitution">我的體質</a>
 <a class="nav-wood nav-wide" href="https://www.knowmybodyconstitution.com/#tracking">30 天追蹤</a>
 </div>
+<div class="auth-drawer" id="authDrawerArea"><a class="auth-drawer-login" href="https://www.knowmybodyconstitution.com/#login">登入／註冊</a></div>
+</div>
+<div class="search-bar hidden" id="searchBar">
+<div class="search-inner">
+<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+<label for="searchInput" class="sr-only">搜尋體質、症狀或草本關鍵字</label>
+<input type="text" id="searchInput" aria-label="搜尋體質、症狀或草本關鍵字" placeholder="輸入症狀、體質名稱或草本關鍵字（例如：手腳冰冷、氣虛、陳皮、枸杞）...">
+<button type="button" class="search-close" id="searchCloseBtn">關閉</button>
+</div>
+<div class="search-results hidden" id="searchResults"><div class="search-results-list" id="searchResultsList"></div></div>
 </div>
 <main>
 <nav class="crumb" aria-label="breadcrumb"><a href="https://www.knowmybodyconstitution.com/">首頁</a> ／ <a href="https://www.knowmybodyconstitution.com/#constitutions-section">九型體質</a> ／ 痰濕質</nav>
@@ -288,11 +370,33 @@ footer a{color:var(--stone)}
 <a href="tebing.html">特稟質</a>
 </nav>
 
-<footer>
-<p>知己體質 · 香港上環。測評依據《中醫體質分類與判定》（GB/T 46939-2025）題項編製，只作體質傾向與日常養生參考，並非醫療診斷或處方；如有持續或嚴重不適，請諮詢註冊中醫師。</p>
-<p><a href="https://www.knowmybodyconstitution.com/">返回主頁</a> ｜ <a href="privacy.html">私隱政策</a> ｜ <a href="mailto:knowmybodyconstitution@gmail.com">knowmybodyconstitution@gmail.com</a></p>
-</footer>
 </main>
+<footer class="site-footer">
+<div class="footer-inner">
+<div class="footer-row">
+<div class="footer-brand-group">
+<a class="footer-brand-link" href="https://www.knowmybodyconstitution.com/">
+<img class="footer-logo" src="assets/zhiji-logo-128.webp" width="28" height="28" alt="知己書法落款 / ZHIJI Seal">
+<span class="footer-brand">知己體質</span>
+</a>
+<span>東方九體辨識與節氣本草研習所</span>
+<span class="footer-sep">|</span>
+<a class="footer-link underline" href="privacy.html">私隱政策</a>
+<span class="footer-sep">|</span>
+<a class="footer-link underline" href="https://www.knowmybodyconstitution.com/#terms">使用條款</a>
+<span class="footer-sep">|</span>
+<a class="footer-link" href="mailto:knowmybodyconstitution@gmail.com">knowmybodyconstitution@gmail.com</a>
+</div>
+<div class="footer-side">
+<a class="social-link" href="https://www.instagram.com/knowmybodyconstitution/" target="_blank" rel="noopener noreferrer" aria-label="知己體質 Instagram 主頁 @knowmybodyconstitution"><span>Instagram</span><span class="arrow">↗</span></a>
+<button type="button" class="social-link" id="copySocialBtn" aria-label="複製知己體質小紅書帳號 @zhiji.studio"><span>小紅書</span><span class="arrow">↗</span></button>
+<a class="back-to-top" href="#top" id="backToTopLink"><span>回到頂部</span><span>↑</span></a>
+</div>
+</div>
+<p class="footer-disclaimer">免責聲明：知己體質 · 香港上環。本網站提供之《中醫體質分類與判定》（GB/T 46939-2025）測評與食療茶飲建議只作體質傾向與日常養生參考，不構成醫療診斷或處方。孕婦、長期病患或正在服藥者飲用草本茶飲前請先諮詢註冊中醫師；如身體出現嚴重或急性不適，請立即就醫。</p>
+</div>
+</footer>
+<div class="toast hidden" id="toastBox" role="status" aria-live="polite"><span id="toastText"></span></div>
 <script>
 (function () {
   var btn = document.getElementById("mobileMenuBtn");

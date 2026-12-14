@@ -10463,7 +10463,8 @@ return out;
     });
 
     // 體質獨立頁導覽深連結：#my-constitution／#tracking 喺登入狀態還原後，
-    // 以同主導覽按鈕相同嘅處理開啟對應版面（未登入會照常提示登入）
+    // 以同主導覽按鈕相同嘅處理開啟對應版面（未登入會照常提示登入）；
+    // #login 開登入彈窗（已登入則去我的體質），#terms／#privacy 開對應彈窗
     let initialHashViewOpened = false;
     function openInitialHashView() {
       if (initialHashViewOpened) return;
@@ -10473,8 +10474,38 @@ return out;
       } else if (window.location.hash === '#tracking') {
         initialHashViewOpened = true;
         handleTrackingClick();
+      } else if (window.location.hash === '#login') {
+        initialHashViewOpened = true;
+        if (authUser) handleMyConstitutionClick();
+        else openAuthModal('login');
+      } else if (window.location.hash === '#terms') {
+        initialHashViewOpened = true;
+        openTermsModal();
+      } else if (window.location.hash === '#privacy') {
+        initialHashViewOpened = true;
+        openPrivacyModal();
       }
     }
+
+    // 語言／日夜設定跨頁同步：體質獨立頁切換後，已開啟的主站即時跟隨（storage 事件只喺其他分頁觸發）
+    window.addEventListener('storage', (e) => {
+      if (e.key === STORAGE_KEYS.lang && (e.newValue === 'zh' || e.newValue === 'en') && e.newValue !== currentLang) {
+        currentLang = e.newValue;
+        applyLanguage();
+        renderAuthUI();
+        if (typeof renderAdminNav === 'function') renderAdminNav();
+        if (typeof renderReminderSettings === 'function') renderReminderSettings();
+        if (typeof renderChannelSettings === 'function') renderChannelSettings();
+        if (typeof renderReminderBanner === 'function') renderReminderBanner();
+      }
+      if (e.key === STORAGE_KEYS.theme && (e.newValue === 'dark' || e.newValue === 'light')) {
+        const nextDark = e.newValue === 'dark';
+        if (nextDark !== isDarkMode) {
+          isDarkMode = nextDark;
+          applyDarkMode(false);
+        }
+      }
+    });
 
     // 初始化登錄系統：載入 Supabase 客戶端、還原 session（重新開啟頁面保持登入）、監聽狀態變化
     async function initAuth() {
