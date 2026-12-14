@@ -420,6 +420,13 @@
         margin-bottom: 2.5rem;
       }
     }
+    /* 首頁社交連結上下排列（Instagram 在上、小紅書在下）：自訂規則，不依賴預編譯 Tailwind 收錄 */
+    .social-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
     /* 節氣專題文章（冬至／小寒／大寒／立春）：自訂規則，不依賴預編譯 Tailwind 收錄 */
     .solar-article {
       margin-top: 2.5rem;
@@ -1384,16 +1391,7 @@
       <div id="homeWeatherCard" class="w-full mb-5" role="region" aria-label="今日日期、農曆、節氣與香港天文台實時天氣 / Today's Date, Lunar Date, Solar Term & Hong Kong Observatory Live Weather"></div>
 
       <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-5 lg:gap-4">
-        <div class="shrink-0 flex items-center gap-4">
-          <button
-            type="button"
-            data-action="copy-social"
-            aria-label="複製知己體質小紅書帳號 @zhiji.studio"
-            class="inline-flex items-center gap-1 text-xs sm:text-[13px] font-medium tracking-[0.03em] text-charcoal hover:opacity-55 transition-opacity cursor-pointer"
-          >
-            <span data-i18n="strip_xiaohongshu">小紅書</span>
-            <span class="text-[11px] leading-none">↗</span>
-          </button>
+        <div class="shrink-0 social-stack">
           <a
             href="https://www.instagram.com/knowmybodyconstitution/"
             target="_blank"
@@ -1404,6 +1402,15 @@
             <span data-i18n="strip_instagram">Instagram</span>
             <span class="text-[11px] leading-none">↗</span>
           </a>
+          <button
+            type="button"
+            data-action="copy-social"
+            aria-label="複製知己體質小紅書帳號 @zhiji.studio"
+            class="inline-flex items-center gap-1 text-xs sm:text-[13px] font-medium tracking-[0.03em] text-charcoal hover:opacity-55 transition-opacity cursor-pointer"
+          >
+            <span data-i18n="strip_xiaohongshu">小紅書</span>
+            <span class="text-[11px] leading-none">↗</span>
+          </button>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-x-6 sm:gap-x-10 gap-y-4 lg:gap-x-14 flex-1 max-w-3xl lg:mx-auto">
@@ -10455,6 +10462,20 @@ return out;
       }
     });
 
+    // 體質獨立頁導覽深連結：#my-constitution／#tracking 喺登入狀態還原後，
+    // 以同主導覽按鈕相同嘅處理開啟對應版面（未登入會照常提示登入）
+    let initialHashViewOpened = false;
+    function openInitialHashView() {
+      if (initialHashViewOpened) return;
+      if (window.location.hash === '#my-constitution') {
+        initialHashViewOpened = true;
+        handleMyConstitutionClick();
+      } else if (window.location.hash === '#tracking') {
+        initialHashViewOpened = true;
+        handleTrackingClick();
+      }
+    }
+
     // 初始化登錄系統：載入 Supabase 客戶端、還原 session（重新開啟頁面保持登入）、監聽狀態變化
     async function initAuth() {
       renderAuthUI();
@@ -10467,6 +10488,7 @@ return out;
         renderCloudSaveBanner();
         refreshAdminStatus();
         initReminderChecks();
+        openInitialHashView();
         client.auth.onAuthStateChange((event, session) => {
           authSession = session;
           authUser = session ? session.user : null;
@@ -10529,6 +10551,7 @@ return out;
       } catch (e) {
         // Supabase 模組載入失敗時，登入掣仍會顯示；用戶點擊時會再嘗試載入並顯示錯誤
         renderAuthUI();
+        openInitialHashView();
       }
     }
 
