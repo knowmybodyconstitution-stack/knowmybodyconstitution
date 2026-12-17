@@ -992,7 +992,7 @@
 
     <!-- 右側：工具列（登入狀態、語言、日夜模式、搜尋）與窄螢幕選單按鈕 -->
     <div class="flex items-center justify-end lg:flex-1 gap-1.5 sm:gap-3 shrink-0">
-      <!-- 登入狀態區（由 JS 依 Supabase session 動態渲染：未登入顯示「登入」；已登入顯示電郵＋「登出」） -->
+      <!-- 登入狀態區（由 JS 依 Supabase session 動態渲染：未登入顯示「登入」；已登入持續顯示用戶名（撳入我的體質）＋「登出」） -->
       <div id="authNavArea" class="flex items-center gap-1.5 sm:gap-2 shrink-0 min-w-0"></div>
 
       <!-- 語言切換按鈕（繁中 / EN） -->
@@ -5548,6 +5548,8 @@ showToast(ok
     let sbClientPromise = null;
     let authUser = null;
     let authSession = null;
+    let authProfileName = '';      // profiles.display_name（用戶檔案顯示名），載入後優先顯示
+    let authProfileNameFor = null; // 上面個名屬於邊個 user id，避免切換帳號時串名
     let authMode = 'login';
     let authBusy = false;
     let googleSignInBusy = false;
@@ -5601,10 +5603,47 @@ showToast(ok
       }
     }
 
+    // 導覽欄用戶名優先次序：profiles 顯示名 > 帳號 metadata 名 > 電郵 @ 前部分
     function getAuthDisplayName(user) {
       if (!user) return '';
+      if (authProfileNameFor === user.id && authProfileName) return authProfileName;
       const meta = user.user_metadata || {};
-      return meta.display_name || meta.full_name || meta.name || user.email || '';
+      const metaName = String(meta.display_name || meta.full_name || meta.name || '').trim();
+      if (metaName) return metaName;
+      const email = String(user.email || '');
+      return email.includes('@') ? email.split('@')[0] : email;
+    }
+
+    // 刷新／切換頁面時即時還原用戶名：先讀 Supabase 自己存喺本機嘅 session，
+    // 唔使等非同步 getSession，導覽欄唔會先閃「登入」再變用戶名；
+    // 之後 getSession／onAuthStateChange 會核實並修正（例如 session 已失效）。
+    function readStoredAuthUser() {
+      try {
+        const ref = new URL(SUPABASE_URL).hostname.split('.')[0];
+        const raw = window.localStorage.getItem('sb-' + ref + '-auth-token');
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        const user = parsed && parsed.user ? parsed.user : null;
+        return (user && user.id && user.email) ? user : null;
+      } catch (e) { return null; }
+    }
+
+    // 載入 profiles.display_name 做導覽欄用戶名（查唔到就用 metadata／電郵前綴，靜默唔報錯）
+    async function refreshAuthProfileName() {
+      const user = authUser;
+      if (!user) return;
+      try {
+        const client = await loadSupabaseClient();
+        const { data, error } = await client.from('profiles')
+          .select('display_name').eq('id', user.id).limit(1);
+        if (error || !authUser || authUser.id !== user.id) return;
+        const name = data && data[0] ? String(data[0].display_name || '').trim() : '';
+        if (name && (authProfileName !== name || authProfileNameFor !== user.id)) {
+          authProfileName = name;
+          authProfileNameFor = user.id;
+          renderAuthUI();
+        }
+      } catch (e) { /* 保持 metadata／電郵前綴顯示 */ }
     }
 
     // 導覽列與手機抽屜的登入狀態渲染：未登入顯示「登入」；已登入顯示名稱／電郵＋「登出」
@@ -5617,8 +5656,10 @@ showToast(ok
       if (navArea) {
         if (authUser) {
           const label = escapeHtml(getAuthDisplayName(authUser));
+          // 用戶名持續顯示，效果跟九型體質全版頁導覽欄一致（11px 石色、桌面頂欄顯示、
+          // 手機喺抽屜顯示）；撳入「我的體質」檔案頁
           navArea.innerHTML = `
-            <span class="hidden md:inline-block max-w-[150px] truncate text-[11px] text-stoneText" title="${escapeHtml(authUser.email || '')}">${label}</span>
+            <button type="button" data-action="my-constitution" class="hidden md:inline-block max-w-[150px] truncate text-[11px] text-stoneText hover:opacity-65 transition-opacity cursor-pointer" title="${escapeHtml(authUser.email || '')}" aria-label="${isEn ? 'My Profile' : '我的體質'}：${label}">${label}</button>
             <button type="button" data-action="auth-logout" class="${logoutBtnCls}">${isEn ? 'Sign Out' : '登出'}</button>
           `;
         } else {
@@ -5632,7 +5673,7 @@ showToast(ok
           const label = escapeHtml(getAuthDisplayName(authUser));
           drawerArea.innerHTML = `
             <div class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-sm bg-linen border border-[#D5D2CA]">
-              <span class="text-xs text-stoneText truncate min-w-0">${label}</span>
+              <button type="button" data-action="my-constitution-mobile" class="text-xs text-stoneText hover:opacity-65 transition-opacity cursor-pointer truncate min-w-0 text-left" title="${escapeHtml(authUser.email || '')}" aria-label="${isEn ? 'My Profile' : '我的體質'}：${label}">${label}</button>
               <button type="button" data-action="auth-logout" class="text-xs font-medium tracking-[0.06em] text-woodWarm hover:opacity-70 transition-opacity cursor-pointer shrink-0">${isEn ? 'Sign Out' : '登出'}</button>
             </div>
           `;
@@ -5939,6 +5980,8 @@ showToast(ok
       } catch (e) { /* 即使網絡失敗亦清除本機狀態顯示 */ }
       authUser = null;
       authSession = null;
+      authProfileName = '';
+      authProfileNameFor = null;
       reminderState.loadedFor = null;
       reminderState.dismissedDate = null;
       renderReminderSettings();
@@ -11445,13 +11488,17 @@ return out;
 
     // 初始化登錄系統：載入 Supabase 客戶端、還原 session（重新開啟頁面保持登入）、監聽狀態變化
     async function initAuth() {
+      // 先用本機已存 session 即時顯示用戶名，之後再非同步核實
+      if (!authUser) authUser = readStoredAuthUser();
       renderAuthUI();
       try {
         const client = await loadSupabaseClient();
         const { data } = await client.auth.getSession();
         authSession = data ? data.session : null;
         authUser = authSession ? authSession.user : null;
+        if (!authUser || authProfileNameFor !== authUser.id) { authProfileName = ''; authProfileNameFor = null; }
         renderAuthUI();
+        refreshAuthProfileName();
         renderCloudSaveBanner();
         refreshAdminStatus();
         initReminderChecks();
@@ -11459,7 +11506,9 @@ return out;
         client.auth.onAuthStateChange((event, session) => {
           authSession = session;
           authUser = session ? session.user : null;
+          if (!authUser || authProfileNameFor !== authUser.id) { authProfileName = ''; authProfileNameFor = null; }
           renderAuthUI();
+          refreshAuthProfileName();
           renderCloudSaveBanner();
           refreshAdminStatus();
           if (event === 'PASSWORD_RECOVERY') {

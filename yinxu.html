@@ -171,7 +171,7 @@ html[lang="en"] .mobile-grid .nav-submenu-mobile-panel a{font-size:12px;letter-s
 .crumb a:hover{color:var(--charcoal)}
 
 .auth-area{display:flex;align-items:center;gap:6px;flex-shrink:0;min-width:0}
-.auth-name{display:none;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;color:var(--stone)}
+.auth-name{display:none;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;color:var(--stone);text-decoration:none;cursor:pointer}.auth-name:hover{opacity:.65}
 .tool-pill{display:inline-block;padding:4px 8px;border-radius:2px;border:1px solid var(--line);background:var(--panel);font-size:10.5px;font-weight:500;letter-spacing:.06em;color:var(--charcoal);text-decoration:none;white-space:nowrap;flex-shrink:0;cursor:pointer;font-family:inherit;line-height:1.5}
 .tool-pill:hover{background:var(--charcoal);color:var(--linen);border-color:var(--charcoal)}
 .tool-pill.logout:hover{background:var(--linen-dark);color:var(--charcoal);border-color:var(--line)}
@@ -182,7 +182,7 @@ html[lang="en"] .mobile-grid .nav-submenu-mobile-panel a{font-size:12px;letter-s
 .auth-drawer{margin-top:8px}
 .auth-drawer-login{display:block;width:100%;padding:10px 12px;border-radius:2px;background:var(--charcoal);color:var(--linen);font-size:12px;font-weight:500;letter-spacing:.1em;text-align:center;text-decoration:none}
 .auth-drawer-user{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:2px;background:var(--linen);border:1px solid var(--line)}
-.auth-drawer-user span{font-size:12px;color:var(--stone);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.auth-drawer-user span,.auth-drawer-user a.auth-drawer-name{font-size:12px;color:var(--stone);text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;cursor:pointer}.auth-drawer-user a.auth-drawer-name:hover{opacity:.65}
 .auth-drawer-user button{background:none;border:none;padding:0;font-size:12px;font-weight:500;letter-spacing:.06em;color:var(--wood);cursor:pointer;flex-shrink:0;font-family:inherit}
 .auth-drawer-user button:hover{opacity:.7}
 .search-bar{width:100%;background:var(--panel);border-bottom:1px solid var(--line);padding:14px 16px;position:sticky;top:56px;z-index:20}
