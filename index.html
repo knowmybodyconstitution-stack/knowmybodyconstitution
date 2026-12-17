@@ -1857,27 +1857,22 @@
           </h1>
         </div>
         <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+          <!-- 閉環驗證／決策審計預設隱藏；登入後按管理員逐用戶設定（profiles）顯示 -->
           <button
             type="button"
+            id="insightClosedLoopBtn"
             data-action="open-insights"
             data-tab="closedloop"
-            class="px-3.5 py-2 rounded-sm border border-woodWarm/60 bg-linenLight hover:bg-linenDark text-xs tracking-[0.06em] text-woodWarm transition-colors cursor-pointer"
+            class="hidden px-3.5 py-2 rounded-sm border border-woodWarm/60 bg-linenLight hover:bg-linenDark text-xs tracking-[0.06em] text-woodWarm transition-colors cursor-pointer"
           >
             閉環驗證
           </button>
           <button
             type="button"
-            data-action="open-insights"
-            data-tab="advice"
-            class="px-3.5 py-2 rounded-sm border border-woodWarm/60 bg-linenLight hover:bg-linenDark text-xs tracking-[0.06em] text-woodWarm transition-colors cursor-pointer"
-          >
-            調養建議
-          </button>
-          <button
-            type="button"
+            id="insightAuditBtn"
             data-action="open-insights"
             data-tab="audit"
-            class="px-3.5 py-2 rounded-sm border border-woodWarm/60 bg-linenLight hover:bg-linenDark text-xs tracking-[0.06em] text-woodWarm transition-colors cursor-pointer"
+            class="hidden px-3.5 py-2 rounded-sm border border-woodWarm/60 bg-linenLight hover:bg-linenDark text-xs tracking-[0.06em] text-woodWarm transition-colors cursor-pointer"
           >
             決策審計
           </button>
@@ -1906,7 +1901,7 @@
     </div>
   </section>
 
-  <!-- ==================== 第二期儀表板全版檢視區（閉環驗證／虛實比＋調養建議／決策審計，需登入） ==================== -->
+  <!-- ==================== 第二期儀表板全版檢視區（閉環驗證／決策審計，按管理員逐用戶設定顯示，需登入） ==================== -->
   <section
     id="insightsFullView"
     aria-labelledby="insightsViewTitle"
@@ -1916,7 +1911,7 @@
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[#D5D2CA]">
         <div class="space-y-1">
           <p class="text-[10.5px] tracking-[0.22em] text-woodWarm uppercase">
-            TRACKING INSIGHTS · CLOSED LOOP / PRESCRIPTION / AUDIT
+            TRACKING INSIGHTS · CLOSED LOOP / AUDIT
           </p>
           <h1 id="insightsViewTitle" class="font-serif text-2xl sm:text-3xl font-normal tracking-[0.12em] text-charcoal">
             追蹤儀表板
@@ -3608,6 +3603,7 @@
         renderHomeWeatherCard();
       }
       renderAuthUI();
+      if (typeof renderInsightEntryButtons === 'function') renderInsightEntryButtons();
       const authModalEl = document.getElementById('authModal');
       if (authModalEl && !authModalEl.classList.contains('hidden')) {
         setAuthMode(authMode);
@@ -8692,6 +8688,7 @@ showToast(ok
       view.classList.remove('hidden');
       if (navBtn) navBtn.classList.add('underline', 'underline-offset-8');
       window.scrollTo({ top: 0, behavior: 'smooth' });
+      loadInsightVisibility(true);
       loadTrackingState();
       loadReminderSettings();
       loadChannelSettings();
@@ -9219,11 +9216,7 @@ showToast(ok
           ${trkXuShiBarHtml(fin)}
           ${trkPrescriptionSummaryHtml(fin)}
           ${maeHtml}
-          <div class="flex flex-wrap gap-2.5 pt-1">
-            <button type="button" data-action="open-insights" data-tab="closedloop" class="px-4 py-2.5 rounded-sm border border-woodWarm/60 bg-linen hover:bg-linenDark text-xs tracking-[0.08em] text-woodWarm transition-colors cursor-pointer">${isEn ? 'Closed-Loop Review' : '閉環驗證'}</button>
-            <button type="button" data-action="open-insights" data-tab="advice" class="px-4 py-2.5 rounded-sm border border-woodWarm/60 bg-linen hover:bg-linenDark text-xs tracking-[0.08em] text-woodWarm transition-colors cursor-pointer">${isEn ? 'Care Advice' : '調養建議'}</button>
-            <button type="button" data-action="open-insights" data-tab="audit" class="px-4 py-2.5 rounded-sm border border-woodWarm/60 bg-linen hover:bg-linenDark text-xs tracking-[0.08em] text-woodWarm transition-colors cursor-pointer">${isEn ? 'Decision Audit' : '決策審計'}</button>
-          </div>
+          ${insightEntryButtonsHtml()}
           <button type="button" data-action="track-new-cycle" class="px-6 py-3 rounded-sm bg-charcoal hover:opacity-85 text-linen text-xs sm:text-sm tracking-[0.1em] transition-opacity cursor-pointer">${escapeHtml(trkText('trk_new_cycle_btn'))}</button>
         </div>
       `;
@@ -9273,7 +9266,7 @@ showToast(ok
         return;
       }
       if (phase === 'completed') {
-        bodyEl.innerHTML = `<div class="space-y-6 sm:space-y-8">${trkCompletedHtml()}${trkScoresBlockHtml()}${trkChartHtml()}${trkHistoryHtml()}</div>`;
+        bodyEl.innerHTML = `<div class="space-y-6 sm:space-y-8">${trkCompletedHtml()}${trkScoresBlockHtml()}${trkChartHtml()}${insAdviceHtml()}${trkHistoryHtml()}</div>`;
         return;
       }
       // active
@@ -9302,7 +9295,7 @@ showToast(ok
       } else {
         mainHtml = trkCheckinFormHtml();
       }
-      bodyEl.innerHTML = `<div class="space-y-6 sm:space-y-8">${progressHtml}${mainHtml}${trkScoresBlockHtml()}${trkChartHtml()}${trkHistoryHtml()}</div>`;
+      bodyEl.innerHTML = `<div class="space-y-6 sm:space-y-8">${progressHtml}${mainHtml}${trkScoresBlockHtml()}${trkChartHtml()}${insAdviceHtml()}${trkHistoryHtml()}</div>`;
     }
 
     // ==================== 30 天追蹤：打卡互動與提交 ====================
@@ -9541,7 +9534,7 @@ showToast(ok
       return `
         <div class="p-4 rounded-sm bg-linen border border-[#D5D2CA] space-y-1.5 text-xs sm:text-[13px]">
           <p class="text-charcoal"><strong class="font-medium">${isEn ? 'Current pattern' : '當前辨證格局'}：</strong>${escapeHtml(p.patternTitle)}</p>
-          <p class="text-stoneText leading-relaxed">${isEn ? 'See the Care Advice tab for tea, diet, sleep and exercise guidance.' : '茶飲、飲食、睡眠與運動建議見「調養建議」分頁。'}</p>
+          <p class="text-stoneText leading-relaxed">${isEn ? 'See the care advice below for tea, diet, sleep and exercise guidance.' : '茶飲、飲食、睡眠與運動建議見下方「調養建議」。'}</p>
         </div>
       `;
     }
@@ -9583,19 +9576,131 @@ showToast(ok
     function closeInsightsView() { hidePhase2View('insightsFullView', 'data-zhiji-hidden-by-ins'); }
     function closeAdminView() { hidePhase2View('adminFullView', 'data-zhiji-hidden-by-admin'); }
 
-    // ==================== 第二期 A/B/C：追蹤儀表板（閉環驗證／調養建議／決策審計） ====================
+    // ==================== 第二期 A/C：追蹤儀表板（閉環驗證／決策審計） ====================
+    // 調養建議內容已直接放喺追蹤頁九軸走勢同打卡紀錄之間（insAdviceHtml），唔再設分頁／按鈕。
+    // 閉環驗證同決策審計預設隱藏：管理員喺後台逐用戶設定，存 profiles.show_closed_loop／
+    // show_decision_audit（SQL：assets/insights-visibility-settings.sql）；未執行 SQL／讀取失敗
+    // 一律當隱藏，唔用 localStorage 扮儲存。管理員自己都跟自己嗰行設定，唔自動顯示。
+    let insightVisibilityState = {
+      loadedFor: null,
+      loading: false,
+      storageReady: true,
+      showClosedLoop: false,
+      showDecisionAudit: false
+    };
+
     let insState = {
       tab: 'closedloop',
       audit: { date: '', axis: '', rule: '', q: '' }
     };
 
-    function openInsightsView(tab) {
+    function insightTabVisible(tab) {
+      if (!authUser || insightVisibilityState.loadedFor !== authUser.id) return false;
+      if (tab === 'closedloop') return insightVisibilityState.showClosedLoop === true;
+      if (tab === 'audit') return insightVisibilityState.showDecisionAudit === true;
+      return false;
+    }
+
+    function visibleInsightTabs() {
+      const isEn = currentLang === 'en';
+      const tabs = [];
+      if (insightTabVisible('closedloop')) tabs.push(['closedloop', isEn ? 'Closed-Loop Review' : '閉環驗證']);
+      if (insightTabVisible('audit')) tabs.push(['audit', isEn ? 'Decision Audit' : '決策審計']);
+      return tabs;
+    }
+
+    function renderInsightEntryButtons() {
+      const isEn = currentLang === 'en';
+      const closedBtn = document.getElementById('insightClosedLoopBtn');
+      const auditBtn = document.getElementById('insightAuditBtn');
+      if (closedBtn) {
+        closedBtn.textContent = isEn ? 'Closed-Loop Review' : '閉環驗證';
+        closedBtn.classList.toggle('hidden', !insightTabVisible('closedloop'));
+      }
+      if (auditBtn) {
+        auditBtn.textContent = isEn ? 'Decision Audit' : '決策審計';
+        auditBtn.classList.toggle('hidden', !insightTabVisible('audit'));
+      }
+    }
+
+    // 完成總結入面嘅入口按鈕：只顯示管理員已為目前用戶開啟嗰啲
+    function insightEntryButtonsHtml() {
+      const tabs = visibleInsightTabs();
+      if (tabs.length === 0) return '';
+      return `
+          <div class="flex flex-wrap gap-2.5 pt-1">
+            ${tabs.map(([key, label]) => `<button type="button" data-action="open-insights" data-tab="${key}" class="px-4 py-2.5 rounded-sm border border-woodWarm/60 bg-linen hover:bg-linenDark text-xs tracking-[0.08em] text-woodWarm transition-colors cursor-pointer">${escapeHtml(label)}</button>`).join('')}
+          </div>`;
+    }
+
+    function resetInsightVisibility() {
+      insightVisibilityState.loadedFor = null;
+      insightVisibilityState.loading = false;
+      insightVisibilityState.storageReady = true;
+      insightVisibilityState.showClosedLoop = false;
+      insightVisibilityState.showDecisionAudit = false;
+      renderInsightEntryButtons();
+    }
+
+    async function loadInsightVisibility(force) {
+      if (!authUser) { resetInsightVisibility(); return false; }
+      const uid = authUser.id;
+      if (insightVisibilityState.loading) return insightVisibilityState.storageReady;
+      if (!force && insightVisibilityState.loadedFor === uid) {
+        renderInsightEntryButtons();
+        return insightVisibilityState.storageReady;
+      }
+      insightVisibilityState.loading = true;
+      // 重新讀取期間先隱藏，避免管理員已收回權限但舊按鈕仲短暫顯示
+      insightVisibilityState.showClosedLoop = false;
+      insightVisibilityState.showDecisionAudit = false;
+      renderInsightEntryButtons();
+      try {
+        const client = await loadSupabaseClient();
+        const { data, error } = await client.from('profiles')
+          .select('show_closed_loop, show_decision_audit')
+          .eq('id', uid)
+          .limit(1);
+        if (error) throw error;
+        if (!authUser || authUser.id !== uid) return false;
+        const row = (data && data[0]) || null;
+        insightVisibilityState.showClosedLoop = !!(row && row.show_closed_loop === true);
+        insightVisibilityState.showDecisionAudit = !!(row && row.show_decision_audit === true);
+        insightVisibilityState.storageReady = true;
+      } catch (err) {
+        // profiles 未加顯示欄位（SQL 未執行）或讀取失敗：預設隱藏
+        if (authUser && authUser.id === uid) {
+          insightVisibilityState.showClosedLoop = false;
+          insightVisibilityState.showDecisionAudit = false;
+          insightVisibilityState.storageReady = false;
+        }
+      }
+      insightVisibilityState.loading = false;
+      if (!authUser || authUser.id !== uid) return false;
+      insightVisibilityState.loadedFor = uid;
+      renderInsightEntryButtons();
+      const insView = document.getElementById('insightsFullView');
+      if (insView && !insView.classList.contains('hidden')) renderInsightsBody();
+      const trackView = document.getElementById('trackingFullView');
+      if (trackView && !trackView.classList.contains('hidden') && trackState.phase === 'completed') {
+        renderTrackingBody();
+      }
+      return insightVisibilityState.storageReady;
+    }
+
+    async function openInsightsView(tab) {
       if (!authUser) {
         showToast(trkText('trk_login_toast'));
         openAuthModal('login');
         return;
       }
-      if (tab) insState.tab = tab;
+      await loadInsightVisibility(true);
+      const tabs = visibleInsightTabs();
+      if (tabs.length === 0 || (tab && !insightTabVisible(tab))) {
+        showToast(currentLang === 'en' ? 'This feature is not enabled for your account.' : '此功能未為您的帳號開啟。');
+        return;
+      }
+      insState.tab = tab && insightTabVisible(tab) ? tab : tabs[0][0];
       closeMyConstitutionView();
       closeTrackingView();
       closeAdminView();
@@ -9607,12 +9712,9 @@ showToast(ok
     }
 
     function insTabsHtml() {
-      const isEn = currentLang === 'en';
-      const tabs = [
-        ['closedloop', isEn ? 'Closed-Loop Review' : '閉環驗證'],
-        ['advice', isEn ? 'Care Advice' : '調養建議'],
-        ['audit', isEn ? 'Decision Audit' : '決策審計']
-      ];
+      const tabs = visibleInsightTabs();
+      if (tabs.length === 0) return '';
+      if (!tabs.some(([key]) => key === insState.tab)) insState.tab = tabs[0][0];
       return `
         <div class="flex flex-wrap gap-1.5" role="tablist">
           ${tabs.map(([key, label]) => {
@@ -9628,7 +9730,16 @@ showToast(ok
       if (!bodyEl) return;
       const isEn = currentLang === 'en';
       let content = '';
-      if (trackState.phase === 'idle' || trackState.phase === 'loading') {
+      const tabs = visibleInsightTabs();
+      if (tabs.length === 0) {
+        content = `
+          <div class="p-6 sm:p-8 rounded-sm bg-linenLight border border-[#D5D2CA] space-y-3.5">
+            <span class="font-serif text-lg sm:text-xl text-charcoal tracking-[0.08em] block">${isEn ? 'Feature not enabled' : '功能未開啟'}</span>
+            <p class="text-xs sm:text-[13px] text-stoneText leading-relaxed">${isEn ? 'Closed-loop review and decision audit are hidden unless enabled for your account by the administrator.' : '閉環驗證與決策審計預設隱藏，管理員為您的帳號開啟後才會顯示。'}</p>
+            <button type="button" data-action="ins-goto-tracking" class="px-5 py-2.5 rounded-sm bg-charcoal hover:opacity-85 text-linen text-xs tracking-[0.08em] transition-opacity cursor-pointer">${isEn ? 'Go to 30-Day Tracking' : '前往 30 天追蹤'}</button>
+          </div>
+        `;
+      } else if (trackState.phase === 'idle' || trackState.phase === 'loading') {
         content = `<div class="p-6 sm:p-8 rounded-sm bg-linenLight border border-[#D5D2CA]"><p class="text-xs sm:text-sm text-stoneText">${escapeHtml(trkText('trk_loading'))}</p></div>`;
       } else if (trackState.phase === 'error') {
         content = `
@@ -9641,15 +9752,17 @@ showToast(ok
         content = `
           <div class="p-6 sm:p-8 rounded-sm bg-linenLight border border-[#D5D2CA] space-y-3.5">
             <span class="font-serif text-lg sm:text-xl text-charcoal tracking-[0.08em] block">${isEn ? 'Start tracking first' : '請先開始 30 天追蹤'}</span>
-            <p class="text-xs sm:text-[13px] text-stoneText leading-relaxed">${isEn ? 'The dashboard is built from your Day 0 baseline and daily check-ins. Once a tracking round is under way, the closed-loop review, care advice and decision audit will appear here.' : '儀表板會以您的 Day 0 基線與每日打卡紀錄建構。開始一輪 30 天追蹤後，閉環驗證、調養建議與決策審計便會在這裡顯示。'}</p>
+            <p class="text-xs sm:text-[13px] text-stoneText leading-relaxed">${isEn ? 'The dashboard is built from your Day 0 baseline and daily check-ins. Once a tracking round is under way, the features enabled for your account will appear here.' : '儀表板會以您的 Day 0 基線與每日打卡紀錄建構。開始一輪 30 天追蹤後，已為您的帳號開啟的功能便會在這裡顯示。'}</p>
             <button type="button" data-action="ins-goto-tracking" class="px-5 py-2.5 rounded-sm bg-charcoal hover:opacity-85 text-linen text-xs tracking-[0.08em] transition-opacity cursor-pointer">${isEn ? 'Go to 30-Day Tracking' : '前往 30 天追蹤'}</button>
           </div>
         `;
-      } else if (insState.tab === 'closedloop') {
+      } else if (insState.tab === 'audit' && insightTabVisible('audit')) {
+        content = insAuditHtml();
+      } else if (insightTabVisible('closedloop')) {
+        insState.tab = 'closedloop';
         content = insClosedLoopHtml();
-      } else if (insState.tab === 'advice') {
-        content = insAdviceHtml();
       } else {
+        insState.tab = 'audit';
         content = insAuditHtml();
       }
       bodyEl.innerHTML = `<div class="space-y-6 sm:space-y-8">${insTabsHtml()}${content}</div>`;
@@ -9770,7 +9883,7 @@ showToast(ok
       `;
     }
 
-    // B. 虛實比＋調養建議卡（八綱虛實評價＋茶飲／飲食／睡眠／運動）
+    // B. 虛實比＋調養建議卡（八綱虛實評價＋茶飲／飲食／睡眠／運動）：直接顯示喺追蹤頁九軸走勢與打卡紀錄之間
     function insAdviceHtml() {
       const isEn = currentLang === 'en';
       const cur = trkScoresInt();
@@ -10483,12 +10596,120 @@ showToast(ok
       "-- update public.profiles set is_admin = true where email = 'your-admin-email@example.com';"
     ].join('\n');
 
+    const INSIGHT_VISIBILITY_SQL = [
+      "-- 知己體質：閉環驗證／決策審計逐用戶顯示設定",
+      "-- 執行位置：Supabase Dashboard → SQL Editor → 貼上成段 → Run（可重複執行）",
+      "-- 設定存於 public.profiles：",
+      "--   show_closed_loop     是否向該用戶顯示「閉環驗證」，預設 false（隱藏）",
+      "--   show_decision_audit  是否向該用戶顯示「決策審計」，預設 false（隱藏）",
+      "-- 權限：用戶只可讀自己嗰行；只有 profiles.is_admin = true 的管理員可讀寫所有用戶。",
+      "-- 一般用戶即使可更新自己其他 profile 設定，也不能自行改呢兩個欄位或 is_admin（trigger 把關）。",
+      "",
+      "alter table public.profiles",
+      "  add column if not exists show_closed_loop boolean not null default false,",
+      "  add column if not exists show_decision_audit boolean not null default false;",
+      "",
+      "comment on column public.profiles.show_closed_loop is '30 天追蹤：是否向該用戶顯示閉環驗證（管理員設定，預設隱藏）';",
+      "comment on column public.profiles.show_decision_audit is '30 天追蹤：是否向該用戶顯示決策審計（管理員設定，預設隱藏）';",
+      "",
+      "-- 用 security definer 函數判斷管理員，避免 profiles policy 自我參照造成 RLS 遞迴。",
+      "create or replace function public.current_user_is_admin()",
+      "returns boolean",
+      "language sql",
+      "security definer",
+      "set search_path = public",
+      "stable",
+      "as $$ select coalesce((select is_admin from public.profiles where id = auth.uid()), false) $$;",
+      "",
+      "grant execute on function public.current_user_is_admin() to anon, authenticated;",
+      "",
+      "alter table public.profiles enable row level security;",
+      "grant select, insert, update on public.profiles to authenticated;",
+      "",
+      "-- 用戶只讀自己；管理員讀所有人。",
+      "drop policy if exists \"Users can read own profile\" on public.profiles;",
+      "create policy \"Users can read own profile\" on public.profiles",
+      "  for select using (auth.uid() = id);",
+      "",
+      "drop policy if exists \"Admins read all profiles\" on public.profiles;",
+      "create policy \"Admins read all profiles\" on public.profiles",
+      "  for select using (public.current_user_is_admin());",
+      "",
+      "-- 用戶只可建立／更新自己嗰行（提醒、追蹤方式等設定靠呢度）；",
+      "-- 顯示設定同 is_admin 另由下方 trigger 限制為管理員先改得。",
+      "drop policy if exists \"Users can insert own profile\" on public.profiles;",
+      "create policy \"Users can insert own profile\" on public.profiles",
+      "  for insert with check (auth.uid() = id);",
+      "",
+      "drop policy if exists \"Users can update own profile\" on public.profiles;",
+      "create policy \"Users can update own profile\" on public.profiles",
+      "  for update using (auth.uid() = id) with check (auth.uid() = id);",
+      "",
+      "-- 管理員可建立／更新所有用戶的 profile（包括逐用戶顯示設定）。",
+      "drop policy if exists \"Admins insert profiles\" on public.profiles;",
+      "create policy \"Admins insert profiles\" on public.profiles",
+      "  for insert with check (public.current_user_is_admin());",
+      "",
+      "drop policy if exists \"Admins update all profiles\" on public.profiles;",
+      "create policy \"Admins update all profiles\" on public.profiles",
+      "  for update using (public.current_user_is_admin())",
+      "  with check (public.current_user_is_admin());",
+      "",
+      "-- 防止一般登入用戶繞過管理員設定，自行開啟閉環驗證／決策審計或將自己設為管理員。",
+      "-- SQL Editor（無 JWT）同 service_role 後端程序不受影響；網站管理員帳號經 is_admin 放行。",
+      "create or replace function public.protect_profile_admin_fields()",
+      "returns trigger",
+      "language plpgsql",
+      "security definer",
+      "set search_path = public",
+      "as $$",
+      "begin",
+      "  if public.current_user_is_admin()",
+      "     or coalesce(auth.role(), '') in ('', 'service_role') then",
+      "    return new;",
+      "  end if;",
+      "",
+      "  if tg_op = 'INSERT' then",
+      "    if coalesce(new.is_admin, false)",
+      "       or coalesce(new.show_closed_loop, false)",
+      "       or coalesce(new.show_decision_audit, false) then",
+      "      raise exception 'Only administrators can set profile visibility or admin fields'",
+      "        using errcode = '42501';",
+      "    end if;",
+      "  elsif new.is_admin is distinct from old.is_admin",
+      "     or new.show_closed_loop is distinct from old.show_closed_loop",
+      "     or new.show_decision_audit is distinct from old.show_decision_audit then",
+      "    raise exception 'Only administrators can set profile visibility or admin fields'",
+      "      using errcode = '42501';",
+      "  end if;",
+      "",
+      "  return new;",
+      "end;",
+      "$$;",
+      "",
+      "drop trigger if exists protect_profile_admin_fields on public.profiles;",
+      "create trigger protect_profile_admin_fields",
+      "before insert or update on public.profiles",
+      "for each row execute function public.protect_profile_admin_fields();",
+      "",
+      "-- 通知 PostgREST 重新載入 schema，令新欄位即刻可經 API 讀寫。",
+      "notify pgrst, 'reload schema';",
+      "",
+      "-- 執行後可另行核實（唔使同上面一齊 Run）：",
+      "-- select id, email, is_admin, show_closed_loop, show_decision_audit",
+      "-- from public.profiles order by created_at;"
+    ].join('\n');
+
     let adminState = {
       checkedFor: null,
       isAdmin: false,
       loading: false,
       loaded: false,
       users: [],
+      allUsers: [],
+      visibilityReady: true,
+      visibilitySavingKey: '',
+      visibilityNote: '',
       selected: new Set(),
       profilesBlocked: false,
       resultsBlocked: false,
@@ -10563,10 +10784,11 @@ showToast(ok
       renderAdminBody();
       try {
         const client = await loadSupabaseClient();
-        const [chkRes, profRes, resRes] = await Promise.all([
+        const [chkRes, profRes, resRes, visRes] = await Promise.all([
           client.from('daily_checkins').select('user_id, cycle_id, day_num, checkin_date, created_at, baseline_result_id').order('created_at', { ascending: false }).limit(3000),
           client.from('profiles').select('id, email, display_name, is_admin, created_at'),
-          client.from('results').select('id, user_id, created_at')
+          client.from('results').select('id, user_id, created_at'),
+          client.from('profiles').select('id, show_closed_loop, show_decision_audit')
         ]);
         if (chkRes.error) throw chkRes.error;
         const profiles = profRes.error ? [] : (profRes.data || []);
@@ -10606,6 +10828,36 @@ showToast(ok
         });
         users.sort((a, b) => String(b.latestDate).localeCompare(String(a.latestDate)));
         adminState.users = users;
+        // 逐用戶顯示設定名單：所有 profiles 用戶（包括未開始追蹤同管理員自己），
+        // 再併入有打卡但讀唔到 profile 嗰啲（嗰啲暫時唔俾改設定，畫面會標明）。
+        adminState.visibilityReady = !visRes.error;
+        const visMap = new Map((visRes.error ? [] : (visRes.data || [])).map(r => [r.id, r]));
+        const statsMap = new Map(users.map(u => [u.userId, u]));
+        const allIds = new Set([].concat(profiles.map(x => x.id), users.map(u => u.userId)));
+        if (authUser) allIds.add(authUser.id);
+        adminState.allUsers = Array.from(allIds).map(uid => {
+          const prof = profMap.get(uid) || null;
+          const vis = visMap.get(uid) || null;
+          const stats = statsMap.get(uid) || null;
+          return {
+            userId: uid,
+            email: prof ? (prof.email || '') : (uid === (authUser && authUser.id) ? (authUser.email || '') : ''),
+            displayName: prof ? (prof.display_name || '') : '',
+            isAdmin: !!(prof && prof.is_admin === true),
+            registeredAt: prof ? (prof.created_at || '') : '',
+            hasProfile: !!prof,
+            showClosedLoop: !!(vis && vis.show_closed_loop === true),
+            showDecisionAudit: !!(vis && vis.show_decision_audit === true),
+            checkinCount: stats ? stats.checkinCount : 0,
+            resultCount: stats ? stats.resultCount : (resultCount[uid] || 0)
+          };
+        }).sort((a, b) => {
+          const selfA = authUser && a.userId === authUser.id ? 0 : 1;
+          const selfB = authUser && b.userId === authUser.id ? 0 : 1;
+          if (selfA !== selfB) return selfA - selfB;
+          if (a.isAdmin !== b.isAdmin) return a.isAdmin ? -1 : 1;
+          return String(a.email || a.displayName || a.userId).localeCompare(String(b.email || b.displayName || b.userId));
+        });
         adminState.profilesBlocked = profRes.error ? true : (users.length > 1 && profiles.length <= 1);
         adminState.resultsBlocked = !!resRes.error;
         adminState.loaded = true;
@@ -10628,6 +10880,78 @@ showToast(ok
           <pre class="mt-3 p-3 rounded-sm bg-linenLight border border-[#D5D2CA] text-[10.5px] leading-relaxed text-charcoal overflow-x-auto whitespace-pre">${escapeHtml(ADMIN_RLS_SQL)}</pre>
         </details>
       `;
+    }
+
+
+    function adminInsightSwitchHtml(user, field, on, label) {
+      const isEn = currentLang === 'en';
+      const saving = adminState.visibilitySavingKey === user.userId + ':' + field;
+      const disabled = !adminState.visibilityReady || !user.hasProfile || !!adminState.visibilitySavingKey;
+      return `
+        <div class="flex items-center gap-2.5">
+          <button type="button" data-action="admin-toggle-insight-visibility" data-id="${escapeHtml(user.userId)}" data-field="${field}" role="switch" aria-checked="${on ? 'true' : 'false'}" aria-label="${escapeHtml(label)}：${escapeHtml(user.email || user.displayName || user.userId)}" class="rem-switch" data-on="${on ? 'true' : 'false'}"${disabled ? ' disabled' : ''}><span class="rem-knob"></span></button>
+          <span class="text-xs sm:text-[13px] text-charcoal">${escapeHtml(label)}</span>
+          <span class="text-[11px] ${on ? 'text-woodWarm' : 'text-stoneText'}">${saving ? (isEn ? 'Saving…' : '儲存中…') : (on ? (isEn ? 'Shown' : '顯示') : (isEn ? 'Hidden' : '隱藏'))}</span>
+        </div>`;
+    }
+
+    function adminInsightVisibilityPanelHtml() {
+      const isEn = currentLang === 'en';
+      const ready = adminState.visibilityReady;
+      return `
+        <div class="p-6 sm:p-8 rounded-sm bg-linenLight border border-[#D5D2CA] space-y-4">
+          <div class="space-y-1.5">
+            <span class="font-serif text-lg sm:text-xl text-charcoal tracking-[0.08em] block">${isEn ? 'Per-User Feature Visibility' : '逐用戶功能顯示設定'}</span>
+            <p class="text-xs sm:text-[13px] text-stoneText leading-relaxed">${isEn
+              ? 'Closed-loop review and decision audit are hidden by default. Enable each feature separately for individual users; the setting is saved to that user\u2019s profile and applies the next time they open 30-Day Tracking. Your own account follows its own setting too.'
+              : '閉環驗證與決策審計預設隱藏。可針對個別用戶分開開啟，設定會儲存到該用戶的 profile，用戶下次開啟 30 天追蹤時生效。管理員自己亦跟返自己嗰行設定。'}</p>
+          </div>
+          ${ready ? '' : `
+            <div class="p-4 rounded-sm bg-linen border border-woodWarm/60 text-[11px] sm:text-xs text-stoneText leading-[1.85]">
+              <p class="font-medium text-charcoal">${isEn ? 'Database setup pending' : '資料庫設定未完成'}</p>
+              <p>${isEn
+                ? 'The visibility columns are not readable yet, so both features stay hidden and the switches below are disabled. Run the SQL below once in Supabase Dashboard → SQL Editor, then reload this page. The same file is saved as assets/insights-visibility-settings.sql.'
+                : '顯示設定欄位暫時未讀到，兩個功能會保持隱藏，下方開關停用。請喺 Supabase Dashboard → SQL Editor 執行下方 SQL 一次，再重新載入本頁。同一份 SQL 已存放在 assets/insights-visibility-settings.sql。'}</p>
+            </div>`}
+          ${adminState.visibilityNote ? `<p class="text-[11px] sm:text-xs text-woodWarm">${escapeHtml(adminState.visibilityNote)}</p>` : ''}
+          <div class="space-y-2">
+            ${adminState.allUsers.length === 0
+              ? `<p class="text-xs sm:text-sm text-stoneText">${isEn ? 'No user profiles could be read yet.' : '暫時未讀到任何用戶 profile。'}</p>`
+              : adminState.allUsers.map(u => {
+                const isSelf = authUser && u.userId === authUser.id;
+                const meta = [
+                  u.isAdmin ? (isEn ? 'Administrator' : '管理員') : '',
+                  isSelf ? (isEn ? 'You' : '自己') : '',
+                  `${isEn ? 'Check-ins' : '打卡'} ${u.checkinCount}`,
+                  `${isEn ? 'Assessments' : '測評'} ${u.resultCount}`,
+                  u.hasProfile ? '' : (isEn ? 'Profile not readable — cannot change yet' : '未讀到 profile，暫時不能更改')
+                ].filter(Boolean).join(' · ');
+                return `
+                  <div class="px-3.5 py-3 rounded-sm bg-linen border border-[#D5D2CA] space-y-3">
+                    <div class="min-w-0">
+                      <p class="text-xs sm:text-[13px] font-medium text-charcoal truncate">${escapeHtml(u.email || u.displayName || u.userId)}</p>
+                      ${u.displayName && u.email ? `<p class="text-[11px] text-stoneText mt-0.5 truncate">${escapeHtml(u.displayName)}</p>` : ''}
+                      <p class="text-[11px] text-stoneText mt-0.5">${escapeHtml(meta)}</p>
+                    </div>
+                    <div class="flex flex-wrap gap-x-6 gap-y-2.5">
+                      ${adminInsightSwitchHtml(u, 'show_closed_loop', u.showClosedLoop, isEn ? 'Closed-Loop Review' : '閉環驗證')}
+                      ${adminInsightSwitchHtml(u, 'show_decision_audit', u.showDecisionAudit, isEn ? 'Decision Audit' : '決策審計')}
+                    </div>
+                  </div>`;
+              }).join('')}
+          </div>
+          <details class="p-4 sm:p-5 rounded-sm bg-linen border border-[#D5D2CA]"${ready ? '' : ' open'}>
+            <summary class="text-xs sm:text-[13px] font-medium text-charcoal cursor-pointer">${isEn ? 'Supabase SQL for visibility settings (run once)' : '顯示設定的 Supabase SQL（執行一次）'}</summary>
+            <p class="text-[11px] sm:text-xs text-stoneText leading-relaxed mt-2">${isEn
+              ? 'Adds show_closed_loop and show_decision_audit to profiles (both default hidden), lets users read only their own setting, lets admins change every user, and blocks non-admins from enabling these features or admin status themselves.'
+              : '喺 profiles 加 show_closed_loop 同 show_decision_audit（預設隱藏），用戶只讀自己設定、管理員可改所有人，並阻止一般用戶自行開啟功能或管理員權限。'}</p>
+            <div class="flex flex-wrap gap-2 mt-3">
+              <button type="button" data-action="admin-copy-insight-sql" class="px-3.5 py-2 rounded-sm bg-charcoal hover:opacity-85 text-linen text-xs tracking-[0.08em] transition-opacity cursor-pointer">${isEn ? 'Copy SQL' : '複製 SQL'}</button>
+              <button type="button" data-action="admin-retry" class="px-3.5 py-2 rounded-sm border border-[#D5D2CA] bg-linenLight hover:bg-linenDark text-xs tracking-[0.08em] text-charcoal transition-colors cursor-pointer">${isEn ? 'Reload after running SQL' : '執行 SQL 後重新載入'}</button>
+            </div>
+            <pre class="mt-3 p-3 rounded-sm bg-linenLight border border-[#D5D2CA] text-[10.5px] leading-relaxed text-charcoal overflow-x-auto whitespace-pre">${escapeHtml(INSIGHT_VISIBILITY_SQL)}</pre>
+          </details>
+        </div>`;
     }
 
     function renderAdminBody() {
@@ -10663,6 +10987,7 @@ showToast(ok
       bodyEl.innerHTML = `
         <div class="space-y-6 sm:space-y-8">
           ${adminArticlesPanelHtml()}
+          ${adminInsightVisibilityPanelHtml()}
           <div class="p-6 sm:p-8 rounded-sm bg-linenLight border border-[#D5D2CA] space-y-4">
             <div class="space-y-1.5">
               <span class="font-serif text-lg sm:text-xl text-charcoal tracking-[0.08em] block">${isEn ? 'Tracking Users & Excel Export' : '追蹤用戶與 Excel 匯出'}</span>
@@ -10709,6 +11034,60 @@ showToast(ok
 
     function selectAllAdminUsers() {
       adminState.selected = new Set(adminState.users.map(u => u.userId));
+      renderAdminBody();
+    }
+
+    async function copyInsightVisibilitySql() {
+      const isEn = currentLang === 'en';
+      try {
+        await navigator.clipboard.writeText(INSIGHT_VISIBILITY_SQL);
+        showToast(isEn ? 'SQL copied.' : 'SQL 已複製。');
+      } catch (e) {
+        showToast(isEn ? 'Copy failed — select the SQL text manually.' : '複製失敗，請手動選取 SQL 文字。');
+      }
+    }
+
+    async function toggleAdminInsightVisibility(uid, field) {
+      const isEn = currentLang === 'en';
+      if (!authUser || !adminState.isAdmin || adminState.visibilitySavingKey) return;
+      if (field !== 'show_closed_loop' && field !== 'show_decision_audit') return;
+      const user = adminState.allUsers.find(u => u.userId === uid);
+      if (!user || !user.hasProfile || !adminState.visibilityReady) return;
+      const prop = field === 'show_closed_loop' ? 'showClosedLoop' : 'showDecisionAudit';
+      const next = !user[prop];
+      adminState.visibilitySavingKey = uid + ':' + field;
+      adminState.visibilityNote = '';
+      renderAdminBody();
+      try {
+        const client = await loadSupabaseClient();
+        const payload = {};
+        payload[field] = next;
+        const { data, error } = await client.from('profiles')
+          .update(payload)
+          .eq('id', uid)
+          .select('id, show_closed_loop, show_decision_audit');
+        if (error) throw error;
+        if (!data || data.length === 0) {
+          throw new Error(isEn ? 'Update was blocked by row-level security.' : '更新被行級安全政策擋住。');
+        }
+        user.showClosedLoop = data[0].show_closed_loop === true;
+        user.showDecisionAudit = data[0].show_decision_audit === true;
+        if (authUser && uid === authUser.id) {
+          insightVisibilityState.loadedFor = authUser.id;
+          insightVisibilityState.storageReady = true;
+          insightVisibilityState.showClosedLoop = user.showClosedLoop;
+          insightVisibilityState.showDecisionAudit = user.showDecisionAudit;
+          renderInsightEntryButtons();
+        }
+        adminState.visibilityNote = isEn ? 'Visibility setting saved.' : '顯示設定已儲存。';
+        showToast(adminState.visibilityNote);
+      } catch (err) {
+        adminState.visibilityNote = isEn
+          ? 'Could not save the visibility setting. Confirm the SQL below has been run, then reload and try again.'
+          : '未能儲存顯示設定。請確認已執行下方 SQL，再重新載入試一次。';
+        showToast(adminState.visibilityNote);
+      }
+      adminState.visibilitySavingKey = '';
       renderAdminBody();
     }
 
@@ -11577,6 +11956,7 @@ return out;
         refreshAuthProfileName();
         renderCloudSaveBanner();
         refreshAdminStatus();
+        loadInsightVisibility();
         initReminderChecks();
         openInitialHashView();
         client.auth.onAuthStateChange((event, session) => {
@@ -11587,6 +11967,7 @@ return out;
           refreshAuthProfileName();
           renderCloudSaveBanner();
           refreshAdminStatus();
+          loadInsightVisibility();
           if (event === 'PASSWORD_RECOVERY') {
             openAuthModal('recovery');
           }
@@ -11620,7 +12001,10 @@ return out;
             adminState.checkedFor = null;
             adminState.loaded = false;
             adminState.users = [];
+            adminState.allUsers = [];
+            adminState.visibilitySavingKey = '';
             adminState.selected = new Set();
+            resetInsightVisibility();
             adminArticleState.loaded = false;
             adminArticleState.items = [];
             adminArticleState.editingId = null;
@@ -11778,7 +12162,7 @@ return out;
         case 'channel-save': saveChannelSettings(); break;
         case 'open-insights': openInsightsView(el.getAttribute('data-tab')); break;
         case 'close-insights': closeInsightsView(); window.scrollTo({ top: 0, behavior: 'smooth' }); break;
-        case 'ins-tab': insState.tab = el.getAttribute('data-tab') || 'closedloop'; renderInsightsBody(); break;
+        case 'ins-tab': if (insightTabVisible(el.getAttribute('data-tab'))) { insState.tab = el.getAttribute('data-tab'); renderInsightsBody(); } break;
         case 'ins-reload': loadTrackingState().then(() => { renderInsightsBody(); }); break;
         case 'ins-goto-tracking': closeInsightsView(); handleTrackingClick(); break;
         case 'admin': closeMobileMenu(); handleAdminClick(); break;
@@ -11789,6 +12173,8 @@ return out;
         case 'admin-select-none': adminState.selected = new Set(); renderAdminBody(); break;
         case 'admin-export-selected': adminExport(Array.from(adminState.selected)); break;
         case 'admin-export-all': adminExport(adminState.users.map(u => u.userId)); break;
+        case 'admin-toggle-insight-visibility': toggleAdminInsightVisibility(el.getAttribute('data-id'), el.getAttribute('data-field')); break;
+        case 'admin-copy-insight-sql': copyInsightVisibilitySql(); break;
         case 'toggle-lang': toggleLanguage(); break;
         case 'toggle-theme': toggleDarkMode(); break;
         case 'toggle-search': toggleSearchBar(); break;
