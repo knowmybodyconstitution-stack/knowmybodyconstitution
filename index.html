@@ -814,6 +814,14 @@
       background: var(--border-hairline);
       border-radius: 9999px;
     }
+    /* 體質文章正文排版（跟全站字款／色票一致，手機可讀） */
+    .article-body p { font-size: 15px; line-height: 2; letter-spacing: 0.03em; color: var(--text-stone); margin: 0 0 1.1em; }
+    .article-body h3 { font-family: "Noto Serif TC", serif; font-size: 19px; font-weight: 500; letter-spacing: 0.08em; line-height: 1.6; color: var(--text-charcoal); margin: 1.9em 0 0.7em; padding-top: 1.2em; border-top: 1px solid var(--border-hairline); }
+    .article-body h3:first-child { margin-top: 0; padding-top: 0; border-top: none; }
+    @media (min-width: 640px) { .article-body p { font-size: 16px; } .article-body h3 { font-size: 21px; } }
+    .article-field { width: 100%; padding: 9px 12px; border-radius: 2px; border: 1px solid var(--border-hairline); background: var(--bg-linen); color: var(--text-charcoal); font-size: 13px; line-height: 1.7; }
+    .article-field:focus { outline: 1px solid var(--accent-wood); outline-offset: 1px; }
+
     /* 列印／另存 PDF 優化：列印體質檔案時只輸出檔案內容，隱藏導覽、頁尾、提示框與操作按鈕，並強制淺色底 */
     @media print {
       body.print-dossier {
@@ -883,7 +891,7 @@
     </div>
 
     <!-- 中間：桌面版 4 個導向按鈕置中 (lg 以上顯示) -->
-    <nav aria-label="主導覽連結" class="hidden lg:flex items-center justify-center gap-7 xl:gap-11 shrink-0">
+    <nav aria-label="主導覽連結" class="hidden lg:flex items-center justify-center gap-5 xl:gap-9 shrink-0">
       <a
         href="#quiz-section"
         data-action="close-constitution"
@@ -938,6 +946,15 @@
       >
         節氣調養
       </a>
+      <button
+        type="button"
+        id="navArticlesBtn"
+        data-action="articles"
+        data-i18n="nav_articles"
+        class="text-[13px] font-medium tracking-[0.08em] text-charcoal hover:opacity-55 transition-opacity py-2 whitespace-nowrap cursor-pointer"
+      >
+        體質文章
+      </button>
       <button
         type="button"
         id="navMyConstitutionBtn"
@@ -1101,6 +1118,15 @@
       >
         節氣調養
       </a>
+      <button
+        type="button"
+        id="navArticlesMobileBtn"
+        data-action="articles-mobile"
+        data-i18n="nav_articles"
+        class="px-3 py-2.5 rounded-sm bg-linen border border-[#D5D2CA] font-medium tracking-[0.06em] text-charcoal hover:bg-linenDark transition-colors text-center cursor-pointer"
+      >
+        體質文章
+      </button>
       <button
         type="button"
         id="navMyConstitutionMobileBtn"
@@ -1866,6 +1892,36 @@
     </div>
   </section>
 
+  <!-- ==================== 體質文章全版檢視區（公開：未登入／未測評都可閱讀） ==================== -->
+  <section
+    id="articlesFullView"
+    aria-labelledby="articlesViewTitle"
+    class="hidden flex-1 w-full py-10 sm:py-16 bg-linen text-charcoal fade-in"
+  >
+    <div class="max-w-3xl mx-auto space-y-6 sm:space-y-8 bg-linen p-4 sm:p-8 rounded-sm">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[#D5D2CA]">
+        <div class="space-y-1">
+          <p class="text-[10.5px] tracking-[0.22em] text-woodWarm uppercase">
+            CONSTITUTION ARTICLES
+          </p>
+          <h1 id="articlesViewTitle" class="font-serif text-2xl sm:text-3xl font-normal tracking-[0.12em] text-charcoal">
+            體質文章
+          </h1>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+          <button
+            type="button"
+            data-action="close-articles"
+            class="px-3.5 py-2 rounded-sm border border-[#D5D2CA] bg-linenLight hover:bg-linenDark text-xs tracking-[0.06em] text-charcoal transition-colors cursor-pointer"
+          >
+            ← 返回主頁
+          </button>
+        </div>
+      </div>
+      <div id="articlesViewBody"></div>
+    </div>
+  </section>
+
 
     <!-- ==================== SECTION 01：Day 0 九型體質基線測評 (#quiz-section) ==================== -->
     <section id="quiz-section" class="scroll-mt-20 py-14 sm:py-24 border-t border-[#D5D2CA]">
@@ -2576,6 +2632,7 @@
         nav_type_qiyu: '氣鬱質',
         nav_type_tebing: '特稟質',
         nav_solar: '節氣調養',
+        nav_articles: '體質文章',
         nav_my_constitution: '我的體質',
         nav_booking: '預約諮詢',
         nav_tracking: '30 天追蹤',
@@ -2749,6 +2806,7 @@
         nav_type_qiyu: 'Qi Stagnation',
         nav_type_tebing: 'Inherited Special',
         nav_solar: 'Solar Terms',
+        nav_articles: 'Articles',
         nav_my_constitution: 'My Profile',
         nav_booking: 'Consultation',
         nav_tracking: '30-Day Tracking',
@@ -3346,7 +3404,9 @@
       const insView = document.getElementById('insightsFullView');
       if (insView && !insView.classList.contains('hidden') && typeof renderInsightsBody === 'function') renderInsightsBody();
       const admView = document.getElementById('adminFullView');
-      if (admView && !admView.classList.contains('hidden') && typeof renderAdminBody === 'function' && adminState.loaded) renderAdminBody();
+      if (admView && !admView.classList.contains('hidden') && typeof renderAdminBody === 'function') { captureArticleDraft(); renderAdminBody(); }
+      const artView = document.getElementById('articlesFullView');
+      if (artView && !artView.classList.contains('hidden') && typeof renderArticlesBody === 'function') renderArticlesBody();
     }
 
     function applyLanguage() {
@@ -3698,6 +3758,7 @@
 
     function openMyConstitutionView() {
       closeTrackingView();
+      closeArticlesView();
       const fullView = document.getElementById('myConstitutionFullView');
       const heroSec = document.getElementById('top');
       const mainSec = document.getElementById('mainEditorialSections');
@@ -8494,6 +8555,7 @@ showToast(ok
 
     function openTrackingView() {
       closeMyConstitutionView();
+      closeArticlesView();
       const view = document.getElementById('trackingFullView');
       const heroSec = document.getElementById('top');
       const mainSec = document.getElementById('mainEditorialSections');
@@ -9418,6 +9480,7 @@ showToast(ok
       closeMyConstitutionView();
       closeTrackingView();
       closeAdminView();
+      closeArticlesView();
       showPhase2View('insightsFullView', 'data-zhiji-hidden-by-ins');
       renderInsightsBody();
       // 重用第一期嘅狀態載入（由 Supabase 重建基線＋打卡紀錄），載入完成後重繪儀表板
@@ -9811,6 +9874,447 @@ showToast(ok
       }
     });
 
+    // ==================== 體質文章（公開閱讀＋管理員管理） ====================
+    // 數據存 Supabase public.articles：公開只讀已發布（RLS），管理員（is_admin）先可寫。
+    // 資料表未建立前，公開列表先顯示下面第一篇已發布文章（內置種子，內容與建表 SQL 的
+    // insert 完全相同）；執行 data:application/octet-stream;base64,LS0g55+l5bex6auU6LOq77ya6auU6LOq5paH56ug6LOH5paZ6KGo77yIYXJ0aWNsZXPvvIkKLS0g5Z+36KGM5L2N572u77yaU3VwYWJhc2UgRGFzaGJvYXJkIOKGkiBTUUwgRWRpdG9yIOKGkiDosrzkuIrmiJDmrrUg4oaSIFJ1bu+8iOWPr+mHjeikh+Wft+ihjO+8iQotLSDlhazplovvvIjmnKrnmbvlhaXvvInlj6rlj6/oroDlt7LnmbzluIPmlofnq6DvvJvmlrDlop7vvI/nt6jovK/vvI/liKrpmaTlj6rpmZAgcHJvZmlsZXMuaXNfYWRtaW4gPSB0cnVlIOeahOeuoeeQhuWToeW4s+iZn+OAggotLSDojYnnqL/vvIhzdGF0dXMgPSAnZHJhZnQn77yJ5LiN5pyD5Ye654++5Zyo5YWs6ZaL5YiX6KGo77yM5YWs6ZaL5p+l6Kmi5Lqm6K6A5LiN5Yiw44CCCgpjcmVhdGUgb3IgcmVwbGFjZSBmdW5jdGlvbiBwdWJsaWMuY3VycmVudF91c2VyX2lzX2FkbWluKCkKcmV0dXJucyBib29sZWFuCmxhbmd1YWdlIHNxbApzZWN1cml0eSBkZWZpbmVyCnNldCBzZWFyY2hfcGF0aCA9IHB1YmxpYwpzdGFibGUKYXMgJCQgc2VsZWN0IGNvYWxlc2NlKChzZWxlY3QgaXNfYWRtaW4gZnJvbSBwdWJsaWMucHJvZmlsZXMgd2hlcmUgaWQgPSBhdXRoLnVpZCgpKSwgZmFsc2UpICQkOwoKZ3JhbnQgZXhlY3V0ZSBvbiBmdW5jdGlvbiBwdWJsaWMuY3VycmVudF91c2VyX2lzX2FkbWluKCkgdG8gYW5vbiwgYXV0aGVudGljYXRlZDsKCmNyZWF0ZSB0YWJsZSBpZiBub3QgZXhpc3RzIHB1YmxpYy5hcnRpY2xlcyAoCiAgaWQgdXVpZCBwcmltYXJ5IGtleSBkZWZhdWx0IGdlbl9yYW5kb21fdXVpZCgpLAogIHNsdWcgdGV4dCBub3QgbnVsbCB1bmlxdWUsCiAgdGl0bGUgdGV4dCBub3QgbnVsbCwKICBjYXRlZ29yeSB0ZXh0IG5vdCBudWxsIGRlZmF1bHQgJycsCiAgc3VtbWFyeSB0ZXh0IG5vdCBudWxsIGRlZmF1bHQgJycsCiAgYm9keSB0ZXh0IG5vdCBudWxsIGRlZmF1bHQgJycsCiAgc3RhdHVzIHRleHQgbm90IG51bGwgZGVmYXVsdCAnZHJhZnQnIGNoZWNrIChzdGF0dXMgaW4gKCdkcmFmdCcsICdwdWJsaXNoZWQnKSksCiAgcHVibGlzaGVkX2F0IGRhdGUsCiAgcmVhZGluZ19taW51dGVzIGludCBjaGVjayAocmVhZGluZ19taW51dGVzIGlzIG51bGwgb3IgcmVhZGluZ19taW51dGVzID4gMCksCiAgY3JlYXRlZF9ieSB1dWlkIHJlZmVyZW5jZXMgYXV0aC51c2VycyhpZCkgb24gZGVsZXRlIHNldCBudWxsLAogIGNyZWF0ZWRfYXQgdGltZXN0YW1wdHogbm90IG51bGwgZGVmYXVsdCBub3coKSwKICB1cGRhdGVkX2F0IHRpbWVzdGFtcHR6IG5vdCBudWxsIGRlZmF1bHQgbm93KCkKKTsKCmFsdGVyIHRhYmxlIHB1YmxpYy5hcnRpY2xlcyBlbmFibGUgcm93IGxldmVsIHNlY3VyaXR5OwpncmFudCBzZWxlY3Qgb24gcHVibGljLmFydGljbGVzIHRvIGFub24sIGF1dGhlbnRpY2F0ZWQ7CmdyYW50IGluc2VydCwgdXBkYXRlLCBkZWxldGUgb24gcHVibGljLmFydGljbGVzIHRvIGF1dGhlbnRpY2F0ZWQ7Cgpkcm9wIHBvbGljeSBpZiBleGlzdHMgIlB1YmxpYyByZWFkIHB1Ymxpc2hlZCBhcnRpY2xlcyIgb24gcHVibGljLmFydGljbGVzOwpjcmVhdGUgcG9saWN5ICJQdWJsaWMgcmVhZCBwdWJsaXNoZWQgYXJ0aWNsZXMiIG9uIHB1YmxpYy5hcnRpY2xlcwogIGZvciBzZWxlY3QgdXNpbmcgKHN0YXR1cyA9ICdwdWJsaXNoZWQnIG9yIHB1YmxpYy5jdXJyZW50X3VzZXJfaXNfYWRtaW4oKSk7Cgpkcm9wIHBvbGljeSBpZiBleGlzdHMgIkFkbWlucyBpbnNlcnQgYXJ0aWNsZXMiIG9uIHB1YmxpYy5hcnRpY2xlczsKY3JlYXRlIHBvbGljeSAiQWRtaW5zIGluc2VydCBhcnRpY2xlcyIgb24gcHVibGljLmFydGljbGVzCiAgZm9yIGluc2VydCB3aXRoIGNoZWNrIChwdWJsaWMuY3VycmVudF91c2VyX2lzX2FkbWluKCkpOwoKZHJvcCBwb2xpY3kgaWYgZXhpc3RzICJBZG1pbnMgdXBkYXRlIGFydGljbGVzIiBvbiBwdWJsaWMuYXJ0aWNsZXM7CmNyZWF0ZSBwb2xpY3kgIkFkbWlucyB1cGRhdGUgYXJ0aWNsZXMiIG9uIHB1YmxpYy5hcnRpY2xlcwogIGZvciB1cGRhdGUgdXNpbmcgKHB1YmxpYy5jdXJyZW50X3VzZXJfaXNfYWRtaW4oKSkKICB3aXRoIGNoZWNrIChwdWJsaWMuY3VycmVudF91c2VyX2lzX2FkbWluKCkpOwoKZHJvcCBwb2xpY3kgaWYgZXhpc3RzICJBZG1pbnMgZGVsZXRlIGFydGljbGVzIiBvbiBwdWJsaWMuYXJ0aWNsZXM7CmNyZWF0ZSBwb2xpY3kgIkFkbWlucyBkZWxldGUgYXJ0aWNsZXMiIG9uIHB1YmxpYy5hcnRpY2xlcwogIGZvciBkZWxldGUgdXNpbmcgKHB1YmxpYy5jdXJyZW50X3VzZXJfaXNfYWRtaW4oKSk7CgotLSDnrKzkuIDnr4flt7LnmbzluIPmlofnq6DvvIjph43opIfln7fooYzkuI3mnIPopobok4vnrqHnkIblk6HkuYvlvoznmoTnt6jovK/vvIkKaW5zZXJ0IGludG8gcHVibGljLmFydGljbGVzIChzbHVnLCB0aXRsZSwgY2F0ZWdvcnksIHN1bW1hcnksIGJvZHksIHN0YXR1cywgcHVibGlzaGVkX2F0LCByZWFkaW5nX21pbnV0ZXMpCnZhbHVlcyAoCiAgJ3doYXQtaXMtY29uc3RpdHV0aW9uJywKICAkemhpamlfdGl0bGUk5LuA6bq85piv6auU6LOq77yf5b6e5Lit6Yar5Lmd5Z6L6auU6LOq6KqN6K2Y6Ieq5bex55qE6Lqr6auU5YK+5ZCRJHpoaWppX3RpdGxlJCwKICAn6auU6LOq5YWl6ZaAJywKICAkemhpamlfc3VtbWFyeSTlkIzmqKPnhqzlpJzjgIHlkIzkuIDpoJPngavpjYvvvIzngrrkvZXmr4/lgIvkurrnmoTlj43mh4npg73kuI3kuIDmqKPvvJ/oqo3orZjpq5Tos6rkvZzngrrouqvpq5TjgIzlupXoibLjgI3nmoTmhI/nvqnvvIzku6Xlj4rkuZ3lnovpq5Tos6rlpoLkvZXluavliqnmiJHlgJHlm6DkurrliLblrpzlnLDnhafpoafoh6rlt7HjgIIkemhpamlfc3VtbWFyeSQsCiAgJHpoaWppX2JvZHkk5b6I5aSa5Lq66YO95pyJ6YCZ56iu57aT6amX77ya5ZCM5qij54as5aSc77yM5pyJ5Lq656ys5LqM5aSp5Y+q5piv55Wl54K655ay5YCm77yM5pyJ5Lq65Y275Y+j5Lm+44CB54Wp6LqB44CB552h5LiN5rKJ77yb5ZCM5qij5ZCD5LiA6aCT54Gr6Y2L77yM5pyJ5Lq65a6J54S254Sh5LqL77yM5pyJ5Lq656uL5Yi76ZW355eY44CB6IW56IS544CC5ZCM5qij55qE55Sf5rS75Yi65r+A77yM6JC95Zyo5LiN5ZCM5Lq66Lqr5LiK77yM5Y+N5oeJ5Y+v5Lul5b6I5LiN5LiA5qij44CC5Lit6Yar5oqK6YCZ56iu55u45bCN56mp5a6a44CB5Y+I5pyD6Zqo55Sf5rS76ICM5oWi5oWi5pS56K6K55qE5YCL6auU5beu55Ww77yM56ix54K644CM6auU6LOq44CN44CCCgojIyDpq5Tos6rkuI3mmK/nl4XlkI3vvIzogIzmmK/ouqvpq5TnmoTjgIzlupXoibLjgI0KCumrlOizquaPj+i/sOeahOS4jeaYr+afkOS4gOWAi+eWvueXhe+8jOiAjOaYr+i6q+mrlOWcqOW9ouaFi+OAgeWKn+iDveOAgeW/g+eQhuWSjOmBqeaHieeSsOWig+aWuemdou+8jOmVt+acn+WRiOePvuWHuuS+hueahOWCvuWQkeOAguS+i+WmguacieS6uuWkqeeUn+aAleWGt+OAgeaJi+iFs+WGsOa2vO+8jOWGrOWkqeeJueWIpembo+aNse+8m+acieS6uuWuueaYk+WHuuaxl+OAgeaAleeGseOAgeWPo+iLpu+8m+acieS6uuaDhee3kuS4gOe3iuW8teWwseiDg+iEueOAgeWkseecoOOAgumAmeS6m+WCvuWQkeacquW/heS7o+ihqOaCo+eXhe+8jOWNu+acg+W9semfv+S4gOWAi+S6uuWwjeWvkueGseOAgemjsumjn+OAgeWLnue0r+WSjOaDhee3kuWjk+WKm+eahOWPjeaHieaWueW8j+OAggoK5Y+v5Lul5oqK6auU6LOq5oOz5YOP5oiQ5LiA5by15Zyw5ZyW55qE5bqV6Imy77ya5bqV6Imy5LiN5pyD5rG65a6a5L2g6LWw5ZOq5qKd6Lev77yM5L2G5pyD5b2x6Z+/5ZOq5q616Lev5q+U6LyD6LK75Yqb44CB5ZOq6KOh6ZyA6KaB5aSa5Yqg55WZ5oSP44CC6KqN6K2Y6Ieq5bex55qE5bqV6Imy77yM5piv54K65LqG5Zyo5pel5bi455Sf5rS75Lit5L2c5Ye65pu05ZCI6YGp55qE6YG45pOH77yM6ICM5LiN5piv57Wm6Ieq5bex6LK85LiK5LiA5YCL5Zu65a6a5qiZ57Gk44CCCgojIyDpq5Tos6rlvp7lk6roo6HkvobvvJ8KCuS4remGq+iqjeeCuu+8jOmrlOizqueahOW9ouaIkOacieWFiOWkqeWboOe0oO+8jOS5n+acieW+jOWkqeWboOe0oOOAguWFiOWkqeeon+izpuS+huiHqueItuavje+8jOaxuuWumuS6humrlOagvOOAgeiHn+iFkeWKn+iDveW8t+W8seeahOWfuuacrOagvOWxgO+8m+W+jOWkqeWJh+WPl+mjsumjn+OAgei1t+WxheOAgeaDhee3kuOAgeWLnumAuOOAgeWxheS9j+eSsOWig+OAgeW5tOm9oeWSjOaXouW+gOeWvueXheetieW9semfv+OAguWFqeiAheS6pOe5lO+8jOS7pOavj+WAi+S6uueahOmrlOizquaXouacieepqeWumueahOS4gOmdou+8jOS5n+acieWPr+WhkeeahOS4gOmdouOAggoK6YCZ5Lmf5piv54K65LuA6bq86auU6LOq5ris6KmV55qE57WQ5p6c5LiN5piv44CM57WC6Lqr5Yik5rG644CN44CC5LiA5YCL6ZW35pyf54as5aSc44CB6aOy6aOf5LiN56+A55qE5Lq677yM5r+V54ax5oiW6Zmw6Jmb5YK+5ZCR5Y+v6IO96YCQ5ry45piO6aGv77yb55W25L2c5oGv5ZKM6aOy6aOf6Kq/5pW05LiA5q615pmC6ZaT5b6M77yM55u46Zec6KGo54++5Lmf5Y+v6IO957ep5ZKM44CC6auU6LOq5pyD6K6K77yM5Y+q5piv6YCa5bi46K6K5b6X5oWi77yM6ZyA6KaB5Lul5pyI55Sa6Iez5Lul5a2j54K65Zau5L2N5Y676KeA5a+f44CCCgojIyDkuZ3lnovpq5Tos6rvvJrkuZ3nqK7luLjopovlgr7lkJEKCuePvuS7o+S4remGq+mrlOizqueglOeptuWwh+W4uOimi+mrlOizquatuOe0jeeCuuS5neWei++8muW5s+WSjOizquOAgeawo+iZm+izquOAgemZveiZm+izquOAgemZsOiZm+izquOAgeeXsOa/leizquOAgea/leeGseizquOAgeihgOeYgOizquOAgeawo+msseizquWSjOeJueeon+izquOAggoK5bmz5ZKM6LOq6Zmw6Zm95rCj6KGA55u45bCN6Kq/5ZKM77yM57K+5Yqb44CB552h55yg44CB6aOf5oW+5ZKM5oOF57eS5LiA6Iis6LyD56mp5a6a77yM5bCN55Kw5aKD6K6K5YyW6YGp5oeJ5Yqb6LyD5aW944CC5rCj6Jmb6LOq5aSa6KaL55ay5YCm44CB5rCj55+t44CB5a655piT5Ye65rGX44CB5oq15oqX5Yqb6LyD5byx44CC6Zm96Jmb6LOq5YGP5pa85oCV5Ya344CB5omL6IWz5LiN5rqr44CB57K+56We5LiN5oyv44CC6Zmw6Jmb6LOq5bi46KaL5Y+j5Lm+44CB5omL6Laz5b+D54ax44CB552h55yg6LyD5re644CC55ew5r+V6LOq5aSa5b2i6auU5YGP6LGQ44CB6Lqr6auU5rKJ6YeN44CB55ew5aSa44CB5a655piT5Zuw5YCm44CC5r+V54ax6LOq5bi46KaL6Z2i5rK544CB5Y+j6Ium44CB6Lqr54ax5Zuw6YeN44CB5aSn5L6/6buP5ruv44CC6KGA55iA6LOq5aSa6KaL6Z2i6Imy5pmm5pqX44CB55qu6Iaa57KX57OZ44CB6Lqr6auU5p+Q5Lqb6YOo5L2N5a655piT5Yi655eb44CC5rCj6ayx6LOq5YmH5oOF57eS5a655piT5L2O6JC95oiW57eK5by177yM6IO46ISF44CB6IOD6IW55a655piT6IS55oK244CC54m556if6LOq6IiH6YGO5pWP5YK+5ZCR5pyJ6Zec77yM5bCN5p+Q5Lqb6aOf54mp44CB6Jel54mp5oiW55Kw5aKD5Zug57Sg5Y+N5oeJ54m55Yil5piO6aGv44CCCgrnj77lr6bkuK3vvIzntJTnsrnllq7kuIDpq5Tos6rnmoTkurrkuI3lpJrjgILmm7TlpJrkurrmmK/jgIzkuLvpq5Tos6rliqDlhbzlpL7pq5Tos6rjgI3vvJrkvovlpoLku6XmsKPprLHngrrkuLvjgIHlhbzmnInmsKPomZvvvJvmiJbnl7Dmv5XngrrkuLvjgIHlhbzmnInmv5XnhrHjgILmuKzoqZXnmoTlg7nlgLzvvIzmraPmmK/miorpgJnkupvlgr7lkJHph4/ljJbvvIzorpPkurrnnIvopovoh6rlt7Hnm67liY3mnIDpnIDopoHnlZnmhI/nmoTmmK/lk6rkuIDlhanmlrnpnaLvvIzogIzkuI3mmK/lj6roqJjkvY/kuIDlgIvlkI3nqLHjgIIKCiMjIOmrlOizquiIh+eWvueXheacieS7gOm6vOmXnOS/gu+8nwoK6auU6LOq5LiN562J5pa855a+55eF44CC6auU6LOq5YGP6aCX55qE5Lq65LiN5LiA5a6a55Sf55eF77yM5bmz5ZKM6LOq55qE5Lq65Lmf5Y+v6IO95Zug5aSW5oSf44CB5Yue57Sv5oiW5oSP5aSW6ICM5oKj55eF44CC5LiN6YGO77yM6auU6LOq5pyD5b2x6Z+/55m855eF55qE5YK+5ZCR5ZKM5oGi5b6p55qE5b+r5oWi77ya5ZCM5qij5Y+X5a+S77yM6Zm96Jmb55qE5Lq65Y+v6IO95pu05oCV5Ya344CB5oGi5b6p5pu05oWi77yb5ZCM5qij5aOT5Yqb5aSn77yM5rCj6ayx55qE5Lq65pu05a655piT5Ye654++552h55yg5ZKM5raI5YyW5pa56Z2i55qE5LiN6YGp44CCCgrlm6DmraTvvIzpq5Tos6ros4foqIrpganlkIjnlKjkvZzlgaXlurfnrqHnkIbnmoTlj4PogIPvvJrluavliqnpgbjmk4fpo7Lpo5/jgIHpgYvli5XjgIHkvZzmga/lkozmg4Xnt5Loqr/nr4DnmoTmlrnlkJHvvIzmj5DphpLoh6rlt7HlnKjnr4DmsKPovYnmj5vjgIHlt6XkvZznuYHlv5nnrYnmmYLmnJ/lpJrliqDnlZnmhI/jgILoi6Xlh7rnj77mjIHnuozjgIHliqDph43miJbku6Tkurrmk5TmhoLnmoTnl4fni4DvvIzmh4nlsIvmsYLlkIjos4fmoLzphqvnmYLlsIjmpa3kurrlk6HnmoToqLrmlrflkozmsrvnmYLvvIzkuI3og73ku6Xpq5Tos6rmuKzoqZXku6Pmm7/phqvnmYLliKTmlrfjgIIKCiMjIOeCuuS7gOm6vOimgeaMgee6jOi/vei5pO+8jOiAjOS4jeaYr+a4rOS4gOasoeWwseWujO+8nwoK5LiA5qyh5ris6KmV5YOP5LiA5by154Wn54mH77yM6KiY6YyE55qE5piv55W25LiL55qE54uA5oWL77yb5oyB57qM6L+96Lmk5YmH5YOP5LiA5q615b2x54mH77yM6IO955yL6KaL6Lao5Yui44CC552h55yg44CB6aOy6aOf44CB5oOF57eS44CB5aSp5rCj5ZKM5bel5L2c56+A5aWP5q+P5aSp6YO95Zyo6K6K77yM6Lqr6auU55qE5Y+N5oeJ5Lmf6Zqo5LmL6LW35LyP44CC5oqK6YCZ5Lqb6K6K5YyW6KiY6YyE5LiL5L6G77yM57Sv56mN5pW45pif5pyf77yM5b6A5b6A6IO955m854++5bmz5pel5b+955Wl55qE6KaP5b6L77ya5L6L5aaC6YCj57qM54as5aSc5b6M5Y+j5Lm+5ZKM54Wp6LqB5piO6aGv5aKe5Yqg77yM5oiW6YGL5YuV5b6M55ay5YCm5oSf5Y+N6ICM5rib6LyV44CCCgrnn6Xlt7Hpq5Tos6rnmoQgMzAg5aSp6L+96Lmk5q2j5piv54K65q2k6ICM6Kit77ya5LulIERheSAwIOa4rOipleeCuuWfuue3mu+8jOavj+aXpeeUqOWwkemHj+WVj+mhjOiomOmMhOeVtuaXpeeLgOaFi++8jOingOWvn+S5neWei+WCvuWQkeeahOi1sOWLouOAgumHjem7nuS4jeWcqOaWvOavj+WkqeeahOWIhuaVuOmrmOS9ju+8jOiAjOWcqOaWvOeci+imi+iHquW3seeahOeUn+a0u+e/kuaFo+iIh+i6q+mrlOWPjeaHieS5i+mWk+eahOmXnOS/gu+8jOW+nuiAjOS9nOWHuuWPr+aMgee6jOeahOWwj+iqv+aVtOOAggoKIyMg6KqN6K2Y6auU6LOq77yM5piv54K65LqG5pu05ZCI6YGp5Zyw54Wn6aGn6Ieq5bexCgrkuK3phqvorJvjgIzlm6DkurrliLblrpzjgI3vvJrlkIzmqKPnmoTppIrnlJ/mlrnms5XvvIzkuI3pganlkIjmiYDmnInkurrjgILmgJXlhrfnmoTkurrmnKrlv4XpganlkIjlpKfph4/nlJ/lhrfpo7Lpo5/vvIzlrrnmmJPkuIrngavnmoTkurrkuZ/mnKrlv4XpganlkIjmuqvoo5zjgILlhYjoqo3orZjoh6rlt7HnmoTlgr7lkJHvvIzlho3pgbjmk4fmlrnms5XvvIzmrKHluo/kuI3opoHlgJLovYnjgIIKCumrlOizqua4rOipleaPkOS+m+eahOaYr+S4gOmdoumPoeWtkO+8mueFp+imi+WCvuWQke+8jOaPkOmGkuaWueWQkeOAguecn+ato+eahOaUueiuiu+8jOS+huiHquaXpeW+qeS4gOaXpeWQiOmBqeeahOmjsumjn+OAgeedoeecoOOAgemBi+WLleWSjOaDhee3kueuoeeQhuOAgueVtuS9oOaEiOS6huino+iHquW3seeahOi6q+mrlO+8jOaEiOiDveiIh+Wug+WQiOS9nO+8jOiAjOS4jeaYr+iIh+Wug+WwjeaKl+OAggoK77yI5pys5paH54K66auU6LOq55+l6K2Y5LuL57S577yM5ris6KmV57WQ5p6c5Y+q5L2c5YGl5bq3566h55CG5Y+D6ICD77yM5Lim6Z2e6Yar55mC6Ki65pa344CC5aaC5pyJ5LiN6YGp77yM6KuL6Kuu6Kmi5ZCI6LOH5qC86Yar55mC5bCI5qWt5Lq65ZOh44CC77yJJHpoaWppX2JvZHkkLAogICdwdWJsaXNoZWQnLAogIGRhdGUgJzIwMjYtMTItMTcnLAogIDUKKQpvbiBjb25mbGljdCAoc2x1ZykgZG8gbm90aGluZzsK 後即以資料庫為準，管理員可
+    // 新增／編輯／刪除，草稿不會出現在公開列表。唔用 localStorage 存文章。
+    const ARTICLE_SEED = {"id": "seed-what-is-constitution", "slug": "what-is-constitution", "title": "什麼是體質？從中醫九型體質認識自己的身體傾向", "category": "體質入門", "summary": "同樣熬夜、同一頓火鍋，為何每個人的反應都不一樣？認識體質作為身體「底色」的意義，以及九型體質如何幫助我們因人制宜地照顧自己。", "body": "很多人都有這種經驗：同樣熬夜，有人第二天只是略為疲倦，有人卻口乾、煩躁、睡不沉；同樣吃一頓火鍋，有人安然無事，有人立刻長痘、腹脹。同樣的生活刺激，落在不同人身上，反應可以很不一樣。中醫把這種相對穩定、又會隨生活而慢慢改變的個體差異，稱為「體質」。\n\n## 體質不是病名，而是身體的「底色」\n\n體質描述的不是某一個疾病，而是身體在形態、功能、心理和適應環境方面，長期呈現出來的傾向。例如有人天生怕冷、手腳冰涼，冬天特別難捱；有人容易出汗、怕熱、口苦；有人情緒一緊張就胃脹、失眠。這些傾向未必代表患病，卻會影響一個人對寒熱、飲食、勞累和情緒壓力的反應方式。\n\n可以把體質想像成一張地圖的底色：底色不會決定你走哪條路，但會影響哪段路比較費力、哪裡需要多加留意。認識自己的底色，是為了在日常生活中作出更合適的選擇，而不是給自己貼上一個固定標籤。\n\n## 體質從哪裡來？\n\n中醫認為，體質的形成有先天因素，也有後天因素。先天稟賦來自父母，決定了體格、臟腑功能強弱的基本格局；後天則受飲食、起居、情緒、勞逸、居住環境、年齡和既往疾病等影響。兩者交織，令每個人的體質既有穩定的一面，也有可塑的一面。\n\n這也是為什麼體質測評的結果不是「終身判決」。一個長期熬夜、飲食不節的人，濕熱或陰虛傾向可能逐漸明顯；當作息和飲食調整一段時間後，相關表現也可能緩和。體質會變，只是通常變得慢，需要以月甚至以季為單位去觀察。\n\n## 九型體質：九種常見傾向\n\n現代中醫體質研究將常見體質歸納為九型：平和質、氣虛質、陽虛質、陰虛質、痰濕質、濕熱質、血瘀質、氣鬱質和特稟質。\n\n平和質陰陽氣血相對調和，精力、睡眠、食慾和情緒一般較穩定，對環境變化適應力較好。氣虛質多見疲倦、氣短、容易出汗、抵抗力較弱。陽虛質偏於怕冷、手腳不溫、精神不振。陰虛質常見口乾、手足心熱、睡眠較淺。痰濕質多形體偏豐、身體沉重、痰多、容易困倦。濕熱質常見面油、口苦、身熱困重、大便黏滯。血瘀質多見面色晦暗、皮膚粗糙、身體某些部位容易刺痛。氣鬱質則情緒容易低落或緊張，胸脅、胃腹容易脹悶。特稟質與過敏傾向有關，對某些食物、藥物或環境因素反應特別明顯。\n\n現實中，純粹單一體質的人不多。更多人是「主體質加兼夾體質」：例如以氣鬱為主、兼有氣虛；或痰濕為主、兼有濕熱。測評的價值，正是把這些傾向量化，讓人看見自己目前最需要留意的是哪一兩方面，而不是只記住一個名稱。\n\n## 體質與疾病有什麼關係？\n\n體質不等於疾病。體質偏頗的人不一定生病，平和質的人也可能因外感、勞累或意外而患病。不過，體質會影響發病的傾向和恢復的快慢：同樣受寒，陽虛的人可能更怕冷、恢復更慢；同樣壓力大，氣鬱的人更容易出現睡眠和消化方面的不適。\n\n因此，體質資訊適合用作健康管理的參考：幫助選擇飲食、運動、作息和情緒調節的方向，提醒自己在節氣轉換、工作繁忙等時期多加留意。若出現持續、加重或令人擔憂的症狀，應尋求合資格醫療專業人員的診斷和治療，不能以體質測評代替醫療判斷。\n\n## 為什麼要持續追蹤，而不是測一次就完？\n\n一次測評像一張照片，記錄的是當下的狀態；持續追蹤則像一段影片，能看見趨勢。睡眠、飲食、情緒、天氣和工作節奏每天都在變，身體的反應也隨之起伏。把這些變化記錄下來，累積數星期，往往能發現平日忽略的規律：例如連續熬夜後口乾和煩躁明顯增加，或運動後疲倦感反而減輕。\n\n知己體質的 30 天追蹤正是為此而設：以 Day 0 測評為基線，每日用少量問題記錄當日狀態，觀察九型傾向的走勢。重點不在於每天的分數高低，而在於看見自己的生活習慣與身體反應之間的關係，從而作出可持續的小調整。\n\n## 認識體質，是為了更合適地照顧自己\n\n中醫講「因人制宜」：同樣的養生方法，不適合所有人。怕冷的人未必適合大量生冷飲食，容易上火的人也未必適合溫補。先認識自己的傾向，再選擇方法，次序不要倒轉。\n\n體質測評提供的是一面鏡子：照見傾向，提醒方向。真正的改變，來自日復一日合適的飲食、睡眠、運動和情緒管理。當你愈了解自己的身體，愈能與它合作，而不是與它對抗。\n\n（本文為體質知識介紹，測評結果只作健康管理參考，並非醫療診斷。如有不適，請諮詢合資格醫療專業人員。）", "status": "published", "published_at": "2026-12-17", "reading_minutes": 5};
+    const ARTICLES_SQL = "-- 知己體質：體質文章資料表（articles）\n-- 執行位置：Supabase Dashboard → SQL Editor → 貼上成段 → Run（可重複執行）\n-- 公開（未登入）只可讀已發布文章；新增／編輯／刪除只限 profiles.is_admin = true 的管理員帳號。\n-- 草稿（status = 'draft'）不會出現在公開列表，公開查詢亦讀不到。\n\ncreate or replace function public.current_user_is_admin()\nreturns boolean\nlanguage sql\nsecurity definer\nset search_path = public\nstable\nas $$ select coalesce((select is_admin from public.profiles where id = auth.uid()), false) $$;\n\ngrant execute on function public.current_user_is_admin() to anon, authenticated;\n\ncreate table if not exists public.articles (\n  id uuid primary key default gen_random_uuid(),\n  slug text not null unique,\n  title text not null,\n  category text not null default '',\n  summary text not null default '',\n  body text not null default '',\n  status text not null default 'draft' check (status in ('draft', 'published')),\n  published_at date,\n  reading_minutes int check (reading_minutes is null or reading_minutes > 0),\n  created_by uuid references auth.users(id) on delete set null,\n  created_at timestamptz not null default now(),\n  updated_at timestamptz not null default now()\n);\n\nalter table public.articles enable row level security;\ngrant select on public.articles to anon, authenticated;\ngrant insert, update, delete on public.articles to authenticated;\n\ndrop policy if exists \"Public read published articles\" on public.articles;\ncreate policy \"Public read published articles\" on public.articles\n  for select using (status = 'published' or public.current_user_is_admin());\n\ndrop policy if exists \"Admins insert articles\" on public.articles;\ncreate policy \"Admins insert articles\" on public.articles\n  for insert with check (public.current_user_is_admin());\n\ndrop policy if exists \"Admins update articles\" on public.articles;\ncreate policy \"Admins update articles\" on public.articles\n  for update using (public.current_user_is_admin())\n  with check (public.current_user_is_admin());\n\ndrop policy if exists \"Admins delete articles\" on public.articles;\ncreate policy \"Admins delete articles\" on public.articles\n  for delete using (public.current_user_is_admin());\n\n-- 第一篇已發布文章（重複執行不會覆蓋管理員之後的編輯）\ninsert into public.articles (slug, title, category, summary, body, status, published_at, reading_minutes)\nvalues (\n  'what-is-constitution',\n  $zhiji_title$什麼是體質？從中醫九型體質認識自己的身體傾向$zhiji_title$,\n  '體質入門',\n  $zhiji_summary$同樣熬夜、同一頓火鍋，為何每個人的反應都不一樣？認識體質作為身體「底色」的意義，以及九型體質如何幫助我們因人制宜地照顧自己。$zhiji_summary$,\n  $zhiji_body$很多人都有這種經驗：同樣熬夜，有人第二天只是略為疲倦，有人卻口乾、煩躁、睡不沉；同樣吃一頓火鍋，有人安然無事，有人立刻長痘、腹脹。同樣的生活刺激，落在不同人身上，反應可以很不一樣。中醫把這種相對穩定、又會隨生活而慢慢改變的個體差異，稱為「體質」。\n\n## 體質不是病名，而是身體的「底色」\n\n體質描述的不是某一個疾病，而是身體在形態、功能、心理和適應環境方面，長期呈現出來的傾向。例如有人天生怕冷、手腳冰涼，冬天特別難捱；有人容易出汗、怕熱、口苦；有人情緒一緊張就胃脹、失眠。這些傾向未必代表患病，卻會影響一個人對寒熱、飲食、勞累和情緒壓力的反應方式。\n\n可以把體質想像成一張地圖的底色：底色不會決定你走哪條路，但會影響哪段路比較費力、哪裡需要多加留意。認識自己的底色，是為了在日常生活中作出更合適的選擇，而不是給自己貼上一個固定標籤。\n\n## 體質從哪裡來？\n\n中醫認為，體質的形成有先天因素，也有後天因素。先天稟賦來自父母，決定了體格、臟腑功能強弱的基本格局；後天則受飲食、起居、情緒、勞逸、居住環境、年齡和既往疾病等影響。兩者交織，令每個人的體質既有穩定的一面，也有可塑的一面。\n\n這也是為什麼體質測評的結果不是「終身判決」。一個長期熬夜、飲食不節的人，濕熱或陰虛傾向可能逐漸明顯；當作息和飲食調整一段時間後，相關表現也可能緩和。體質會變，只是通常變得慢，需要以月甚至以季為單位去觀察。\n\n## 九型體質：九種常見傾向\n\n現代中醫體質研究將常見體質歸納為九型：平和質、氣虛質、陽虛質、陰虛質、痰濕質、濕熱質、血瘀質、氣鬱質和特稟質。\n\n平和質陰陽氣血相對調和，精力、睡眠、食慾和情緒一般較穩定，對環境變化適應力較好。氣虛質多見疲倦、氣短、容易出汗、抵抗力較弱。陽虛質偏於怕冷、手腳不溫、精神不振。陰虛質常見口乾、手足心熱、睡眠較淺。痰濕質多形體偏豐、身體沉重、痰多、容易困倦。濕熱質常見面油、口苦、身熱困重、大便黏滯。血瘀質多見面色晦暗、皮膚粗糙、身體某些部位容易刺痛。氣鬱質則情緒容易低落或緊張，胸脅、胃腹容易脹悶。特稟質與過敏傾向有關，對某些食物、藥物或環境因素反應特別明顯。\n\n現實中，純粹單一體質的人不多。更多人是「主體質加兼夾體質」：例如以氣鬱為主、兼有氣虛；或痰濕為主、兼有濕熱。測評的價值，正是把這些傾向量化，讓人看見自己目前最需要留意的是哪一兩方面，而不是只記住一個名稱。\n\n## 體質與疾病有什麼關係？\n\n體質不等於疾病。體質偏頗的人不一定生病，平和質的人也可能因外感、勞累或意外而患病。不過，體質會影響發病的傾向和恢復的快慢：同樣受寒，陽虛的人可能更怕冷、恢復更慢；同樣壓力大，氣鬱的人更容易出現睡眠和消化方面的不適。\n\n因此，體質資訊適合用作健康管理的參考：幫助選擇飲食、運動、作息和情緒調節的方向，提醒自己在節氣轉換、工作繁忙等時期多加留意。若出現持續、加重或令人擔憂的症狀，應尋求合資格醫療專業人員的診斷和治療，不能以體質測評代替醫療判斷。\n\n## 為什麼要持續追蹤，而不是測一次就完？\n\n一次測評像一張照片，記錄的是當下的狀態；持續追蹤則像一段影片，能看見趨勢。睡眠、飲食、情緒、天氣和工作節奏每天都在變，身體的反應也隨之起伏。把這些變化記錄下來，累積數星期，往往能發現平日忽略的規律：例如連續熬夜後口乾和煩躁明顯增加，或運動後疲倦感反而減輕。\n\n知己體質的 30 天追蹤正是為此而設：以 Day 0 測評為基線，每日用少量問題記錄當日狀態，觀察九型傾向的走勢。重點不在於每天的分數高低，而在於看見自己的生活習慣與身體反應之間的關係，從而作出可持續的小調整。\n\n## 認識體質，是為了更合適地照顧自己\n\n中醫講「因人制宜」：同樣的養生方法，不適合所有人。怕冷的人未必適合大量生冷飲食，容易上火的人也未必適合溫補。先認識自己的傾向，再選擇方法，次序不要倒轉。\n\n體質測評提供的是一面鏡子：照見傾向，提醒方向。真正的改變，來自日復一日合適的飲食、睡眠、運動和情緒管理。當你愈了解自己的身體，愈能與它合作，而不是與它對抗。\n\n（本文為體質知識介紹，測評結果只作健康管理參考，並非醫療診斷。如有不適，請諮詢合資格醫療專業人員。）$zhiji_body$,\n  'published',\n  date '2026-12-17',\n  5\n)\non conflict (slug) do nothing;\n";
+
+    let articleState = {
+      loading: false,
+      loaded: false,
+      tableMissing: false,
+      loadError: false,
+      items: [ARTICLE_SEED],
+      openSlug: null
+    };
+    let adminArticleState = {
+      loading: false,
+      loaded: false,
+      tableMissing: false,
+      error: '',
+      items: [],
+      editingId: null,
+      confirmDeleteId: null,
+      saving: false,
+      preview: false,
+      draft: null
+    };
+
+    function articleIsTableMissing(err) {
+      const msg = String((err && (err.message || err.code)) || err || '').toLowerCase();
+      return msg.includes('pgrst205') || msg.includes('schema cache') ||
+        (msg.includes('articles') && (msg.includes('does not exist') || msg.includes('could not find')));
+    }
+
+    function articleReadingMinutes(a) {
+      const n = Number(a && a.reading_minutes);
+      if (Number.isFinite(n) && n > 0) return Math.round(n);
+      const chars = String((a && a.body) || '').replace(/\s/g, '').length;
+      return Math.max(1, Math.ceil(chars / 400));
+    }
+
+    function articleDateText(a, isEn) {
+      const raw = String((a && a.published_at) || '').slice(0, 10);
+      const m = raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return '';
+      const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      try {
+        return d.toLocaleDateString(isEn ? 'en-US' : 'zh-HK', { year: 'numeric', month: isEn ? 'short' : 'long', day: 'numeric' });
+      } catch (e) { return raw; }
+    }
+
+    function articleCategoryText(a, isEn) {
+      const c = String((a && a.category) || '').trim();
+      if (isEn && c === '體質入門') return 'Constitution Basics';
+      return c;
+    }
+
+    // 正文格式：空一行分段；「## 」開頭為小標題。全部經 escapeHtml，唔執行文章內任何 HTML。
+    function articleBodyHtml(body) {
+      return String(body || '').split(/\n\s*\n/).map(block => {
+        const t = block.trim();
+        if (!t) return '';
+        if (t.startsWith('## ')) return `<h3>${escapeHtml(t.slice(3).trim())}</h3>`;
+        if (t.startsWith('# ')) return `<h3>${escapeHtml(t.slice(2).trim())}</h3>`;
+        return `<p>${escapeHtml(t).replace(/\n/g, '<br>')}</p>`;
+      }).join('');
+    }
+
+    function articleMetaHtml(a, isEn) {
+      const bits = [];
+      const cat = articleCategoryText(a, isEn);
+      if (cat) bits.push(escapeHtml(cat));
+      const date = articleDateText(a, isEn);
+      if (date) bits.push(escapeHtml(date));
+      bits.push(isEn ? `${articleReadingMinutes(a)} min read` : `閱讀約 ${articleReadingMinutes(a)} 分鐘`);
+      return bits.join(' · ');
+    }
+
+    async function loadPublishedArticles() {
+      articleState.loading = true;
+      renderArticlesBody();
+      try {
+        const client = await loadSupabaseClient();
+        const { data, error } = await Promise.race([
+          client.from('articles')
+            .select('id, slug, title, category, summary, body, status, published_at, reading_minutes, created_at')
+            .eq('status', 'published')
+            .order('published_at', { ascending: false })
+            .order('created_at', { ascending: false }),
+          new Promise((_, reject) => setTimeout(() => reject(new Error('articles load timeout')), 6000))
+        ]);
+        if (error) throw error;
+        articleState.items = data || [];
+        articleState.tableMissing = false;
+        articleState.loadError = false;
+      } catch (err) {
+        // 未建表／網絡失敗：先顯示內置第一篇，唔扮資料庫已有資料
+        articleState.tableMissing = articleIsTableMissing(err);
+        articleState.loadError = !articleState.tableMissing;
+        articleState.items = [ARTICLE_SEED];
+      }
+      articleState.loading = false;
+      articleState.loaded = true;
+      renderArticlesBody();
+    }
+
+    function renderArticlesBody() {
+      const bodyEl = document.getElementById('articlesViewBody');
+      const titleEl = document.getElementById('articlesViewTitle');
+      if (!bodyEl) return;
+      const isEn = currentLang === 'en';
+      if (titleEl) titleEl.textContent = isEn ? 'Articles' : '體質文章';
+      const open = articleState.openSlug
+        ? articleState.items.find(a => a.slug === articleState.openSlug)
+        : null;
+      if (open) {
+        bodyEl.innerHTML = `
+          <article class="space-y-5">
+            <button type="button" data-action="article-back" class="text-xs tracking-[0.08em] text-woodWarm hover:opacity-65 transition-opacity cursor-pointer">← ${isEn ? 'All articles' : '返回文章列表'}</button>
+            <div class="space-y-3 pb-5 border-b border-[#D5D2CA]">
+              <p class="text-[11px] tracking-[0.14em] text-woodWarm">${articleMetaHtml(open, isEn)}</p>
+              <h2 class="font-serif text-[26px] sm:text-[32px] font-normal tracking-[0.04em] leading-[1.5] text-charcoal">${escapeHtml(open.title || '')}</h2>
+              ${isEn ? '<p class="text-[11px] text-stoneText">This article is in Traditional Chinese.</p>' : ''}
+            </div>
+            <div class="article-body">${articleBodyHtml(open.body)}</div>
+            <div class="pt-6 mt-2 border-t border-[#D5D2CA] flex flex-wrap items-center gap-3">
+              <button type="button" data-action="article-back" class="px-4 py-2.5 rounded-sm border border-[#D5D2CA] bg-linenLight hover:bg-linenDark text-xs tracking-[0.08em] text-charcoal transition-colors cursor-pointer">${isEn ? 'Back to articles' : '返回文章列表'}</button>
+              <button type="button" data-action="article-goto-quiz" class="px-4 py-2.5 rounded-sm bg-charcoal hover:opacity-85 text-linen text-xs tracking-[0.08em] transition-opacity cursor-pointer">${isEn ? 'Take the constitution assessment' : '做體質測評'}</button>
+            </div>
+          </article>`;
+        return;
+      }
+      const adminBtn = (typeof adminState !== 'undefined' && adminState.isAdmin)
+        ? `<div class="flex justify-end"><button type="button" data-action="admin" class="px-3.5 py-2 rounded-sm border border-woodWarm/60 bg-linenLight hover:bg-linenDark text-xs tracking-[0.08em] text-woodWarm transition-colors cursor-pointer">${isEn ? 'Manage articles' : '管理文章'}</button></div>`
+        : '';
+      const errNote = articleState.loadError
+        ? `<p class="text-[11px] sm:text-xs text-woodWarm">${isEn ? 'Could not load the latest articles; showing the first published article.' : '暫時載入唔到最新文章，先顯示第一篇已發布文章。'}</p>`
+        : '';
+      bodyEl.innerHTML = `
+        <div class="space-y-4 sm:space-y-5">
+          <p class="text-xs sm:text-[13px] text-stoneText leading-[1.9] tracking-[0.04em]">${isEn
+            ? 'Notes on the nine constitution types, seasonal care and everyday wellness.'
+            : '關於九型體質、節氣調養與日常養生的文章。'}</p>
+          ${adminBtn}
+          ${errNote}
+          ${articleState.items.length === 0
+            ? `<div class="p-6 sm:p-8 rounded-sm bg-linenLight border border-[#D5D2CA]"><p class="text-xs sm:text-sm text-stoneText">${isEn ? 'No articles published yet.' : '暫時未有已發布文章。'}</p></div>`
+            : articleState.items.map(a => `
+              <article class="p-5 sm:p-7 rounded-sm bg-linenLight border border-[#D5D2CA] space-y-2.5">
+                <p class="text-[11px] tracking-[0.14em] text-woodWarm">${articleMetaHtml(a, isEn)}</p>
+                <h2 class="font-serif text-lg sm:text-[22px] font-normal tracking-[0.04em] leading-[1.6] text-charcoal">
+                  <button type="button" data-action="article-open" data-slug="${escapeHtml(a.slug || '')}" class="text-left hover:opacity-65 transition-opacity cursor-pointer">${escapeHtml(a.title || '')}</button>
+                </h2>
+                ${a.summary ? `<p class="text-xs sm:text-[13px] text-stoneText leading-[1.9] tracking-[0.03em]">${escapeHtml(a.summary)}</p>` : ''}
+                <button type="button" data-action="article-open" data-slug="${escapeHtml(a.slug || '')}" class="text-xs tracking-[0.08em] text-woodWarm hover:opacity-65 transition-opacity cursor-pointer">${isEn ? 'Read article →' : '閱讀全文 →'}</button>
+              </article>`).join('')}
+        </div>`;
+    }
+
+    function openArticlesView(slug) {
+      closeMyConstitutionView();
+      closeTrackingView();
+      closeInsightsView();
+      closeAdminView();
+      articleState.openSlug = slug || null;
+      showPhase2View('articlesFullView', 'data-zhiji-hidden-by-articles');
+      renderArticlesBody();
+      loadPublishedArticles();
+    }
+
+    function closeArticlesView() {
+      hidePhase2View('articlesFullView', 'data-zhiji-hidden-by-articles');
+    }
+
+    // ---- 管理員文章管理（只喺 is_admin 時經管理員後台進入，寫入由 RLS 把關） ----
+    function blankArticleDraft() {
+      return { title: '', category: '', summary: '', body: '', status: 'draft', published_at: new Date().toISOString().slice(0, 10), reading_minutes: '' };
+    }
+
+    async function loadAdminArticles() {
+      if (!authUser || !adminState.isAdmin) return;
+      adminArticleState.loading = true;
+      adminArticleState.error = '';
+      renderAdminBody();
+      try {
+        const client = await loadSupabaseClient();
+        const { data, error } = await client.from('articles')
+          .select('id, slug, title, category, summary, body, status, published_at, reading_minutes, created_at, updated_at')
+          .order('published_at', { ascending: false })
+          .order('created_at', { ascending: false });
+        if (error) throw error;
+        adminArticleState.items = data || [];
+        adminArticleState.tableMissing = false;
+      } catch (err) {
+        adminArticleState.tableMissing = articleIsTableMissing(err);
+        adminArticleState.items = adminArticleState.tableMissing ? [ARTICLE_SEED] : [];
+        if (!adminArticleState.tableMissing) {
+          adminArticleState.error = (err && err.message) ? String(err.message) : 'load failed';
+        }
+      }
+      adminArticleState.loading = false;
+      adminArticleState.loaded = true;
+      renderAdminBody();
+    }
+
+    function articlesSqlBlockHtml() {
+      const isEn = currentLang === 'en';
+      return `
+        <details class="p-4 sm:p-5 rounded-sm bg-linen border border-woodWarm/60" ${adminArticleState.tableMissing ? 'open' : ''}>
+          <summary class="text-xs sm:text-[13px] font-medium text-charcoal cursor-pointer">${isEn ? 'Articles table not created yet — run this SQL once in Supabase' : '文章資料表未建立 — 請喺 Supabase 執行以下 SQL 一次'}</summary>
+          <p class="text-[11px] sm:text-xs text-stoneText leading-relaxed mt-2">${isEn
+            ? 'In Supabase Dashboard → SQL Editor, paste the SQL below and Run. It creates the articles table with row-level security (public can read published articles only; only admin accounts can create, edit or delete) and inserts the first published article. The same file is saved as assets/articles-schema.sql. Until then, the public list shows that first article from the page itself and saving is disabled — nothing is stored in localStorage.'
+            : '喺 Supabase Dashboard → SQL Editor 貼上下方 SQL 再 Run：會建立 articles 資料表同行級安全政策（公開只讀已發布、只有管理員帳號可新增／編輯／刪除），並寫入第一篇已發布文章。同一份 SQL 已存放在 assets/articles-schema.sql。未執行之前，公開列表先顯示頁面內置的第一篇，儲存功能停用——文章唔會存入 localStorage 扮已儲存。'}</p>
+          <div class="mt-3 flex flex-wrap gap-2">
+            <button type="button" data-action="admin-article-copy-sql" class="px-3.5 py-2 rounded-sm bg-charcoal hover:opacity-85 text-linen text-xs tracking-[0.08em] transition-opacity cursor-pointer">${isEn ? 'Copy SQL' : '複製 SQL'}</button>
+            <button type="button" data-action="admin-article-reload" class="px-3.5 py-2 rounded-sm border border-[#D5D2CA] bg-linenLight hover:bg-linenDark text-xs tracking-[0.08em] text-charcoal transition-colors cursor-pointer">${isEn ? 'Reload after running SQL' : '執行 SQL 後重新載入'}</button>
+          </div>
+          <pre class="mt-3 p-3 rounded-sm bg-linenLight border border-[#D5D2CA] text-[10.5px] leading-relaxed text-charcoal overflow-x-auto whitespace-pre max-h-80 overflow-y-auto">${escapeHtml(ARTICLES_SQL)}</pre>
+        </details>`;
+    }
+
+    function adminArticlesPanelHtml() {
+      const isEn = currentLang === 'en';
+      const st = adminArticleState;
+      if (!st.draft) st.draft = blankArticleDraft();
+      const d = st.draft;
+      const fieldLabel = 'block text-[11px] tracking-[0.1em] text-stoneText mb-1.5';
+      const listHtml = st.loading
+        ? `<p class="text-xs sm:text-sm text-stoneText">${isEn ? 'Loading articles…' : '載入文章中…'}</p>`
+        : (st.items.length === 0
+          ? `<p class="text-xs sm:text-sm text-stoneText">${isEn ? 'No articles yet. Create the first one below.' : '暫時未有文章，可以喺下面新增第一篇。'}</p>`
+          : st.items.map(a => {
+              const published = a.status === 'published';
+              const confirming = st.confirmDeleteId === a.id;
+              return `
+              <div class="flex flex-wrap items-center gap-3 px-3.5 py-3 rounded-sm bg-linen border ${st.editingId === a.id ? 'border-woodWarm' : 'border-[#D5D2CA]'}">
+                <div class="min-w-0 flex-1">
+                  <p class="text-xs sm:text-[13px] font-medium text-charcoal">${escapeHtml(a.title || '')}</p>
+                  <p class="text-[11px] text-stoneText mt-0.5">${articleMetaHtml(a, isEn)} · ${published ? (isEn ? 'Published' : '已發布') : (isEn ? 'Draft' : '草稿')}${st.tableMissing ? (isEn ? ' · built-in preview (not in database yet)' : ' · 內置預覽（未入資料庫）') : ''}</p>
+                </div>
+                <button type="button" data-action="admin-article-edit" data-id="${escapeHtml(a.id)}" class="px-3 py-1.5 rounded-sm border border-[#D5D2CA] bg-linenLight hover:bg-linenDark text-[11px] tracking-[0.06em] text-charcoal transition-colors cursor-pointer shrink-0">${isEn ? 'Edit' : '編輯'}</button>
+                <button type="button" data-action="admin-article-delete" data-id="${escapeHtml(a.id)}" ${st.tableMissing || st.saving ? 'disabled' : ''} class="px-3 py-1.5 rounded-sm border text-[11px] tracking-[0.06em] transition-colors cursor-pointer shrink-0 disabled:opacity-40 disabled:cursor-not-allowed ${confirming ? 'bg-charcoal text-linen border-charcoal' : 'border-[#D5D2CA] bg-linenLight text-woodWarm hover:bg-linenDark'}">${confirming ? (isEn ? 'Confirm delete?' : '確認刪除？') : (isEn ? 'Delete' : '刪除')}</button>
+              </div>`;
+            }).join(''));
+      return `
+        <div class="p-6 sm:p-8 rounded-sm bg-linenLight border border-[#D5D2CA] space-y-4">
+          <div class="space-y-1.5">
+            <span class="font-serif text-lg sm:text-xl text-charcoal tracking-[0.08em] block">${isEn ? 'Article Management' : '體質文章管理'}</span>
+            <p class="text-xs sm:text-[13px] text-stoneText leading-relaxed">${isEn
+              ? 'Create, edit and delete articles. Drafts stay hidden from the public list; published articles appear under Articles in the navigation.'
+              : '新增、編輯、刪除體質文章。草稿不會出現在公開列表；已發布文章會顯示喺導覽欄「體質文章」。'}</p>
+          </div>
+          ${st.error ? `<p class="text-xs text-woodWarm">${escapeHtml(st.error)}</p>` : ''}
+          <div class="space-y-2">${listHtml}</div>
+          ${st.tableMissing ? articlesSqlBlockHtml() : ''}
+          <div class="pt-4 border-t border-[#D5D2CA] space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs sm:text-[13px] font-medium tracking-[0.08em] text-charcoal">${st.editingId ? (isEn ? 'Edit article' : '編輯文章') : (isEn ? 'New article' : '新增文章')}</span>
+              <button type="button" data-action="admin-article-new" class="px-3 py-1.5 rounded-sm border border-[#D5D2CA] bg-linen hover:bg-linenDark text-[11px] tracking-[0.06em] text-charcoal transition-colors cursor-pointer">${isEn ? 'New article' : '新增一篇'}</button>
+            </div>
+            <div>
+              <label class="${fieldLabel}" for="articleTitleInput">${isEn ? 'Title *' : '標題 *'}</label>
+              <input id="articleTitleInput" class="article-field" type="text" value="${escapeHtml(d.title)}" placeholder="${isEn ? 'Article title' : '文章標題'}">
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label class="${fieldLabel}" for="articleCategoryInput">${isEn ? 'Category / tag' : '分類／標籤'}</label>
+                <input id="articleCategoryInput" class="article-field" type="text" value="${escapeHtml(d.category)}" placeholder="${isEn ? 'e.g. Constitution Basics' : '例如：體質入門'}">
+              </div>
+              <div>
+                <label class="${fieldLabel}" for="articleStatusInput">${isEn ? 'Status' : '發布狀態'}</label>
+                <select id="articleStatusInput" class="article-field">
+                  <option value="draft" ${d.status !== 'published' ? 'selected' : ''}>${isEn ? 'Draft (hidden)' : '草稿（不公開）'}</option>
+                  <option value="published" ${d.status === 'published' ? 'selected' : ''}>${isEn ? 'Published' : '已發布'}</option>
+                </select>
+              </div>
+              <div>
+                <label class="${fieldLabel}" for="articleDateInput">${isEn ? 'Publish date' : '發布日期'}</label>
+                <input id="articleDateInput" class="article-field" type="date" value="${escapeHtml(String(d.published_at || '').slice(0, 10))}">
+              </div>
+              <div>
+                <label class="${fieldLabel}" for="articleMinutesInput">${isEn ? 'Reading minutes (blank = auto)' : '閱讀分鐘（留空自動估算）'}</label>
+                <input id="articleMinutesInput" class="article-field" type="number" min="1" max="120" value="${escapeHtml(d.reading_minutes === null || d.reading_minutes === undefined ? '' : String(d.reading_minutes))}">
+              </div>
+            </div>
+            <div>
+              <label class="${fieldLabel}" for="articleSummaryInput">${isEn ? 'Summary (shown in list)' : '摘要（顯示於列表）'}</label>
+              <textarea id="articleSummaryInput" class="article-field" rows="3" placeholder="${isEn ? 'One or two sentences' : '一至兩句介紹'}">${escapeHtml(d.summary)}</textarea>
+            </div>
+            <div>
+              <label class="${fieldLabel}" for="articleBodyInput">${isEn ? 'Body * — blank line = new paragraph, ## = subheading' : '正文 * — 空一行分段，「## 」開頭為小標題'}</label>
+              <textarea id="articleBodyInput" class="article-field" rows="16" placeholder="${isEn ? 'Write the article…' : '輸入文章正文…'}">${escapeHtml(d.body)}</textarea>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" data-action="admin-article-save" ${st.tableMissing || st.saving ? 'disabled' : ''} class="px-4 py-2.5 rounded-sm bg-charcoal hover:opacity-85 text-linen text-xs tracking-[0.08em] transition-opacity cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">${st.saving ? (isEn ? 'Saving…' : '儲存中…') : (st.editingId ? (isEn ? 'Save changes' : '儲存修改') : (isEn ? 'Create article' : '新增文章'))}</button>
+              <button type="button" data-action="admin-article-preview" class="px-4 py-2.5 rounded-sm border border-[#D5D2CA] bg-linen hover:bg-linenDark text-xs tracking-[0.08em] text-charcoal transition-colors cursor-pointer">${st.preview ? (isEn ? 'Hide preview' : '收起預覽') : (isEn ? 'Preview' : '預覽')}</button>
+              ${st.tableMissing ? `<span class="text-[11px] text-woodWarm">${isEn ? 'Saving is disabled until the articles table is created (SQL above).' : '未建立文章資料表前停用儲存（見上方 SQL）。'}</span>` : ''}
+            </div>
+            ${st.preview ? `<div class="p-5 sm:p-7 rounded-sm bg-linen border border-[#D5D2CA] space-y-3">
+              <p class="text-[11px] tracking-[0.14em] text-woodWarm">${articleMetaHtml({ category: d.category, published_at: d.published_at, reading_minutes: d.reading_minutes, body: d.body }, isEn)}</p>
+              <h3 class="font-serif text-xl sm:text-2xl font-normal tracking-[0.04em] leading-[1.6] text-charcoal">${escapeHtml(d.title || (isEn ? '(Untitled)' : '（未填標題）'))}</h3>
+              <div class="article-body">${articleBodyHtml(d.body)}</div>
+            </div>` : ''}
+          </div>
+        </div>`;
+    }
+
+    function captureArticleDraft() {
+      const get = id => { const el = document.getElementById(id); return el ? el.value : null; };
+      if (!document.getElementById('articleTitleInput')) return;
+      adminArticleState.draft = {
+        title: get('articleTitleInput') || '',
+        category: get('articleCategoryInput') || '',
+        summary: get('articleSummaryInput') || '',
+        body: get('articleBodyInput') || '',
+        status: get('articleStatusInput') || 'draft',
+        published_at: get('articleDateInput') || '',
+        reading_minutes: get('articleMinutesInput') || ''
+      };
+    }
+
+    function editAdminArticle(id) {
+      const a = adminArticleState.items.find(x => String(x.id) === String(id));
+      if (!a) return;
+      adminArticleState.editingId = a.id;
+      adminArticleState.confirmDeleteId = null;
+      adminArticleState.preview = false;
+      adminArticleState.draft = {
+        title: a.title || '', category: a.category || '', summary: a.summary || '',
+        body: a.body || '', status: a.status || 'draft',
+        published_at: String(a.published_at || '').slice(0, 10),
+        reading_minutes: a.reading_minutes === null || a.reading_minutes === undefined ? '' : String(a.reading_minutes)
+      };
+      renderAdminBody();
+      const el = document.getElementById('articleTitleInput');
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function newAdminArticle() {
+      adminArticleState.editingId = null;
+      adminArticleState.confirmDeleteId = null;
+      adminArticleState.preview = false;
+      adminArticleState.draft = blankArticleDraft();
+      renderAdminBody();
+    }
+
+    function articleSlugFor(title, editingId) {
+      const existing = editingId ? adminArticleState.items.find(x => String(x.id) === String(editingId)) : null;
+      if (existing && existing.slug) return existing.slug;
+      const ascii = String(title || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+      return (ascii || 'article') + '-' + Date.now().toString(36);
+    }
+
+    async function saveAdminArticle() {
+      const isEn = currentLang === 'en';
+      captureArticleDraft();
+      const d = adminArticleState.draft || blankArticleDraft();
+      if (!d.title.trim() || !d.body.trim()) {
+        showToast(isEn ? 'Title and body are required.' : '請填寫標題同正文。');
+        return;
+      }
+      if (adminArticleState.tableMissing) {
+        showToast(isEn ? 'Create the articles table first (SQL in this panel).' : '請先建立文章資料表（見本面板 SQL）。');
+        return;
+      }
+      adminArticleState.saving = true;
+      renderAdminBody();
+      const minutes = parseInt(d.reading_minutes, 10);
+      const payload = {
+        slug: articleSlugFor(d.title, adminArticleState.editingId),
+        title: d.title.trim(),
+        category: d.category.trim(),
+        summary: d.summary.trim(),
+        body: d.body.trim(),
+        status: d.status === 'published' ? 'published' : 'draft',
+        published_at: d.published_at || null,
+        reading_minutes: Number.isFinite(minutes) && minutes > 0 ? minutes : null,
+        updated_at: new Date().toISOString()
+      };
+      try {
+        const client = await loadSupabaseClient();
+        let res;
+        if (adminArticleState.editingId) {
+          res = await client.from('articles').update(payload).eq('id', adminArticleState.editingId).select('id');
+        } else {
+          payload.created_by = authUser ? authUser.id : null;
+          res = await client.from('articles').insert(payload).select('id');
+        }
+        if (res.error) throw res.error;
+        if (!res.data || res.data.length === 0) throw new Error(isEn ? 'Save was blocked by row-level security. Confirm this account is an admin.' : '儲存被行級安全政策擋住，請確認此帳號係管理員。');
+        showToast(payload.status === 'published'
+          ? (isEn ? 'Article published.' : '文章已發布。')
+          : (isEn ? 'Draft saved.' : '草稿已儲存。'));
+        adminArticleState.editingId = null;
+        adminArticleState.draft = blankArticleDraft();
+        adminArticleState.preview = false;
+        articleState.loaded = false;
+      } catch (err) {
+        adminArticleState.tableMissing = articleIsTableMissing(err);
+        showToast((isEn ? 'Save failed: ' : '儲存失敗：') + String((err && err.message) || err || ''));
+      }
+      adminArticleState.saving = false;
+      await loadAdminArticles();
+    }
+
+    async function deleteAdminArticle(id) {
+      const isEn = currentLang === 'en';
+      if (adminArticleState.confirmDeleteId !== id) {
+        adminArticleState.confirmDeleteId = id;
+        renderAdminBody();
+        return;
+      }
+      adminArticleState.saving = true;
+      renderAdminBody();
+      try {
+        const client = await loadSupabaseClient();
+        const { data, error } = await client.from('articles').delete().eq('id', id).select('id');
+        if (error) throw error;
+        if (!data || data.length === 0) throw new Error(isEn ? 'Delete was blocked by row-level security.' : '刪除被行級安全政策擋住。');
+        showToast(isEn ? 'Article deleted.' : '文章已刪除。');
+        if (adminArticleState.editingId === id) { adminArticleState.editingId = null; adminArticleState.draft = blankArticleDraft(); }
+        articleState.loaded = false;
+      } catch (err) {
+        showToast((isEn ? 'Delete failed: ' : '刪除失敗：') + String((err && err.message) || err || ''));
+      }
+      adminArticleState.confirmDeleteId = null;
+      adminArticleState.saving = false;
+      await loadAdminArticles();
+    }
+
+    async function copyArticlesSql() {
+      const isEn = currentLang === 'en';
+      try {
+        await navigator.clipboard.writeText(ARTICLES_SQL);
+        showToast(isEn ? 'SQL copied.' : 'SQL 已複製。');
+      } catch (e) {
+        showToast(isEn ? 'Copy failed — select the SQL text manually.' : '複製失敗，請手動選取 SQL 文字。');
+      }
+    }
+
     // ==================== 第二期 D：管理員後台（is_admin 旗標＋RLS 為真正關卡，前端不寫死任何電郵） ====================
     const ADMIN_RLS_SQL = [
       '-- 知己體質 Phase 2：管理員讀取政策（profiles / results）＋匯出日誌表',
@@ -9926,7 +10430,9 @@ showToast(ok
       closeMyConstitutionView();
       closeTrackingView();
       closeInsightsView();
+      closeArticlesView();
       showPhase2View('adminFullView', 'data-zhiji-hidden-by-admin');
+      loadAdminArticles();
       if (adminState.loaded) renderAdminBody();
       else loadAdminData();
     }
@@ -10010,16 +10516,19 @@ showToast(ok
       if (!bodyEl) return;
       const isEn = currentLang === 'en';
       if (adminState.loading) {
-        bodyEl.innerHTML = `<div class="p-6 sm:p-8 rounded-sm bg-linenLight border border-[#D5D2CA]"><p class="text-xs sm:text-sm text-stoneText">${escapeHtml(trkText('trk_loading'))}</p></div>`;
+        bodyEl.innerHTML = `<div class="space-y-6 sm:space-y-8">${adminArticlesPanelHtml()}<div class="p-6 sm:p-8 rounded-sm bg-linenLight border border-[#D5D2CA]"><p class="text-xs sm:text-sm text-stoneText">${escapeHtml(trkText('trk_loading'))}</p></div></div>`;
         return;
       }
       if (adminState.error) {
         bodyEl.innerHTML = `
+          <div class="space-y-6 sm:space-y-8">
+          ${adminArticlesPanelHtml()}
           <div class="p-6 sm:p-8 rounded-sm bg-linenLight border border-woodWarm/60 space-y-3.5">
             <p class="text-xs sm:text-sm text-charcoal leading-relaxed">${isEn ? 'Failed to load admin data. If row-level security is blocking reads of other users\u2019 profiles/results, run the SQL below once and retry.' : '載入管理員資料失敗。如果係 RLS 未放行讀取其他用戶的 profiles／results，請先執行下方 SQL 再重試。'}</p>
             <button type="button" data-action="admin-retry" class="px-4 py-2.5 rounded-sm bg-charcoal hover:opacity-85 text-linen text-xs tracking-[0.08em] transition-opacity cursor-pointer">${escapeHtml(trkText('trk_retry'))}</button>
           </div>
           ${adminSqlBlockHtml()}
+          </div>
         `;
         return;
       }
@@ -10034,6 +10543,7 @@ showToast(ok
       ` : '';
       bodyEl.innerHTML = `
         <div class="space-y-6 sm:space-y-8">
+          ${adminArticlesPanelHtml()}
           <div class="p-6 sm:p-8 rounded-sm bg-linenLight border border-[#D5D2CA] space-y-4">
             <div class="space-y-1.5">
               <span class="font-serif text-lg sm:text-xl text-charcoal tracking-[0.08em] block">${isEn ? 'Tracking Users & Excel Export' : '追蹤用戶與 Excel 匯出'}</span>
@@ -10850,6 +11360,14 @@ return out;
       }
     });
 
+    // 文章編輯草稿：輸入即同步到狀態，其他區塊重繪時唔會唔見已打內容
+    document.addEventListener('input', (e) => {
+      if (e.target && /^article(Title|Category|Summary|Body|Date|Minutes)Input$/.test(e.target.id || '')) captureArticleDraft();
+    });
+    document.addEventListener('change', (e) => {
+      if (e.target && e.target.id === 'articleStatusInput') captureArticleDraft();
+    });
+
     // 提醒時間輸入：以事件委派處理 change（揀好時間即儲存至 Supabase profiles）
     document.addEventListener('change', (e) => {
       if (e.target && e.target.id === 'reminderTimeInput') {
@@ -10874,6 +11392,9 @@ return out;
       if (window.location.hash === '#my-constitution') {
         initialHashViewOpened = true;
         handleMyConstitutionClick();
+      } else if (window.location.hash === '#articles') {
+        initialHashViewOpened = true;
+        openArticlesView();
       } else if (window.location.hash === '#tracking') {
         initialHashViewOpened = true;
         handleTrackingClick();
@@ -10975,6 +11496,10 @@ return out;
             adminState.loaded = false;
             adminState.users = [];
             adminState.selected = new Set();
+            adminArticleState.loaded = false;
+            adminArticleState.items = [];
+            adminArticleState.editingId = null;
+            adminArticleState.draft = null;
             renderAdminNav();
             closeTrackingView();
             trackState.phase = 'idle';
@@ -11085,8 +11610,21 @@ return out;
         : null;
       if (!el) return;
       switch (el.getAttribute('data-action')) {
-        case 'nav-home': closeMobileMenu(); closeMyConstitutionView(); closeTrackingView(); break;
-        case 'close-constitution': closeMyConstitutionView(); closeTrackingView(); break;
+        case 'nav-home': closeMobileMenu(); closeMyConstitutionView(); closeTrackingView(); closeArticlesView(); break;
+        case 'close-constitution': closeMyConstitutionView(); closeTrackingView(); closeArticlesView(); break;
+        case 'articles': openArticlesView(); break;
+        case 'articles-mobile': closeMobileMenu(); openArticlesView(); break;
+        case 'close-articles': closeArticlesView(); window.scrollTo({ top: 0, behavior: 'smooth' }); break;
+        case 'article-open': articleState.openSlug = el.getAttribute('data-slug'); renderArticlesBody(); window.scrollTo({ top: 0, behavior: 'smooth' }); break;
+        case 'article-back': articleState.openSlug = null; renderArticlesBody(); window.scrollTo({ top: 0, behavior: 'smooth' }); break;
+        case 'article-goto-quiz': closeArticlesView(); scrollToSection('quiz-section'); break;
+        case 'admin-article-new': newAdminArticle(); break;
+        case 'admin-article-edit': editAdminArticle(el.getAttribute('data-id')); break;
+        case 'admin-article-save': saveAdminArticle(); break;
+        case 'admin-article-delete': deleteAdminArticle(el.getAttribute('data-id')); break;
+        case 'admin-article-preview': captureArticleDraft(); adminArticleState.preview = !adminArticleState.preview; renderAdminBody(); break;
+        case 'admin-article-copy-sql': copyArticlesSql(); break;
+        case 'admin-article-reload': loadAdminArticles(); break;
         case 'my-constitution': handleMyConstitutionClick(); break;
         case 'my-constitution-mobile': closeMobileMenu(); handleMyConstitutionClick(); break;
         case 'tracking': handleTrackingClick(); break;
@@ -11199,6 +11737,7 @@ return out;
         closeTrackingView();
         closeInsightsView();
         closeAdminView();
+        closeArticlesView();
         closePrivacyModal();
         closeTermsModal();
         closeAuthModal();
