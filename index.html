@@ -10825,5 +10825,44 @@ return out;
       }
     });
   </script>
+<style>
+.nav-sub-wrap{position:relative;display:inline-block}
+.nav-sub-menu{position:absolute;top:100%;left:50%;transform:translateX(-50%);min-width:9.5rem;padding:.5rem 0;background:var(--bg,#f7f4ec);border:1px solid rgba(120,110,90,.35);border-radius:4px;box-shadow:0 10px 28px rgba(0,0,0,.14);opacity:0;visibility:hidden;transition:opacity .18s;z-index:60;text-align:center}
+.nav-sub-wrap:hover .nav-sub-menu,.nav-sub-wrap:focus-within .nav-sub-menu{opacity:1;visibility:visible}
+.nav-sub-menu a{display:block;padding:.45rem 1rem;font-size:13px;letter-spacing:.08em;color:inherit;white-space:nowrap}
+.nav-sub-menu a:hover{opacity:.55}
+.nav-sub-mobile{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}
+.nav-sub-mobile a{padding:.55rem .25rem;border:1px solid rgba(120,110,90,.35);border-radius:2px;text-align:center;font-size:12px;letter-spacing:.06em;color:inherit}
+</style>
+<script>
+(function(){
+var ITEMS=[['pinghe','平和質','Balanced'],['qixu','氣虛質','Qi Deficiency'],['yangxu','陽虛質','Yang Deficiency'],['yinxu','陰虛質','Yin Deficiency'],['tanshi','痰濕質','Phlegm-Dampness'],['shire','濕熱質','Damp-Heat'],['xueyu','血瘀質','Blood Stasis'],['qiyu','氣鬱質','Qi Stagnation'],['tebing','特稟質','Special Constitution']];
+function isEn(){try{return localStorage.getItem('zhiji_pref_lang_v1')==='en'}catch(e){return false}}
+function base(){return location.pathname.indexOf('/assets/')>-1?'../':''}
+function render(){
+ document.querySelectorAll('.nav-sub-menu a,.nav-sub-mobile a').forEach(function(a,i){var it=ITEMS[i%9];a.textContent=isEn()?it[2]:it[1]});
+}
+function build(){
+ document.querySelectorAll('[data-i18n="nav_constitutions"],a[href$="#constitutions-section"]').forEach(function(link){
+  if(link.dataset.subDone||link.closest('.crumb'))return;link.dataset.subDone='1';
+  var inDrawer=!!link.closest('#mobileNavDrawer');
+  if(inDrawer){
+   var box=document.createElement('div');box.className='nav-sub-mobile';
+   ITEMS.forEach(function(it){var a=document.createElement('a');a.href=base()+it[0]+'.html';a.textContent=it[1];box.appendChild(a)});
+   link.parentNode.insertBefore(box,link.nextSibling);
+  }else{
+   var wrap=document.createElement('span');wrap.className='nav-sub-wrap';
+   link.parentNode.insertBefore(wrap,link);wrap.appendChild(link);
+   var menu=document.createElement('span');menu.className='nav-sub-menu';
+   ITEMS.forEach(function(it){var a=document.createElement('a');a.href=base()+it[0]+'.html';a.textContent=it[1];menu.appendChild(a)});
+   wrap.appendChild(menu);
+  }
+ });
+ render();
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build);else build();
+document.addEventListener('click',function(){setTimeout(render,50)});
+})();
+</script>
 </body>
 </html>
