@@ -2257,20 +2257,20 @@
         if (metaTheme) metaTheme.setAttribute('content', '#181715');
         if (moonIcon) moonIcon.classList.add('hidden');
         if (sunIcon) sunIcon.classList.remove('hidden');
-        if (btn) btn.setAttribute('title', currentLang === 'en' ? 'Switch to Light Mode' : '切換至日間亞麻模式');
+        if (btn) btn.setAttribute('title', currentLang === 'en' ? 'Switch to Light Mode' : '切換至日間模式');
       } else {
         root.classList.remove('dark');
         if (metaTheme) metaTheme.setAttribute('content', '#EAE8E3');
         if (moonIcon) moonIcon.classList.remove('hidden');
         if (sunIcon) sunIcon.classList.add('hidden');
-        if (btn) btn.setAttribute('title', currentLang === 'en' ? 'Switch to Dark Mode' : '切換至夜間墨韻模式');
+        if (btn) btn.setAttribute('title', currentLang === 'en' ? 'Switch to Dark Mode' : '切換至夜間模式');
       }
 
       if (notify) {
         showToast(
           isDarkMode
-            ? (currentLang === 'en' ? 'Switched to Night Ink Mode' : '已切換至夜間墨韻模式')
-            : (currentLang === 'en' ? 'Switched to Daylight Linen Mode' : '已切換至日間亞麻模式')
+            ? (currentLang === 'en' ? 'Switched to Night Mode' : '已切換至夜間模式')
+            : (currentLang === 'en' ? 'Switched to Daylight Mode' : '已切換至日間模式')
         );
       }
     }
@@ -7529,15 +7529,21 @@ showToast(ok
       const lunar = solarToLunar(y, m, d);
       const gzIdx = ((lunar.year - 4) % 60 + 60) % 60;
       const { term, days } = solarTermElapsed(y, m, d);
+      // 前後7天為界：節氣後7日內顯示「X後N日」，超過7日改顯示下一節氣「Y前N日」（含當日計，如12月17日冬至前五日）
+      const termIdx = SOLAR_TERMS_24.indexOf(term);
+      const nextTerm = SOLAR_TERMS_24[(termIdx + 1) % SOLAR_TERMS_24.length];
+      const nextYear = termIdx === SOLAR_TERMS_24.length - 1 ? y + 1 : y;
+      const daysBeforeNext = Math.round((Date.UTC(nextYear, nextTerm.m - 1, nextTerm.d) - Date.UTC(y, m - 1, d)) / 86400000) + 1;
+      const showNext = days > 7;
       const parts = [];
       if (isEn) {
         parts.push(`${d} ${HOME_MONTH_EN[m - 1]} ${y}`);
         parts.push(`Lunar Month ${lunar.month}, Day ${lunar.day} (${GAN_ZHI_STEMS_EN[gzIdx % 10]}${GAN_ZHI_BRANCHES_EN[gzIdx % 12]} Year)`);
-        parts.push(days === 0 ? `${term.en} (Today)` : `${term.en} (Day ${days})`);
+        parts.push(days === 0 ? `${term.en} (Today)` : showNext ? `${daysBeforeNext} days before ${nextTerm.en}` : `${term.en} (Day ${days})`);
       } else {
         parts.push(`${d}·${m}月.${y}`);
         parts.push(`${GAN_ZHI_STEMS[gzIdx % 10]}${GAN_ZHI_BRANCHES[gzIdx % 12]}年${lunar.isLeap ? '閏' : ''}${LUNAR_MONTH_NAMES[lunar.month - 1]}${lunarDayName(lunar.day)}`);
-        parts.push(days === 0 ? `${term.zh}當日` : `${term.zh}後${cnSmallNum(days)}日`);
+        parts.push(days === 0 ? `${term.zh}當日` : showNext ? `${nextTerm.zh}前${cnSmallNum(daysBeforeNext)}日` : `${term.zh}後${cnSmallNum(days)}日`);
       }
       const live = homeWeatherLive || trackState.weatherLive;
       let liveHtml = '';
