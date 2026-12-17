@@ -22,7 +22,7 @@
 <meta name="twitter:title" content="氣虛質係咩？特徵、飲食調養｜知己體質">
 <meta name="twitter:description" content="氣虛質係九型體質之一，特點係元氣不足 · 易感疲乏。了解氣虛質常見表現、飲食起居建議同茶飲參考，再做免費體質測評睇下自己傾向邊種。測評只作傾向參考，並非診斷。">
 <meta name="twitter:image" content="https://www.knowmybodyconstitution.com/assets/og-image.jpg">
-<link rel="icon" type="image/png" sizes="64x64" href="https://www.knowmybodyconstitution.com/assets/favicon.png">
+<link rel="icon" type="image/png" sizes="64x64" href="../assets/favicon.png?v=20261217">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-8Z06VM3GET"></script>
 <script>
 window.dataLayer = window.dataLayer || [];
@@ -117,11 +117,42 @@ a{color:var(--charcoal)}
 .brand-logo{display:block;height:32px;width:auto;object-fit:contain;flex-shrink:0;user-select:none;mix-blend-mode:multiply;filter:contrast(1.08)}
 .brand{font-size:13px;font-weight:700;letter-spacing:.12em;color:var(--charcoal);text-transform:uppercase;white-space:nowrap}
 .brand-sub{display:none;font-size:10px;font-weight:400;letter-spacing:.22em;color:var(--stone);white-space:nowrap}
-.main-nav{display:none;align-items:center;justify-content:center;gap:28px;flex-shrink:0}
+.main-nav{display:none;align-items:center;justify-content:center;gap:20px;flex-shrink:0}
 .main-nav a{font-size:13px;font-weight:500;letter-spacing:.08em;color:var(--charcoal);text-decoration:none;padding:8px 0;white-space:nowrap}
 .main-nav a:hover{opacity:.55}
 .main-nav a.nav-wood{color:var(--wood)}
 .main-nav a.nav-wood:hover{opacity:.65}
+/* 導覽「九型體質」次選單：九種體質名稱直欄展示，點擊直入該體質全版介紹頁（與首頁一致）；底色、字款、字色跟返導覽欄 */
+.nav-submenu-wrap{position:relative;display:flex;align-items:center}
+.nav-submenu-toggle{display:inline-flex;align-items:center;justify-content:center;padding:8px 2px 8px 3px;background:none;border:none;color:var(--stone);cursor:pointer;font-family:inherit}
+.nav-submenu-toggle:hover{color:var(--charcoal)}
+.nav-submenu-toggle svg{width:11px;height:11px;display:block;transition:transform .25s ease}
+.nav-submenu-wrap:hover .nav-submenu-toggle svg,.nav-submenu-wrap:focus-within .nav-submenu-toggle svg,.nav-submenu-wrap.submenu-open .nav-submenu-toggle svg{transform:rotate(180deg)}
+.nav-submenu-wrap.submenu-closed .nav-submenu-toggle svg{transform:none}
+.nav-submenu{position:absolute;top:100%;left:50%;padding-top:15px;transform:translate(-50%,6px);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .22s ease,transform .22s ease,visibility .22s;z-index:40}
+.nav-submenu-wrap:hover .nav-submenu,.nav-submenu-wrap:focus-within .nav-submenu,.nav-submenu-wrap.submenu-open .nav-submenu{opacity:1;visibility:visible;pointer-events:auto;transform:translate(-50%,0)}
+.nav-submenu-wrap.submenu-closed .nav-submenu{opacity:0;visibility:hidden;pointer-events:none;transform:translate(-50%,6px)}
+.nav-submenu-grid{display:flex;flex-direction:column;min-width:152px;background:var(--header-bg);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);border:1px solid var(--line);border-radius:2px;overflow:hidden;box-shadow:0 18px 32px -18px rgba(26,26,26,.38)}
+.main-nav .nav-submenu-grid a{display:block;padding:9px 20px;background:transparent;color:var(--charcoal);font-family:inherit;font-size:13px;font-weight:500;letter-spacing:.08em;text-align:center;white-space:nowrap;text-decoration:none}
+.main-nav .nav-submenu-grid a+a{border-top:1px solid var(--line)}
+.main-nav .nav-submenu-grid a:hover,.main-nav .nav-submenu-grid a:focus-visible{background:var(--linen-dark);color:var(--wood);opacity:1}
+.main-nav .nav-submenu-grid a[aria-current="page"]{background:var(--linen-dark);color:var(--wood);font-weight:700}
+html[lang="en"] .main-nav .nav-submenu-grid a{padding:9px 18px;font-size:12.5px;letter-spacing:.03em}
+.nav-submenu-mobile-cell{display:flex;align-items:stretch;border-radius:2px;background:var(--linen);border:1px solid var(--line);overflow:hidden}
+.mobile-grid a.nav-submenu-mobile-main{flex:1;display:flex;align-items:center;justify-content:center;padding:10px 4px 10px 12px;border:none;background:none}
+.mobile-grid a.nav-submenu-mobile-main:hover{background:var(--linen-dark)}
+.nav-submenu-mobile-toggle{display:inline-flex;align-items:center;justify-content:center;padding:0 10px;background:none;border:none;border-left:1px solid var(--line);color:var(--stone);cursor:pointer;font-family:inherit}
+.nav-submenu-mobile-toggle:hover{color:var(--charcoal)}
+.nav-submenu-mobile-toggle svg{width:12px;height:12px;display:block;transition:transform .25s ease}
+.nav-submenu-mobile-toggle.submenu-open svg{transform:rotate(180deg)}
+.nav-submenu-mobile-panel{grid-column:span 2;display:flex;flex-direction:column;background:var(--linen);border:1px solid var(--line);border-radius:2px;overflow:hidden}
+.nav-submenu-mobile-panel.hidden{display:none}
+.mobile-grid .nav-submenu-mobile-panel a{display:block;padding:10px 12px;border:none;border-radius:0;background:transparent;color:var(--charcoal);font-size:12.5px;font-weight:500;letter-spacing:.08em;text-align:center;white-space:nowrap;text-decoration:none}
+.mobile-grid .nav-submenu-mobile-panel a+a{border-top:1px solid var(--line)}
+.mobile-grid .nav-submenu-mobile-panel a:hover,.mobile-grid .nav-submenu-mobile-panel a:focus-visible{background:var(--linen-dark);color:var(--wood)}
+.mobile-grid .nav-submenu-mobile-panel a[aria-current="page"]{background:var(--linen-dark);color:var(--wood);font-weight:700}
+html[lang="en"] .mobile-grid .nav-submenu-mobile-panel a{font-size:12px;letter-spacing:.03em;padding:10px 12px}
+@media (prefers-reduced-motion:reduce){.nav-submenu,.nav-submenu-toggle svg,.nav-submenu-mobile-toggle svg{transition:none}}
 .header-tools{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-shrink:0}
 .menu-btn{display:flex;align-items:center;justify-content:center;padding:6px;margin-right:-4px;background:none;border:none;color:var(--charcoal);cursor:pointer;flex-shrink:0}
 .menu-btn:hover{opacity:.55}
@@ -134,12 +165,13 @@ a{color:var(--charcoal)}
 .mobile-grid a:hover{background:var(--linen-dark)}
 .mobile-grid a.nav-wood{border-color:color-mix(in srgb,var(--wood) 60%,transparent);color:var(--wood)}
 .mobile-grid a.nav-wide{grid-column:span 2}
+.main-nav a.nav-hidden,.mobile-grid a.nav-hidden{display:none}
 .crumb{font-size:12px;letter-spacing:.06em;color:var(--stone);line-height:1.6;margin:0 0 8px}
 .crumb a{color:var(--stone);text-decoration:none}
 .crumb a:hover{color:var(--charcoal)}
 
 .auth-area{display:flex;align-items:center;gap:6px;flex-shrink:0;min-width:0}
-.auth-name{display:none;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;color:var(--stone)}
+.auth-name{display:none;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;color:var(--stone);text-decoration:none;cursor:pointer}.auth-name:hover{opacity:.65}
 .tool-pill{display:inline-block;padding:4px 8px;border-radius:2px;border:1px solid var(--line);background:var(--panel);font-size:10.5px;font-weight:500;letter-spacing:.06em;color:var(--charcoal);text-decoration:none;white-space:nowrap;flex-shrink:0;cursor:pointer;font-family:inherit;line-height:1.5}
 .tool-pill:hover{background:var(--charcoal);color:var(--linen);border-color:var(--charcoal)}
 .tool-pill.logout:hover{background:var(--linen-dark);color:var(--charcoal);border-color:var(--line)}
@@ -150,7 +182,7 @@ a{color:var(--charcoal)}
 .auth-drawer{margin-top:8px}
 .auth-drawer-login{display:block;width:100%;padding:10px 12px;border-radius:2px;background:var(--charcoal);color:var(--linen);font-size:12px;font-weight:500;letter-spacing:.1em;text-align:center;text-decoration:none}
 .auth-drawer-user{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:2px;background:var(--linen);border:1px solid var(--line)}
-.auth-drawer-user span{font-size:12px;color:var(--stone);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.auth-drawer-user span,.auth-drawer-user a.auth-drawer-name{font-size:12px;color:var(--stone);text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;cursor:pointer}.auth-drawer-user a.auth-drawer-name:hover{opacity:.65}
 .auth-drawer-user button{background:none;border:none;padding:0;font-size:12px;font-weight:500;letter-spacing:.06em;color:var(--wood);cursor:pointer;flex-shrink:0;font-family:inherit}
 .auth-drawer-user button:hover{opacity:.7}
 .search-bar{width:100%;background:var(--panel);border-bottom:1px solid var(--line);padding:14px 16px;position:sticky;top:56px;z-index:20}
@@ -197,8 +229,10 @@ a{color:var(--charcoal)}
 @media (min-width:640px){.site-header{height:64px;padding:0 32px}.brand-link{gap:10px}.brand-logo{height:36px}.brand{font-size:15px;letter-spacing:.18em}.header-tools{gap:12px}.auth-area{gap:8px}.tool-pill{padding:4px 10px;font-size:11px}.icon-btn{padding:8px}.mobile-drawer{padding:14px 32px;top:64px}.search-bar{padding:14px 32px;top:64px}.search-inner input{font-size:14px}.search-results-list{grid-template-columns:1fr 1fr}.site-footer{padding:32px}.footer-row{flex-direction:row;align-items:center}.footer-brand-group{gap:14px}.footer-logo{height:32px}.footer-side{align-items:flex-end}.social-link{font-size:13px}}
 @media (min-width:768px){.auth-name{display:inline-block}}
 @media (min-width:1024px){.site-header{padding:0 40px}.search-bar{padding:14px 40px}.search-results-list{grid-template-columns:1fr 1fr 1fr}.site-footer{padding:32px 40px}.header-brand{flex:1;justify-content:flex-start}.main-nav{display:flex}.header-tools{flex:1}.menu-btn{display:none}.mobile-drawer{display:none}}
-@media (min-width:1280px){.main-nav{gap:44px}.brand-sub{display:inline-block}}
-html.dark .brand-logo,html.dark .footer-logo{mix-blend-mode:screen;"Noto Serif TC","Songti TC",serif;font-weight:400;font-size:30px;letter-spacing:.08em;line-height:1.45;margin:6px 0 4px}
+@media (min-width:1280px){.main-nav{gap:36px}.brand-sub{display:inline-block}}
+/* 深色版 logo：書法淺色（上版 invert 效果）、底透明、紅印保留原色 */html.dark .brand-logo,html.dark .footer-logo{content:url("../assets/zhiji-logo-128-dark.webp?v=20261217-2");mix-blend-mode:normal;filter:none}
+@media (prefers-color-scheme:dark){html:not(.light):not(.dark) .brand-logo,html:not(.light):not(.dark) .footer-logo{content:url("../assets/zhiji-logo-128-dark.webp?v=20261217-2");mix-blend-mode:normal;filter:none}}
+h1{font-family:"Noto Serif TC","Songti TC",serif;font-weight:400;font-size:30px;letter-spacing:.08em;line-height:1.45;margin:6px 0 4px}
 .tendency{color:var(--wood);font-size:14px;letter-spacing:.1em;margin:0 0 18px}
 .type-art{margin:2px 0 24px;background:var(--panel);border:1px solid var(--line);border-radius:2px;padding:8px 4px 0}
 .type-art svg{display:block;width:100%;height:auto}
@@ -231,7 +265,7 @@ li{font-size:15px;color:var(--stone);margin:4px 0}
 .others a:hover{border-color:var(--wood)}
 .others a[aria-current="page"]{background:var(--charcoal);color:var(--linen);border-color:var(--charcoal)}
 @media (max-width:480px){h1{font-size:25px}main{padding:22px 18px 40px}}
-html.dark .brand-logo,html.dark .footer-logo,html.dark .logo-img,html.dark img[src*="zhiji-logo-128.webp"]{content:url("../assets/zhiji-logo-128-dark.webp?v=20261217");mix-blend-mode:normal}@media (prefers-color-scheme:dark){html:not(.light) .brand-logo,html:not(.light) .footer-logo,html:not(.light) .logo-img,html:not(.light) img[src*="zhiji-logo-128.webp"]{content:url("../assets/zhiji-logo-128-dark.webp?v=20261217");mix-blend-mode:normal}}</style>
+</style>
 </head>
 <body>
 <header class="site-header">
@@ -244,10 +278,27 @@ html.dark .brand-logo,html.dark .footer-logo,html.dark .logo-img,html.dark img[s
 </div>
 <nav class="main-nav" aria-label="主導覽連結">
 <a href="https://www.knowmybodyconstitution.com/#quiz-section">體質測試</a>
+<div class="nav-submenu-wrap" id="constitutionSubmenuWrap">
 <a aria-current="page" href="https://www.knowmybodyconstitution.com/#constitutions-section">九型體質</a>
+<button type="button" id="constitutionSubmenuToggle" aria-haspopup="true" aria-expanded="false" aria-controls="constitutionSubmenu" aria-label="九種體質次選單" class="nav-submenu-toggle"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg></button>
+<div id="constitutionSubmenu" class="nav-submenu" role="menu" aria-label="九種體質介紹">
+<div class="nav-submenu-grid">
+<a role="menuitem" href="pinghe.html">平和質</a>
+<a role="menuitem" href="qixu.html" aria-current="page">氣虛質</a>
+<a role="menuitem" href="yangxu.html">陽虛質</a>
+<a role="menuitem" href="yinxu.html">陰虛質</a>
+<a role="menuitem" href="tanshi.html">痰濕質</a>
+<a role="menuitem" href="shire.html">濕熱質</a>
+<a role="menuitem" href="xueyu.html">血瘀質</a>
+<a role="menuitem" href="qiyu.html">氣鬱質</a>
+<a role="menuitem" href="tebing.html">特稟質</a>
+</div>
+</div>
+</div>
 <a href="https://www.knowmybodyconstitution.com/#solar-section">節氣調養</a>
-<a class="nav-wood" href="https://www.knowmybodyconstitution.com/#my-constitution">我的體質</a>
-<a class="nav-wood" href="https://www.knowmybodyconstitution.com/#tracking">30 天追蹤</a>
+<a href="https://www.knowmybodyconstitution.com/#articles">體質文章</a>
+<a class="nav-wood js-nav-my nav-hidden" href="https://www.knowmybodyconstitution.com/#my-constitution">我的體質</a>
+<a class="nav-wood js-nav-tracking nav-hidden" href="https://www.knowmybodyconstitution.com/#tracking">30 天追蹤</a>
 </nav>
 <div class="header-tools">
 <div class="auth-area" id="authNavArea"><a class="tool-pill" href="https://www.knowmybodyconstitution.com/#login">登入</a></div>
@@ -268,10 +319,25 @@ html.dark .brand-logo,html.dark .footer-logo,html.dark .logo-img,html.dark img[s
 <div class="mobile-drawer hidden" id="mobileNavDrawer">
 <div class="mobile-grid">
 <a href="https://www.knowmybodyconstitution.com/#quiz-section">體質測試</a>
-<a href="https://www.knowmybodyconstitution.com/#constitutions-section" aria-current="page">九型體質</a>
+<div class="nav-submenu-mobile-cell">
+<a href="https://www.knowmybodyconstitution.com/#constitutions-section" aria-current="page" class="nav-submenu-mobile-main">九型體質</a>
+<button type="button" id="constitutionSubmenuMobileToggle" aria-haspopup="true" aria-expanded="false" aria-controls="constitutionSubmenuMobile" aria-label="九種體質次選單" class="nav-submenu-mobile-toggle"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg></button>
+</div>
+<div id="constitutionSubmenuMobile" class="nav-submenu-mobile-panel hidden" role="menu" aria-label="九種體質介紹">
+<a role="menuitem" href="pinghe.html">平和質</a>
+<a role="menuitem" href="qixu.html" aria-current="page">氣虛質</a>
+<a role="menuitem" href="yangxu.html">陽虛質</a>
+<a role="menuitem" href="yinxu.html">陰虛質</a>
+<a role="menuitem" href="tanshi.html">痰濕質</a>
+<a role="menuitem" href="shire.html">濕熱質</a>
+<a role="menuitem" href="xueyu.html">血瘀質</a>
+<a role="menuitem" href="qiyu.html">氣鬱質</a>
+<a role="menuitem" href="tebing.html">特稟質</a>
+</div>
 <a href="https://www.knowmybodyconstitution.com/#solar-section">節氣調養</a>
-<a class="nav-wood" href="https://www.knowmybodyconstitution.com/#my-constitution">我的體質</a>
-<a class="nav-wood nav-wide" href="https://www.knowmybodyconstitution.com/#tracking">30 天追蹤</a>
+<a href="https://www.knowmybodyconstitution.com/#articles">體質文章</a>
+<a class="nav-wood js-nav-my nav-hidden" href="https://www.knowmybodyconstitution.com/#my-constitution">我的體質</a>
+<a class="nav-wood nav-wide js-nav-tracking nav-hidden" href="https://www.knowmybodyconstitution.com/#tracking">30 天追蹤</a>
 </div>
 <div class="auth-drawer" id="authDrawerArea"><a class="auth-drawer-login" href="https://www.knowmybodyconstitution.com/#login">登入／註冊</a></div>
 </div>
@@ -430,59 +496,5 @@ html.dark .brand-logo,html.dark .footer-logo,html.dark .logo-img,html.dark img[s
 })();
 </script>
 <script src="../assets/constitution-i18n.js"></script>
-<style>
-.nav-sub-wrap{position:relative;display:inline-block}
-.nav-sub-menu{position:absolute;top:100%;left:50%;transform:translateX(-50%);min-width:9.5rem;padding:.5rem 0;background:var(--header-bg,rgba(247,244,236,.96));backdrop-filter:blur(8px);border:1px solid rgba(120,110,90,.35);border-radius:4px;box-shadow:0 10px 28px rgba(0,0,0,.14);opacity:0;visibility:hidden;transition:opacity .18s;z-index:60;text-align:center}
-.nav-sub-wrap:hover .nav-sub-menu,.nav-sub-wrap:focus-within .nav-sub-menu{opacity:1;visibility:visible}
-.nav-sub-menu a{display:block;padding:.45rem 1rem;font-size:13px;letter-spacing:.08em;color:inherit;white-space:nowrap}
-.nav-sub-menu a:hover{opacity:.55}
-.nav-sub-mobile{grid-column:1/-1;display:flex;flex-direction:column;gap:0}
-.nav-sub-mobile a{padding:.55rem .25rem;border:1px solid rgba(120,110,90,.35);border-radius:2px;text-align:center;font-size:12px;letter-spacing:.06em;color:inherit}
-</style>
-<script>
-(function(){
-var ITEMS=[['pinghe','平和質','Balanced'],['qixu','氣虛質','Qi Deficiency'],['yangxu','陽虛質','Yang Deficiency'],['yinxu','陰虛質','Yin Deficiency'],['tanshi','痰濕質','Phlegm-Dampness'],['shire','濕熱質','Damp-Heat'],['xueyu','血瘀質','Blood Stasis'],['qiyu','氣鬱質','Qi Stagnation'],['tebing','特稟質','Special Constitution']];
-function isEn(){try{return localStorage.getItem('zhiji_pref_lang_v1')==='en'}catch(e){return false}}
-function base(){return location.pathname.indexOf('/assets/')>-1?'../':''}
-function render(){
- document.querySelectorAll('.nav-sub-menu a,.nav-sub-mobile a').forEach(function(a,i){var it=ITEMS[i%9];a.textContent=isEn()?it[2]:it[1]});
-}
-function build(){
- document.querySelectorAll('[data-i18n="nav_constitutions"],a[href$="#constitutions-section"]').forEach(function(link){
-  if(link.dataset.subDone||link.closest('.crumb'))return;link.dataset.subDone='1';
-  var inDrawer=!!link.closest('#mobileNavDrawer');
-  if(inDrawer){
-   var box=document.createElement('div');box.className='nav-sub-mobile';
-   ITEMS.forEach(function(it){var a=document.createElement('a');a.href=base()+it[0]+'.html';a.textContent=it[1];box.appendChild(a)});
-   link.parentNode.insertBefore(box,link.nextSibling);
-  }else{
-   var wrap=document.createElement('span');wrap.className='nav-sub-wrap';
-   link.parentNode.insertBefore(wrap,link);wrap.appendChild(link);
-   var menu=document.createElement('span');menu.className='nav-sub-menu';
-   ITEMS.forEach(function(it){var a=document.createElement('a');a.href=base()+it[0]+'.html';a.textContent=it[1];menu.appendChild(a)});
-   wrap.appendChild(menu);
-  }
- });
- render();navVisibility();
-}
-function navVisibility(){
- var logged=false,primary=null;
- try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('sb-')===0&&k.indexOf('-auth-token')>-1&&localStorage.getItem(k))logged=true}
- primary=localStorage.getItem('zhiji_quiz_primary_v1')}catch(e){}
- if(primary){try{var p=JSON.parse(primary);primary=p.id||p.primary||p.constitution||p.name||primary}catch(e){}}
- var map={'平和質':'pinghe','氣虛質':'qixu','陽虛質':'yangxu','陰虛質':'yinxu','痰濕質':'tanshi','濕熱質':'shire','血瘀質':'xueyu','氣鬱質':'qiyu','特稟質':'tebing'};
- if(map[primary])primary=map[primary];
- document.querySelectorAll('a[href$="#my-constitution"],a[href$="#tracking"]').forEach(function(a){
-  var isTrack=a.getAttribute('href').indexOf('#tracking')>-1;
-  if(logged){a.style.display=''}
-  else if(!isTrack&&primary&&ITEMS.some(function(it){return it[0]===primary})){a.style.display='';a.href=base()+primary+'.html'}
-  else a.style.display='none';
- });
-}
-
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build);else build();
-document.addEventListener('click',function(){setTimeout(render,50)});
-})();
-</script>
 </body>
 </html>

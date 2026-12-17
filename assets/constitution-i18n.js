@@ -12,6 +12,7 @@
     "體質測試": "Assessment",
     "九型體質": "9 Constitutions",
     "節氣調養": "Solar Terms",
+    "體質文章": "Articles",
     "我的體質": "My Profile",
     "30 天追蹤": "30-Day Tracking",
     "首頁": "Home",
@@ -570,15 +571,129 @@
     applyThemeUI();
   }
 
+  /* ---- 導覽欄顯示規則（桌面＋手機抽屜、九頁同首頁一致） ----
+     未登入＋未做過測評：唔顯示「我的體質」同「30 天追蹤」；
+     未登入但本機有測評結果：只顯示「我的體質」，點擊直入主體質全版介紹頁；
+     已登入：顯示兩者，連去主站對應版面。主體質 id 由主站完成測評時存本機
+     （zhiji_quiz_primary_v1）；未有此鍵嘅舊用戶，由本機已完成答案按主站同一計分規則推算補回。 */
+  var PRIMARY_KEY = "zhiji_quiz_primary_v1";
+  var ANSWERS_KEY = "zhiji_quiz_answers_v1";
+  var GENDER_KEY = "zhiji_quiz_gender_v1";
+  var CONSTITUTION_PAGE_IDS = ["pinghe", "qixu", "yangxu", "yinxu", "tanshi", "shire", "xueyu", "qiyu", "tebing"];
+
+  function readStoredPrimaryId() {
+    try {
+      var id = window.localStorage.getItem(PRIMARY_KEY);
+      return CONSTITUTION_PAGE_IDS.indexOf(id) !== -1 ? id : null;
+    } catch (e) { return null; }
+  }
+  function derivePrimaryIdFromAnswers() {
+    var answers = null, gender = "F";
+    try {
+      answers = JSON.parse(window.localStorage.getItem(ANSWERS_KEY) || "null");
+      if (window.localStorage.getItem(GENDER_KEY) === "M") gender = "M";
+    } catch (e) { return null; }
+    if (!answers || typeof answers !== "object" || Array.isArray(answers)) return null;
+    /* 題號分軸與主站 QUESTIONNAIRE_30 一致：平和 1-4（2-4 反向）、氣虛 5-7、陽虛 8-10、
+       陰虛 11-13、痰濕 14-16、濕熱 17-18 加 19（女）／20（男）、血瘀 21-23、氣鬱 24-26、特稟 27-30；
+       轉化分與主體質判定跟主站 computeQuestionnaireScores 同一公式，改計分時兩處要一併改。 */
+    var axes = [
+      ["pinghe", [1, 2, 3, 4]], ["qixu", [5, 6, 7]], ["yangxu", [8, 9, 10]], ["yinxu", [11, 12, 13]],
+      ["tanshi", [14, 15, 16]], ["shire", [17, 18, gender === "M" ? 20 : 19]], ["xueyu", [21, 22, 23]],
+      ["qiyu", [24, 25, 26]], ["tebing", [27, 28, 29, 30]]
+    ];
+    var scores = {};
+    for (var i = 0; i < axes.length; i++) {
+      var ids = axes[i][1], sum = 0;
+      for (var j = 0; j < ids.length; j++) {
+        var v = answers[ids[j]];
+        if (v === undefined || v === null) return null;
+        v = Number(v) || 1;
+        sum += (ids[j] >= 2 && ids[j] <= 4) ? (6 - v) : v;
+      }
+      scores[axes[i][0]] = Math.round(((sum - ids.length) / (4 * ids.length)) * 100);
+    }
+    var patho = CONSTITUTION_PAGE_IDS.slice(1).sort(function (a, b) { return scores[b] - scores[a]; });
+    var primary = "pinghe";
+    if (scores.pinghe >= 60 && scores[patho[0]] < 30) primary = "pinghe";
+    else if (scores[patho[0]] >= 30) primary = patho[0];
+    try { window.localStorage.setItem(PRIMARY_KEY, primary); } catch (e) {}
+    return primary;
+  }
+  function localPrimaryId() {
+    return readStoredPrimaryId() || derivePrimaryIdFromAnswers();
+  }
+  function updateNavVisibility() {
+    var primaryId = authUser ? null : localPrimaryId();
+    var showMy = !!authUser || !!primaryId;
+    var myHref = authUser
+      ? HOME_URL + "#my-constitution"
+      : (primaryId ? primaryId + ".html" : HOME_URL + "#my-constitution");
+    document.querySelectorAll(".js-nav-my").forEach(function (el) {
+      el.classList.toggle("nav-hidden", !showMy);
+      el.setAttribute("href", myHref);
+      if (!authUser && primaryId && window.location.pathname.endsWith("/" + primaryId + ".html")) {
+        el.setAttribute("aria-current", "page");
+      } else {
+        el.removeAttribute("aria-current");
+      }
+    });
+    document.querySelectorAll(".js-nav-tracking").forEach(function (el) {
+      el.classList.toggle("nav-hidden", !authUser);
+    });
+  }
+
   /* ---- 登入狀態：同主站 Supabase session，未登入連去主站登入彈窗（#login 深連結） ---- */
   var authUser = null;
+  var authProfileName = "";      /* profiles.display_name（用戶檔案顯示名），載入後優先顯示 */
+  var authProfileNameFor = null; /* 上面個名屬於邊個 user id，避免切換帳號時串名 */
   var sbClient = null;
   var sbClientPromise = null;
 
+  /* 導覽欄用戶名優先次序：profiles 顯示名 > 帳號 metadata 名 > 電郵 @ 前部分 */
   function authDisplayName(user) {
     if (!user) return "";
+    if (authProfileNameFor === user.id && authProfileName) return authProfileName;
     var meta = user.user_metadata || {};
-    return meta.display_name || meta.full_name || meta.name || user.email || "";
+    var metaName = String(meta.display_name || meta.full_name || meta.name || "").trim();
+    if (metaName) return metaName;
+    var email = String(user.email || "");
+    return email.indexOf("@") !== -1 ? email.split("@")[0] : email;
+  }
+  /* 切換入九頁／刷新時即時還原用戶名：先讀 Supabase 自己存喺本機嘅 session，
+     唔使等非同步 getSession，導覽欄唔會先閃「登入」再變用戶名；
+     之後 getSession／onAuthStateChange 會核實並修正。 */
+  function readStoredAuthUser() {
+    try {
+      var ref = new URL(SUPABASE_URL).hostname.split(".")[0];
+      var raw = window.localStorage.getItem("sb-" + ref + "-auth-token");
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      var user = parsed && parsed.user ? parsed.user : null;
+      return (user && user.id && user.email) ? user : null;
+    } catch (e) { return null; }
+  }
+  /* 載入 profiles.display_name 做導覽欄用戶名（查唔到就用 metadata／電郵前綴，靜默） */
+  function refreshAuthProfileName() {
+    var user = authUser;
+    if (!user) return;
+    loadSupabaseClient().then(function (client) {
+      return client.from("profiles").select("display_name").eq("id", user.id).limit(1);
+    }).then(function (res) {
+      if (!res || res.error || !authUser || authUser.id !== user.id) return;
+      var name = res.data && res.data[0] ? String(res.data[0].display_name || "").trim() : "";
+      if (name && (authProfileName !== name || authProfileNameFor !== user.id)) {
+        authProfileName = name;
+        authProfileNameFor = user.id;
+        renderAuth();
+      }
+    }).catch(function () { /* 保持 metadata／電郵前綴顯示 */ });
+  }
+  function resetAuthProfileNameIfNeeded() {
+    if (!authUser || authProfileNameFor !== authUser.id) {
+      authProfileName = "";
+      authProfileNameFor = null;
+    }
   }
   function renderAuth() {
     var en = isEn();
@@ -586,9 +701,12 @@
     var drawerArea = document.getElementById("authDrawerArea");
     if (navArea) {
       if (authUser) {
+        /* 用戶名持續顯示，效果跟本頁原有導覽欄一致（11px 石色、桌面頂欄顯示、手機喺抽屜顯示）；撳入主站「我的體質」檔案頁 */
         navArea.innerHTML =
-          '<span class="auth-name" title="' + escapeHtml(authUser.email || "") + '">' +
-          escapeHtml(authDisplayName(authUser)) + "</span>" +
+          '<a class="auth-name" href="' + HOME_URL + '#my-constitution" title="' +
+          escapeHtml(authUser.email || "") + '" aria-label="' +
+          (en ? "My Profile" : "我的體質") + "：" + escapeHtml(authDisplayName(authUser)) + '">' +
+          escapeHtml(authDisplayName(authUser)) + "</a>" +
           '<button type="button" class="tool-pill logout js-logout">' + (en ? "Sign Out" : "登出") + "</button>";
       } else {
         navArea.innerHTML =
@@ -598,7 +716,10 @@
     if (drawerArea) {
       if (authUser) {
         drawerArea.innerHTML =
-          '<div class="auth-drawer-user"><span>' + escapeHtml(authDisplayName(authUser)) + "</span>" +
+          '<div class="auth-drawer-user"><a class="auth-drawer-name" href="' + HOME_URL +
+          '#my-constitution" title="' + escapeHtml(authUser.email || "") + '" aria-label="' +
+          (en ? "My Profile" : "我的體質") + "：" + escapeHtml(authDisplayName(authUser)) + '">' +
+          escapeHtml(authDisplayName(authUser)) + "</a>" +
           '<button type="button" class="js-logout">' + (en ? "Sign Out" : "登出") + "</button></div>";
       } else {
         drawerArea.innerHTML =
@@ -606,6 +727,7 @@
           (en ? "Sign In / Register" : "登入／註冊") + "</a>";
       }
     }
+    updateNavVisibility();
   }
   function loadSupabaseClient() {
     if (sbClient) return Promise.resolve(sbClient);
@@ -644,15 +766,20 @@
     return sbClientPromise;
   }
   function initAuth() {
+    if (!authUser) authUser = readStoredAuthUser();
     renderAuth();
     loadSupabaseClient().then(function (client) {
       return client.auth.getSession().then(function (res) {
         var session = res && res.data ? res.data.session : null;
         authUser = session ? session.user : null;
+        resetAuthProfileNameIfNeeded();
         renderAuth();
+        refreshAuthProfileName();
         client.auth.onAuthStateChange(function (event, newSession) {
           authUser = newSession ? newSession.user : null;
+          resetAuthProfileNameIfNeeded();
           renderAuth();
+          refreshAuthProfileName();
         });
       });
     }).catch(function () {
@@ -665,6 +792,8 @@
       return client.auth.signOut();
     }).catch(function () {}).then(function () {
       authUser = null;
+      authProfileName = "";
+      authProfileNameFor = null;
       renderAuth();
     });
   }
@@ -756,6 +885,14 @@
     if (searchBtn) searchBtn.setAttribute("aria-label", en ? "Search constitutions and herbs" : "搜尋體質與草本");
     var menuBtn = document.getElementById("mobileMenuBtn");
     if (menuBtn) menuBtn.setAttribute("aria-label", en ? "Toggle Navigation Menu" : "開啟導覽選單");
+    ["constitutionSubmenuToggle", "constitutionSubmenuMobileToggle"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.setAttribute("aria-label", en ? "Nine constitution types submenu" : "九種體質次選單");
+    });
+    ["constitutionSubmenu", "constitutionSubmenuMobile"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.setAttribute("aria-label", en ? "The nine constitution types" : "九種體質介紹");
+    });
     var input = document.getElementById("searchInput");
     if (input) {
       input.placeholder = en
@@ -817,14 +954,59 @@
     if (menuBtn) menuBtn.addEventListener("click", function () {
       var drawer = document.getElementById("mobileNavDrawer");
       if (drawer && !drawer.classList.contains("hidden")) closeSearch();
+      if (drawer && drawer.classList.contains("hidden")) closeSubmenuMobile();
     });
+    /* 導覽「九型體質」次選單：桌面懸停／聚焦由 CSS 展開，箭咀掣負責觸控與鍵盤開合；
+       手機抽屜撳箭咀展開九種體質九宮格，點擊直入該體質全版介紹頁 */
+    var submenuWrap = document.getElementById("constitutionSubmenuWrap");
+    var submenuToggle = document.getElementById("constitutionSubmenuToggle");
+    var submenuPanel = document.getElementById("constitutionSubmenu");
+    function closeSubmenu() {
+      if (submenuWrap) submenuWrap.classList.remove("submenu-open", "submenu-closed");
+      if (submenuToggle) submenuToggle.setAttribute("aria-expanded", "false");
+    }
+    if (submenuWrap && submenuToggle && submenuPanel) {
+      submenuToggle.addEventListener("click", function () {
+        var visible = window.getComputedStyle(submenuPanel).visibility === "visible";
+        if (visible) {
+          submenuWrap.classList.remove("submenu-open");
+          submenuWrap.classList.add("submenu-closed");
+          submenuToggle.setAttribute("aria-expanded", "false");
+        } else {
+          submenuWrap.classList.remove("submenu-closed");
+          submenuWrap.classList.add("submenu-open");
+          submenuToggle.setAttribute("aria-expanded", "true");
+        }
+      });
+      submenuWrap.addEventListener("mouseleave", closeSubmenu);
+      document.addEventListener("click", function (e) {
+        if (!submenuWrap.contains(e.target)) closeSubmenu();
+      });
+    }
+    var submenuMobileToggle = document.getElementById("constitutionSubmenuMobileToggle");
+    var submenuMobilePanel = document.getElementById("constitutionSubmenuMobile");
+    function closeSubmenuMobile() {
+      if (submenuMobilePanel) submenuMobilePanel.classList.add("hidden");
+      if (submenuMobileToggle) {
+        submenuMobileToggle.setAttribute("aria-expanded", "false");
+        submenuMobileToggle.classList.remove("submenu-open");
+      }
+    }
+    if (submenuMobileToggle && submenuMobilePanel) {
+      submenuMobileToggle.addEventListener("click", function () {
+        var willOpen = submenuMobilePanel.classList.contains("hidden");
+        submenuMobilePanel.classList.toggle("hidden", !willOpen);
+        submenuMobileToggle.setAttribute("aria-expanded", willOpen ? "true" : "false");
+        submenuMobileToggle.classList.toggle("submenu-open", willOpen);
+      });
+    }
     document.addEventListener("click", function (e) {
       var el = e.target && typeof e.target.closest === "function"
         ? e.target.closest(".js-logout") : null;
       if (el) signOut();
     });
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape") closeSearch();
+      if (e.key === "Escape") { closeSearch(); closeSubmenu(); closeSubmenuMobile(); }
     });
     var copyBtn = document.getElementById("copySocialBtn");
     if (copyBtn) copyBtn.addEventListener("click", function () {
@@ -858,5 +1040,6 @@
   window.addEventListener("storage", function (e) {
     if (e.key === LANG_KEY) { applyLanguage(); syncLangUI(); }
     if (e.key === THEME_KEY) applyStoredTheme();
+    if (e.key === PRIMARY_KEY || e.key === ANSWERS_KEY || e.key === GENDER_KEY) updateNavVisibility();
   });
 })();
