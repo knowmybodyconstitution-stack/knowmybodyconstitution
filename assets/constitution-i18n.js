@@ -545,8 +545,8 @@
     if (btn) {
       btn.setAttribute("aria-pressed", dark ? "true" : "false");
       btn.setAttribute("title", dark
-        ? (isEn() ? "Switch to Light Mode" : "切換至日間亞麻模式")
-        : (isEn() ? "Switch to Dark Mode" : "切換至夜間墨韻模式"));
+        ? (isEn() ? "Switch to Light Mode" : "切換至日間模式")
+        : (isEn() ? "Switch to Dark Mode" : "切換至夜間模式"));
     }
   }
   function setTheme(dark, notify) {
@@ -557,8 +557,8 @@
     applyThemeUI();
     if (notify) {
       showToast(dark
-        ? (isEn() ? "Switched to Night Ink Mode" : "已切換至夜間墨韻模式")
-        : (isEn() ? "Switched to Daylight Linen Mode" : "已切換至日間亞麻模式"));
+        ? (isEn() ? "Switched to Night Mode" : "已切換至夜間模式")
+        : (isEn() ? "Switched to Daylight Mode" : "已切換至日間模式"));
     }
   }
   function applyStoredTheme() {
