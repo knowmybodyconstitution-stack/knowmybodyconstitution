@@ -428,11 +428,11 @@ html.dark .brand-logo,html.dark .footer-logo,html.dark .logo-img,html.dark img[s
 <script src="../assets/constitution-i18n.js"></script>
 <style>
 .nav-sub-wrap{position:relative;display:inline-block}
-.nav-sub-menu{position:absolute;top:100%;left:50%;transform:translateX(-50%);min-width:9.5rem;padding:.5rem 0;background:var(--bg,#f7f4ec);border:1px solid rgba(120,110,90,.35);border-radius:4px;box-shadow:0 10px 28px rgba(0,0,0,.14);opacity:0;visibility:hidden;transition:opacity .18s;z-index:60;text-align:center}
+.nav-sub-menu{position:absolute;top:100%;left:50%;transform:translateX(-50%);min-width:9.5rem;padding:.5rem 0;background:var(--header-bg,rgba(247,244,236,.96));backdrop-filter:blur(8px);border:1px solid rgba(120,110,90,.35);border-radius:4px;box-shadow:0 10px 28px rgba(0,0,0,.14);opacity:0;visibility:hidden;transition:opacity .18s;z-index:60;text-align:center}
 .nav-sub-wrap:hover .nav-sub-menu,.nav-sub-wrap:focus-within .nav-sub-menu{opacity:1;visibility:visible}
 .nav-sub-menu a{display:block;padding:.45rem 1rem;font-size:13px;letter-spacing:.08em;color:inherit;white-space:nowrap}
 .nav-sub-menu a:hover{opacity:.55}
-.nav-sub-mobile{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}
+.nav-sub-mobile{grid-column:1/-1;display:flex;flex-direction:column;gap:0}
 .nav-sub-mobile a{padding:.55rem .25rem;border:1px solid rgba(120,110,90,.35);border-radius:2px;text-align:center;font-size:12px;letter-spacing:.06em;color:inherit}
 </style>
 <script>
@@ -459,8 +459,23 @@ function build(){
    wrap.appendChild(menu);
   }
  });
- render();
+ render();navVisibility();
 }
+function navVisibility(){
+ var logged=false,primary=null;
+ try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('sb-')===0&&k.indexOf('-auth-token')>-1&&localStorage.getItem(k))logged=true}
+ primary=localStorage.getItem('zhiji_quiz_primary_v1')}catch(e){}
+ if(primary){try{var p=JSON.parse(primary);primary=p.id||p.primary||p.constitution||p.name||primary}catch(e){}}
+ var map={'平和質':'pinghe','氣虛質':'qixu','陽虛質':'yangxu','陰虛質':'yinxu','痰濕質':'tanshi','濕熱質':'shire','血瘀質':'xueyu','氣鬱質':'qiyu','特稟質':'tebing'};
+ if(map[primary])primary=map[primary];
+ document.querySelectorAll('a[href$="#my-constitution"],a[href$="#tracking"]').forEach(function(a){
+  var isTrack=a.getAttribute('href').indexOf('#tracking')>-1;
+  if(logged){a.style.display=''}
+  else if(!isTrack&&primary&&ITEMS.some(function(it){return it[0]===primary})){a.style.display='';a.href=base()+primary+'.html'}
+  else a.style.display='none';
+ });
+}
+
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build);else build();
 document.addEventListener('click',function(){setTimeout(render,50)});
 })();
