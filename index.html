@@ -2631,7 +2631,13 @@
     let isDarkMode = false;
     let currentStep = 0;
     let isResultShown = false;
-    let quizGender = null; // 生理性別預設未選擇（null）：用戶主動揀咗先係 'F'／'M'，未揀不可填寫問卷
+    let quizGender = null; // 生理性別預設未選擇（null）：未登入要用戶主動揀；已登入有上次測評紀錄先預選（見下方帳戶預選邏輯）
+    let quizGenderSource = null; // 目前性別來源：'draft' 草稿續填／'manual' 用戶手動／'account' 帳戶上次紀錄預選／null 未選
+    let quizGenderManualFor = null; // 手動選擇時嘅登入身份（user id，未登入為 null），避免換帳戶時保留上一身份嘅選擇
+    let accountLastGender = null; // 已登入帳戶最近一次完成測評嘅性別（'F'／'M'／null 無紀錄或無法判定）
+    let accountLastGenderFor = null; // 上面性別屬於邊個 user id
+    let accountGenderPendingFor = null; // 正在確認登入身份／載入最新紀錄（user id 或 'oauth'）：問卷區顯示載入狀態，唔閃閘門卡
+    let accountGenderLocalUpdatedAt = 0; // 本機剛完成測評更新帳戶性別嘅時間，避免較早開始嘅查詢回來覆蓋
     let rawAnswers = {};
     let activeFilter = 'all';
     let expandedCards = new Set(['pinghe']);
@@ -2728,7 +2734,8 @@
       try {
         localStorage.setItem(STORAGE_KEYS.lang, currentLang);
         localStorage.setItem(STORAGE_KEYS.theme, isDarkMode ? 'dark' : 'light');
-        if (hasQuizGender()) localStorage.setItem(STORAGE_KEYS.gender, quizGender);
+        // 帳戶預選嘅性別唔單獨存本機（換裝置靠帳戶紀錄、登出唔保留）；已有草稿答案先連性別一齊存嚟續填
+        if (hasQuizGender() && (quizGenderSource !== 'account' || hasDraftAnswers())) localStorage.setItem(STORAGE_KEYS.gender, quizGender);
         else localStorage.removeItem(STORAGE_KEYS.gender);
         localStorage.setItem(STORAGE_KEYS.answers, JSON.stringify(rawAnswers));
         localStorage.setItem(STORAGE_KEYS.step, String(currentStep));
@@ -2761,8 +2768,10 @@
         const savedGender = localStorage.getItem(STORAGE_KEYS.gender);
         if (hasDraftAnswers && (savedGender === 'F' || savedGender === 'M')) {
           quizGender = savedGender;
+          quizGenderSource = 'draft';
         } else {
           quizGender = null;
+          quizGenderSource = null;
           localStorage.removeItem(STORAGE_KEYS.gender);
         }
         const savedStep = parseInt(localStorage.getItem(STORAGE_KEYS.step), 10);
@@ -2980,6 +2989,7 @@
         gender_f: '女性',
         gender_m: '男性',
         gender_required: '請先選擇生理性別',
+        gender_loading: '正在載入您的帳號紀錄…',
         gender_hint_f: '小提示：不同性別的測試問題會稍微不相同',
         gender_hint_m: '小提示：不同性別的測試問題會稍微不相同',
         sec2_title: '九型體質圖鑑',
@@ -3156,6 +3166,7 @@
         gender_f: 'Female',
         gender_m: 'Male',
         gender_required: 'Please select your biological sex first',
+        gender_loading: 'Loading your account record…',
         gender_hint_f: 'Tip: Assessment questions vary slightly depending on biological sex.',
         gender_hint_m: 'Tip: Assessment questions vary slightly depending on biological sex.',
         sec2_title: 'Nine Constitution Archives',
@@ -3195,7 +3206,7 @@
       { m: 11, d: 7, zh: '立冬', en: 'Start of Winter', season: 3 },
       { m: 11, d: 22, zh: '小雪', en: 'Minor Snow', season: 3 },
       { m: 12, d: 7, zh: '大雪', en: 'Major Snow', season: 3 },
-      { m: 12, d: 21, zh: '冬至', en: 'Winter Solstice', season: 3 }
+      { m: 12, d: 22, zh: '冬至', en: 'Winter Solstice', season: 3 }
     ];
 
     const SOLAR_FEATURE_DATA = [
@@ -4138,15 +4149,117 @@
     }
 
     // ==================== SECTION 01：Day 0 九型體質基線測評互動邏輯 ====================
-    // 生理性別閘門：預設未選擇（quizGender === null），男／女都唔預先選中；
-    // 未主動選擇前不可開始或填寫問卷，亦不可計分或儲存任何預設性別。
+    // 生理性別閘門：未登入預設未選擇（quizGender === null），男／女都唔預先選中，
+    // 未主動選擇前不可開始或填寫問卷。登入例外：已登入而且帳戶有上一次完成測評紀錄時，
+    // 預選上一次填寫嘅性別並直接顯示問卷；無紀錄／紀錄無法判定性別／查詢失敗一律維持未選閘門。
+    // results 表無獨立性別欄（寫入欄位為 user_id／main_constitution／scores／answers／language），
+    // 性別由最新一筆 answers 嘅專屬題判定：答咗 Q19（限女性）未答 Q20 為 'F'，
+    // 答咗 Q20（限男性）未答 Q19 為 'M'；兩題都有或都無就視為無法判定，唔預選。
+    // 進行中草稿（已有答案）以草稿性別續填，帳戶預選唔會覆蓋，避免答案同專屬題錯配。
     function hasQuizGender() {
       return quizGender === 'F' || quizGender === 'M';
+    }
+
+    function hasDraftAnswers() {
+      return Object.keys(rawAnswers).some(k => rawAnswers[k] !== undefined && rawAnswers[k] !== null && rawAnswers[k] !== '');
     }
 
     function genderRequiredText() {
       const dict = UI_I18N[currentLang] || UI_I18N.zh;
       return dict.gender_required;
+    }
+
+    function genderLoadingText() {
+      const dict = UI_I18N[currentLang] || UI_I18N.zh;
+      return dict.gender_loading || dict.gender_required;
+    }
+
+    function genderFromResultAnswers(answers) {
+      if (!answers || typeof answers !== 'object') return null;
+      const has = (id) => {
+        const v = answers[id] !== undefined ? answers[id] : answers[String(id)];
+        return v !== undefined && v !== null && v !== '';
+      };
+      const hasF = has(19);
+      const hasM = has(20);
+      if (hasF && !hasM) return 'F';
+      if (hasM && !hasF) return 'M';
+      return null;
+    }
+
+    // 套用帳戶預選：只喺無草稿、無結果顯示、而且用戶未喺呢個身份下手動揀過時先套用；
+    // 訪客身份下手動揀嘅性別，登入後會按帳戶上次紀錄更新（無紀錄就回復未選）。
+    function applyAccountGenderDefault(userId) {
+      if (isResultShown || hasDraftAnswers()) {
+        updateGenderSelectorUI();
+        return;
+      }
+      if (quizGenderSource === 'manual' && quizGenderManualFor === userId) {
+        updateGenderSelectorUI();
+        if (hasQuizGender()) renderQuizCard(false);
+        return;
+      }
+      quizGender = (accountLastGenderFor === userId) ? accountLastGender : null;
+      quizGenderSource = hasQuizGender() ? 'account' : null;
+      quizGenderManualFor = null;
+      saveLocalState();
+      updateGenderSelectorUI();
+      renderQuizCard(false);
+      updateNavVisibility();
+    }
+
+    // 登出／確認未登入：清走帳戶預選（同登入身份下嘅手動選擇），回復未選閘門；
+    // 有草稿答案或正顯示結果時保留草稿性別，唔破壞進行中作答同結果。
+    function resolveGuestGenderDefault() {
+      accountLastGender = null;
+      accountLastGenderFor = null;
+      accountGenderPendingFor = null;
+      if (isResultShown || hasDraftAnswers()) {
+        updateGenderSelectorUI();
+        return;
+      }
+      if (quizGenderSource === 'account' || (quizGenderSource === 'manual' && quizGenderManualFor !== null)) {
+        quizGender = null;
+        quizGenderSource = null;
+        quizGenderManualFor = null;
+        saveLocalState();
+      }
+      updateGenderSelectorUI();
+      if (!hasQuizGender()) renderQuizCard(false);
+      updateNavVisibility();
+    }
+
+    // 載入該帳戶最新一筆完成測評紀錄嘅性別並套用預選；載入期間問卷區顯示載入狀態唔閃閘門，
+    // 查詢失敗跌返未選閘門，唔用本機舊性別冒充帳戶紀錄。
+    async function refreshAccountLastGender(user) {
+      if (!user || !user.id) { resolveGuestGenderDefault(); return; }
+      if (accountGenderPendingFor === user.id) return;
+      const startedAt = Date.now();
+      accountGenderPendingFor = user.id;
+      updateGenderSelectorUI();
+      if (!hasQuizGender() && !isResultShown) renderQuizCard(false);
+      let fetchedGender = null;
+      try {
+        const client = await loadSupabaseClient();
+        const { data, error } = await client
+          .from('results')
+          .select('answers, created_at')
+          .eq('user_id', user.id)
+          .order('created_at', { ascending: false })
+          .limit(1);
+        if (error) throw error;
+        fetchedGender = (data && data[0]) ? genderFromResultAnswers(data[0].answers) : null;
+      } catch (e) {
+        fetchedGender = null;
+      }
+      // 載入期間已登出或換咗帳戶：呢次結果作廢，交返新身份嘅流程處理
+      if (!authUser || authUser.id !== user.id) return;
+      accountGenderPendingFor = null;
+      if (accountGenderLocalUpdatedAt <= startedAt || accountLastGenderFor !== user.id) {
+        accountLastGender = fetchedGender;
+        accountLastGenderFor = user.id;
+      }
+      applyAccountGenderDefault(user.id);
     }
 
     // 同步性別選擇器畫面：未選時兩邊都係未選樣式＋提示「請先選擇生理性別」，已選先顯示原有小提示
@@ -4168,7 +4281,10 @@
         btnM.setAttribute('aria-pressed', quizGender === 'M' ? 'true' : 'false');
       }
       if (hint) {
-        if (!hasQuizGender()) {
+        if (!hasQuizGender() && accountGenderPendingFor !== null) {
+          hint.textContent = genderLoadingText();
+          hint.className = 'text-[11px] text-stoneText leading-relaxed';
+        } else if (!hasQuizGender()) {
           hint.textContent = dict.gender_required;
           hint.className = 'text-[11px] font-medium text-woodWarm leading-relaxed';
         } else {
@@ -4182,8 +4298,13 @@
       }
     }
 
-    // 未選性別就嘗試開始／作答：提示並把畫面同焦點帶回性別選擇器
+    // 未選性別就嘗試開始／作答：提示並把畫面同焦點帶回性別選擇器；
+    // 帳戶紀錄載入期間只提示載入中，唔當未選處理。
     function promptGenderSelection() {
+      if (!hasQuizGender() && accountGenderPendingFor !== null) {
+        showToast(genderLoadingText());
+        return;
+      }
       showToast(genderRequiredText());
       updateGenderSelectorUI();
       const card = document.getElementById('genderSelectorCard');
@@ -4202,6 +4323,9 @@
         return;
       }
       quizGender = gender;
+      quizGenderSource = 'manual';
+      quizGenderManualFor = authUser ? authUser.id
+        : (accountGenderPendingFor && accountGenderPendingFor !== 'oauth' ? accountGenderPendingFor : null);
       saveLocalState();
       updateGenderSelectorUI();
 
@@ -4223,6 +4347,49 @@
         renderQuizCard(false);
       }
       updateNavVisibility();
+    }
+
+    // 登入身份／帳戶最新紀錄確認期間嘅問卷載入狀態：唔先閃閘門卡再跳問卷，
+    // 確認後先渲染預選問卷或未選閘門。
+    function renderQuizLoadingCard(animate = true) {
+      const isEn = currentLang === 'en';
+      const dict = UI_I18N[currentLang] || UI_I18N.zh;
+      const totalSteps = AXES.length;
+      const percent = ((currentStep + 1) / totalSteps) * 100;
+      const partLabelZh = `第${PART_LABELS_ZH[currentStep]}部分`;
+      const partLabelEn = `Part 0${currentStep + 1}`;
+
+      document.getElementById('quizAxisNameDisplay').textContent = isEn
+        ? `Progress · ${partLabelEn}`
+        : `測評進度 · ${partLabelZh}`;
+      document.getElementById('quizStepDisplay').textContent = `0${currentStep + 1} / 0${totalSteps}`;
+      document.getElementById('quizProgressBar').style.width = `${percent}%`;
+      const progressTrack = document.getElementById('quizProgressTrack');
+      if (progressTrack) progressTrack.setAttribute('aria-valuenow', String(Math.round(percent)));
+      const prevBtn = document.getElementById('prevQuestionBtn');
+      prevBtn.disabled = true;
+      prevBtn.textContent = isEn ? '← Previous Part' : '← 上一部分';
+      document.getElementById('quizStageHint').textContent = genderLoadingText();
+
+      const container = document.getElementById('quizCardContainer');
+      container.innerHTML = `
+        <div class="${animate ? 'fade-in' : ''} space-y-5" aria-live="polite">
+          <div class="flex flex-wrap items-baseline justify-between gap-2 pb-3.5 border-b border-[#D5D2CA]">
+            <div class="min-w-0">
+              <span class="inline-block text-[10.5px] sm:text-[11px] tracking-[0.14em] text-woodWarm">
+                ${dict.gender_label}
+              </span>
+              <h3 class="font-serif text-lg sm:text-2xl leading-relaxed text-charcoal mt-0.5">
+                ${genderLoadingText()}
+              </h3>
+            </div>
+            <span class="px-2.5 sm:px-3 py-1 rounded-sm bg-linen border border-[#D5D2CA] text-[11px] sm:text-xs font-medium text-charcoal shrink-0">
+              ${dict.gender_neff}
+            </span>
+          </div>
+        </div>
+      `;
+      updateGenderSelectorUI();
     }
 
     // 未選生理性別時嘅問卷閘門卡：只顯示提示同性別選擇，唔渲染題目與答案控制，
@@ -4280,7 +4447,8 @@
       isResultShown = false;
       saveLocalState();
       if (!hasQuizGender()) {
-        renderGenderGateCard(animate);
+        if (accountGenderPendingFor !== null) renderQuizLoadingCard(animate);
+        else renderGenderGateCard(animate);
         return;
       }
       const isEn = currentLang === 'en';
@@ -4496,7 +4664,10 @@
     function resetQuiz() {
       currentStep = 0;
       rawAnswers = {};
-      quizGender = null;
+      // 重新測評：已登入有上次紀錄者預選上一次填寫性別直接出問卷；未登入／無紀錄回復未選閘門
+      quizGender = (authUser && accountLastGenderFor === authUser.id) ? accountLastGender : null;
+      quizGenderSource = hasQuizGender() ? 'account' : null;
+      quizGenderManualFor = null;
       isResultShown = false;
       storePrimaryId(null);
       saveLocalState();
@@ -5527,7 +5698,7 @@ btn.textContent = originalLabel;
 const SOLAR_ARTICLE_ORDER = ['冬至', '小寒', '大寒', '立春'];
 const SOLAR_ARTICLE_DATA = {
 '冬至': {
-id: 'winter_solstice', dateZh: '12月21日', dateEn: 'Dec 21',
+id: 'winter_solstice', dateZh: '12月22日', dateEn: 'Dec 22',
 watch: [
 { id: 'yangxu', zh: '手腳偏涼、怕冷，頸、腰腹與足踝要保暖，少食生冷。', en: 'Cool hands and feet and cold sensitivity — keep neck, waist, and ankles warm and go easy on raw, cold foods.'},
 { id: 'qixu', zh: '容易疲倦、換季易受風，避免過勞與大汗淋漓，運動以和緩為主。', en: 'Prone to fatigue and seasonal drafts — avoid overexertion and heavy sweating; keep exercise gentle.'},
@@ -6533,6 +6704,8 @@ showShareFallback(text);
       lastCloudSaveSig = '';
       renderAuthUI();
       renderCloudSaveBanner();
+      // 登出回復未選閘門，唔保留帳戶預選（有草稿／結果顯示時保留草稿性別）
+      resolveGuestGenderDefault();
       const fullView = document.getElementById('myConstitutionFullView');
       if (fullView && !fullView.classList.contains('hidden')) {
         renderFullViewBody();
@@ -6601,6 +6774,10 @@ showShareFallback(text);
           if (same) {
             lastCloudSaveSig = sig;
             cloudSaveState = 'saved';
+            // 最新紀錄就係今次：更新帳戶預選性別，重新測評時預選今次填寫嘅性別
+            accountLastGender = quizGender;
+            accountLastGenderFor = authUser.id;
+            accountGenderLocalUpdatedAt = Date.now();
             renderCloudSaveBanner();
             return;
           }
@@ -6615,6 +6792,9 @@ showShareFallback(text);
         if (error) throw error;
         lastCloudSaveSig = sig;
         cloudSaveState = 'saved';
+        accountLastGender = quizGender;
+        accountLastGenderFor = authUser.id;
+        accountGenderLocalUpdatedAt = Date.now();
         renderCloudSaveBanner();
         const listEl = document.getElementById('historyList');
         if (listEl) loadHistoryList();
@@ -8482,9 +8662,12 @@ showShareFallback(text);
       return '三十' + dg[n - 30];
     }
 
-    // 當令節氣＋前後日數（沿用全站 SOLAR_TERMS_24 近似日期表，同「當令節氣」徽章一致；年初未到小寒時為去年冬至）
-    // 顯示規則（所有節氣同一規則，以前後 7 天為界）：當日「X當日」；後 7 日內「X後N日」；
-    // 超過 7 日改顯示下一節氣「Y前N日」，前 N 日含當日計（例：12 月 17 日距冬至 12 月 21 日，顯示「冬至前五日」）。
+    // 當令節氣＋前後日數（沿用全站 SOLAR_TERMS_24 日期表，同「當令節氣」徽章一致；年初未到小寒時為去年冬至）
+    // 日數以香港本地曆日日期差計算，唔包括節氣當天、唔用交節時刻起計：節氣當天全日「X當日」，
+    // 翌日「X後一日」逐日加；節氣之前同理，前一日即節氣日期減今日日期等於 1。
+    // 顯示規則（所有節氣同一規則，以前後 7 天為界）：後 1 至 7 日「X後N日」；
+    // 第 8 日起改顯示下一節氣「Y前N日」（例：冬至 12 月 22 日，12 月 17 日「冬至前五日」、
+    // 12 月 24 日「冬至後二日」、12 月 29 日「冬至後七日」、12 月 30 日「小寒前六日」）。
     function solarTermElapsed(y, m, d) {
       const key = m * 100 + d;
       let idx = -1;
@@ -8508,7 +8691,7 @@ showShareFallback(text);
       }
       const todayUtc = Date.UTC(y, m - 1, d);
       const days = Math.round((todayUtc - Date.UTC(startYear, term.m - 1, term.d)) / 86400000);
-      const daysBefore = Math.round((Date.UTC(nextYear, next.m - 1, next.d) - todayUtc) / 86400000) + 1;
+      const daysBefore = Math.round((Date.UTC(nextYear, next.m - 1, next.d) - todayUtc) / 86400000);
       return { term, days, next, daysBefore };
     }
 
@@ -12427,6 +12610,8 @@ return out;
           }
           if (e.key === STORAGE_KEYS.gender) {
             quizGender = (e.newValue === 'F' || e.newValue === 'M') ? e.newValue : null;
+            quizGenderSource = hasQuizGender() ? (hasDraftAnswers() ? 'draft' : 'manual') : null;
+            quizGenderManualFor = (quizGenderSource === 'manual' && authUser) ? authUser.id : null;
           }
         } catch (err) {}
         if (e.key === STORAGE_KEYS.gender) {
@@ -12456,6 +12641,9 @@ return out;
         renderAuthUI();
         refreshAuthProfileName();
         renderCloudSaveBanner();
+        // 已登入：載入帳戶最新測評性別預選並直接顯示問卷；未登入：維持未選閘門
+        if (authUser) refreshAccountLastGender(authUser);
+        else resolveGuestGenderDefault();
         refreshAdminStatus();
         loadInsightVisibility();
         initReminderChecks();
@@ -12472,7 +12660,16 @@ return out;
           if (event === 'PASSWORD_RECOVERY') {
             openAuthModal('recovery');
           }
+          if (event === 'INITIAL_SESSION') {
+            if (authUser && accountLastGenderFor !== authUser.id && accountGenderPendingFor === null) {
+              refreshAccountLastGender(authUser);
+            } else if (!authUser) {
+              resolveGuestGenderDefault();
+            }
+          }
           if (event === 'SIGNED_IN') {
+            // 登入／換帳戶：按新帳戶最新測評紀錄預選性別（無紀錄就未選；草稿續填唔受影響）
+            if (authUser) refreshAccountLastGender(authUser);
             // 登入後準備打卡提醒：載入提醒設定並靜默載入追蹤狀態，主頁即可判斷橫額條件
             initReminderChecks();
             // 登入後若本機已有完成的測評結果，自動補存至帳號（內部有去重，不會重複寫入）
@@ -12490,6 +12687,8 @@ return out;
             }
           }
           if (event === 'SIGNED_OUT') {
+            // 登出回復未選閘門，唔保留帳戶預選（有草稿／結果顯示時保留草稿性別）
+            resolveGuestGenderDefault();
             selectedHistoryRecord = null;
             historyCache = new Map();
             cloudSaveState = 'idle';
@@ -12530,7 +12729,11 @@ return out;
           }
         });
       } catch (e) {
-        // Supabase 模組載入失敗時，登入掣仍會顯示；用戶點擊時會再嘗試載入並顯示錯誤
+        // Supabase 模組載入失敗時，登入掣仍會顯示；用戶點擊時會再嘗試載入並顯示錯誤。
+        // 性別預選查詢失敗跌返未選閘門（用戶已手動揀／有草稿就保留），唔用本機舊性別冒充帳戶紀錄。
+        accountGenderPendingFor = null;
+        updateGenderSelectorUI();
+        if (!hasQuizGender() && !isResultShown) renderQuizCard(false);
         renderAuthUI();
         openInitialHashView();
       }
@@ -12747,6 +12950,13 @@ return out;
       try {
         rawAnswers = {};
         loadLocalState();
+        // 有已存登入 session（或 Google 登入回跳）而且無草稿／結果：先顯示載入狀態，
+        // 等 initAuth 確認身份同帳戶最新紀錄後先渲染預選問卷或閘門，唔閃閘門卡
+        if (!hasDraftAnswers() && !isResultShown) {
+          const storedUser = readStoredAuthUser();
+          if (storedUser) accountGenderPendingFor = storedUser.id;
+          else if (window.location.hash && window.location.hash.indexOf('access_token=') !== -1) accountGenderPendingFor = 'oauth';
+        }
         applyLanguage();
       } catch (err) {
         console.error('Initialization error:', err);
