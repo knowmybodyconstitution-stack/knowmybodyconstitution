@@ -1071,8 +1071,25 @@
     @media (max-width: 639.98px) {
       .lp-btn-primary, .lp-btn-secondary { width: 100%; box-sizing: border-box; }
     }
-    #top .hero-visual-frame { height: 52vh; min-height: 360px; border-radius: 0.5rem; }
-    @media (min-width: 1024px) { #top .hero-visual-frame { height: 56vh; min-height: 420px; } }
+    /* 主視覺下邊緣停在櫃前木桌桌板垂直面的一半：桌板垂直面為 SVG y 562–592，
+       中點 y=577，兩幅 SVG 的 viewBox 高度同改為 577，下半截垂直面與以下部分裁走，
+       櫃頂擺設與桌面物件完整保留。手機高度按 577/740 等比縮減（52vh→40.55vh、
+       下限 360px→281px），令縮放倍率與既有水平裁切（右半裁走）完全不變，
+       只把下邊緣上移至同一相對位置。 */
+    #top .hero-visual-frame { height: 40.55vh; min-height: 281px; border-radius: 0.5rem; }
+    /* 平板與桌面：主視覺容器跟隨裁切後比例（1440×577）縮放，全寬顯示，
+       百子櫃、櫃頂擺設與桌面物件完整可見，下邊緣正好停在桌板垂直面中點；
+       寬度上限同時受視窗高度約束（高度不逾 82vh），避免矮身桌面出現過高橫幅。
+       不設最小高度，免得高身視窗把容器拉高、裁走左右兩側擺設。 */
+    @media (min-width: 768px) {
+      #top .hero-visual-frame {
+        height: auto;
+        aspect-ratio: 1440 / 577;
+        max-width: min(1440px, 204.6vh);
+        margin-inline: auto;
+        min-height: 0;
+      }
+    }
     .lp-band { padding: 4rem 0; border-top: 1px solid var(--border-hairline); }
     @media (min-width: 640px) { .lp-band { padding: 5.5rem 0; } }
     .lp-band-inner { max-width: 72rem; margin: 0 auto; }
@@ -1403,15 +1420,6 @@
           </div>
         </div>
       </div>
-      <button
-        type="button"
-        id="navTrackingBtn"
-        data-action="tracking"
-        data-i18n="nav_tracking"
-        class="hidden text-[13px] font-medium tracking-[0.08em] text-woodWarm hover:opacity-65 transition-opacity py-2 whitespace-nowrap cursor-pointer"
-      >
-        30 天追蹤
-      </button>
       <a
         href="#solar-section"
         data-action="close-constitution"
@@ -1437,6 +1445,15 @@
         class="hidden text-[13px] font-medium tracking-[0.08em] text-woodWarm hover:opacity-65 transition-opacity py-2 whitespace-nowrap cursor-pointer"
       >
         我的體質
+      </button>
+      <button
+        type="button"
+        id="navTrackingBtn"
+        data-action="tracking"
+        data-i18n="nav_tracking"
+        class="hidden text-[13px] font-medium tracking-[0.08em] text-woodWarm hover:opacity-65 transition-opacity py-2 whitespace-nowrap cursor-pointer"
+      >
+        30 天追蹤
       </button>
       <button
         type="button"
@@ -1660,7 +1677,7 @@
       <!-- 典雅現代中藥鋪與百子櫃主視覺場景 -->
       <svg
         id="heroSvgScene"
-        viewBox="0 0 1440 740"
+        viewBox="0 0 1440 577"
         preserveAspectRatio="xMidYMid slice"
         role="img"
         aria-label="知己體質中式藥材研習室"
@@ -2025,7 +2042,7 @@
       <!-- 夜間模式專屬：與日間模式 100% 完全一致原色原亮度的竹絲宮燈獨立圖層 -->
       <svg
         id="heroLanternOverlaySvg"
-        viewBox="0 0 1440 740"
+        viewBox="0 0 1440 577"
         preserveAspectRatio="xMidYMid slice"
         aria-hidden="true"
         class="absolute inset-0 w-full h-full block select-none opacity-0 transition-opacity duration-500 pointer-events-none"
@@ -2058,23 +2075,6 @@
         </g>
       </svg>
 
-      <!-- 左上角浮標：點擊跳至九型體質圖鑑 -->
-      <a
-        href="#constitutions-section"
-        class="absolute top-4 left-4 sm:top-7 sm:left-8 max-w-[calc(100%-2rem)] flex items-center gap-2 text-[#3C352E]/85 hover:text-[#3C352E] bg-[#EAE8E3]/80 hover:bg-[#EAE8E3]/95 backdrop-blur-sm px-2.5 sm:px-3 py-1.5 rounded-sm cursor-pointer transition-colors"
-      >
-        <span class="w-1.5 h-1.5 rounded-full bg-woodWarm shrink-0"></span>
-        <span data-i18n="hero_badge" class="text-[10.5px] sm:text-[11px] tracking-[0.14em] sm:tracking-[0.2em] font-normal truncate">點擊百子櫃，認識更多關於九型體質</span>
-      </a>
-
-      <!-- 右上角引導點擊竹盤提示 -->
-      <a
-        href="#quiz-section"
-        class="hidden md:inline-flex items-center gap-2 absolute top-7 right-8 bg-charcoal/60 hover:bg-charcoal/80 backdrop-blur-sm text-[#FAF8F4] px-3.5 py-1.5 rounded-sm text-[11px] tracking-[0.16em] transition-colors"
-      >
-        <span class="w-1.5 h-1.5 rounded-full bg-[#E5B663] animate-pulse"></span>
-        <span data-i18n="hero_tray_hint">點擊竹盤藥材 · 開始體質測評</span>
-      </a>
     </div>
 
     <!-- 首屏下方經典資訊列（已隱藏預約諮詢欄目）；hero-info-strip 收窄頂部留白，令資訊條貼近主視覺下邊緣 -->
@@ -3362,8 +3362,6 @@
         back_to_top: '回到頂部',
         search_placeholder: '輸入症狀、體質名稱或草本關鍵字（例如：手腳冰冷、氣虛、陳皮、枸杞）...',
         search_close: '關閉',
-        hero_badge: '點擊百子櫃，認識更多關於九型體質',
-        hero_tray_hint: '點擊竹盤藥材 · 開始體質測評',
         hero_slogan: '知己之本 · 順時而養',
         hero_title: '終於，有人聽得懂你身體的語言。',
         hero_desc: '只需約 3–5 分鐘完成 29 題體質測評，你將獲得一份九型體質解讀，以及未來 7 天調理清單：看清自己的體質傾向，並了解日常飲食、茶飲與作息應如何調整。',
@@ -3567,8 +3565,6 @@
         back_to_top: 'Back to top',
         search_placeholder: 'Search symptoms, constitution types, or herbs (e.g., cold hands, Qi Deficiency, Tangerine Peel)...',
         search_close: 'Close',
-        hero_badge: 'Click the Baizigui to explore the nine constitutions',
-        hero_tray_hint: 'Click Bamboo Tray · Start Baseline Test',
         hero_slogan: 'Know Yourself · Live by the Seasons',
         hero_title: 'Finally, someone who understands the language of your body.',
         hero_desc: 'In about 3–5 minutes, answer 29 questions and receive a nine-constitution reading with a 7-day care plan: see your body\u2019s tendencies clearly, and how to adjust your daily diet, teas and rhythm.',
