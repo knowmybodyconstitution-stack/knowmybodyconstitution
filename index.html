@@ -6494,7 +6494,7 @@ showShareFallback(text);
       const isEn = currentLang === 'en';
       const raw = (err && err.message) ? String(err.message) : '';
       const lower = raw.toLowerCase();
-      if (lower.includes('invalid login credentials')) return isEn ? 'Incorrect email or password. Please try again.' : '電郵或密碼不正確，請再試一次。';
+      if (lower.includes('invalid login credentials')) return isEn ? 'Incorrect email or password. Please try again. If you previously signed in with Google, please continue with Google, or use “Forgot password?” to set a password for your account.' : '電郵或密碼不正確，請再試一次。如曾用 Google 登入，請改用 Google 登入，或用「忘記密碼」為帳戶設定密碼。';
       if (lower.includes('user already registered')) return isEn ? 'This email is already registered. Please sign in instead.' : '此電郵已註冊，請直接登入。';
       if (lower.includes('password should be at least')) return isEn ? 'Password must be at least 6 characters.' : '密碼至少需要 6 個字元。';
       if (lower.includes('email not confirmed')) return isEn ? 'Email not verified yet. Please click the verification link in your inbox first.' : '電郵尚未驗證，請先到信箱點擊驗證連結後再登入。';
@@ -6574,7 +6574,7 @@ showShareFallback(text);
         if (introEl) introEl.textContent = isEn ? 'Create a free account to keep a record of every constitution assessment. Registration is optional — the site works fully without an account.' : '免費註冊帳號，保存每次體質測評紀錄。註冊純屬自願，不登入亦可完整使用本網站。';
         if (passwordLabel) passwordLabel.textContent = isEn ? 'Password' : '密碼';
         if (passwordInput) passwordInput.setAttribute('autocomplete', 'new-password');
-        if (passwordHint) passwordHint.textContent = isEn ? 'At least 6 characters. A verification email will be sent after registration.' : '至少 6 個字元；註冊後會寄出驗證電郵。';
+        if (passwordHint) passwordHint.textContent = isEn ? 'At least 6 characters. A verification email will be sent for a new account after registration.' : '至少 6 個字元；新帳戶註冊後會寄出驗證電郵。';
         if (submitBtn) submitBtn.textContent = isEn ? 'Create Account' : '建立帳號';
       } else if (mode === 'forgot') {
         titleEl.textContent = isEn ? 'Reset Password' : '忘記密碼';
@@ -6683,8 +6683,8 @@ showShareFallback(text);
           } else {
             setAuthMode('login');
             showAuthMessage(isEn
-              ? 'Registration complete. Please check your inbox and click the verification link, then sign in.'
-              : '註冊完成，請到電郵信箱點擊驗證連結，然後回來登入。', 'success');
+              ? 'Registration complete. Please check your inbox and click the verification link, then come back to sign in. If the verification email does not arrive, this email address may already be registered (including via Google sign-in), and no further verification email will be sent; please sign in with Google instead, or use “Forgot password?” to set a password for your account.'
+              : '註冊完成，請到電郵信箱點擊驗證連結，然後回來登入。如一直收不到驗證電郵，該電郵可能已註冊（包括曾用 Google 登入），不會再寄出驗證信；請改用 Google 登入，或用『忘記密碼』為帳戶設定密碼。', 'success');
           }
         } else if (authMode === 'forgot') {
           const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo: authRedirectUrl() });
