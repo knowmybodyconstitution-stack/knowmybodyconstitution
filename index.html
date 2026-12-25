@@ -2636,7 +2636,12 @@
     let quizGenderManualFor = null; // 手動選擇時嘅登入身份（user id，未登入為 null），避免換帳戶時保留上一身份嘅選擇
     let accountLastGender = null; // 已登入帳戶最近一次完成測評嘅性別（'F'／'M'／null 無紀錄或無法判定）
     let accountLastGenderFor = null; // 上面性別屬於邊個 user id
-    let accountGenderPendingFor = null; // 正在確認登入身份／載入最新紀錄（user id 或 'oauth'）：問卷區顯示載入狀態，唔閃閘門卡
+    let accountGenderPendingFor = null; // 顯示載入狀態中（user id 或 'oauth'）：可能係等確認登入身份，或者查詢進行中，問卷區唔閃閘門卡
+    let accountGenderFetchFor = null; // 真正查詢最新紀錄進行中嘅 user id（同上面等待確認分開，避免已存 session 刷新時誤當查詢已開始而永遠唔查）
+    let accountGenderFetchSeq = 0; // 查詢序號：登出／換帳戶後舊查詢回來唔可以清走新查詢狀態
+    let accountGenderPendingTimer = null; // 載入狀態逾時後備計時器
+    let accountGenderPendingTimerFor = null; // 上面計時器屬於邊個 pending 身份
+    let accountGenderTimeoutFor = null; // 載入逾時跌返閘門後記住嘅 user id：用戶手動揀性別時仍歸屬該帳戶，遲到嘅查詢結果唔覆蓋手動選擇
     let accountGenderLocalUpdatedAt = 0; // 本機剛完成測評更新帳戶性別嘅時間，避免較早開始嘅查詢回來覆蓋
     let rawAnswers = {};
     let activeFilter = 'all';
@@ -3181,7 +3186,9 @@
       }
     };
 
-    // 二十四節氣日期表（公曆近似日期）與四季養生焦點文案：依瀏覽日期自動計算當令節氣
+    // 二十四節氣基本資料（名稱／季節）與四季養生焦點文案：依瀏覽日期自動計算當令節氣。
+    // 呢度嘅 m／d 係固定近似日期，只作表外年份（2028 起或 2025 以前）後備；
+    // 2026、2027 用下面 SOLAR_TERM_DATES_BY_YEAR 嘅香港天文台實際日期。
     const SOLAR_TERMS_24 = [
       { m: 1, d: 5, zh: '小寒', en: 'Minor Cold', season: 3 },
       { m: 1, d: 20, zh: '大寒', en: 'Major Cold', season: 3 },
@@ -3209,6 +3216,23 @@
       { m: 12, d: 22, zh: '冬至', en: 'Winter Solstice', season: 3 }
     ];
 
+    // 逐年實際節氣日期（香港天文台公曆與農曆日期對照表），次序同 SOLAR_TERMS_24 一致：
+    // 小寒、大寒、立春、雨水、驚蟄、春分、清明、穀雨、立夏、小滿、芒種、夏至、
+    // 小暑、大暑、立秋、處暑、白露、秋分、寒露、霜降、立冬、小雪、大雪、冬至。
+    // 每項係 [月, 日]。新增年份時喺度加一行即可，唔使改計算邏輯。
+    const SOLAR_TERM_DATES_BY_YEAR = {
+      2026: [[1,5],[1,20],[2,4],[2,18],[3,5],[3,20],[4,5],[4,20],[5,5],[5,21],[6,5],[6,21],[7,7],[7,23],[8,7],[8,23],[9,7],[9,23],[10,8],[10,23],[11,7],[11,22],[12,7],[12,22]],
+      2027: [[1,5],[1,20],[2,4],[2,19],[3,6],[3,21],[4,5],[4,20],[5,6],[5,21],[6,6],[6,21],[7,7],[7,23],[8,8],[8,23],[9,8],[9,23],[10,8],[10,23],[11,7],[11,22],[12,7],[12,22]]
+    };
+
+    // 該年份 24 個節氣（連實際發生年份 y）：有逐年表就用實際日期，冇就用固定近似日期後備。
+    function solarTermsForYear(year) {
+      const dates = SOLAR_TERM_DATES_BY_YEAR[year];
+      return SOLAR_TERMS_24.map((term, i) => dates
+        ? { ...term, y: year, m: dates[i][0], d: dates[i][1] }
+        : { ...term, y: year });
+    }
+
     const SOLAR_FEATURE_DATA = [
       {
         zh: { headline: '春生升發，疏肝養陽', body: '春氣升發，萬物萌動。宜夜臥早起、多伸展舒筋，飲食選芽菜、韭菜、春筍等升發之品，佐玫瑰花、佛手疏肝理氣，少食酸收。', tea: '玫瑰佛手陳皮茶', meridian: '歸經參考：肝經 · 脾經', caution: '禁忌提示：玫瑰花有活血之效，孕婦及月經量多者慎用。' },
@@ -3229,9 +3253,11 @@
     ];
 
     function getCurrentSolarTerm(date = new Date()) {
+      const year = date.getFullYear();
       const key = (date.getMonth() + 1) * 100 + date.getDate();
-      let current = SOLAR_TERMS_24[SOLAR_TERMS_24.length - 1];
-      for (const term of SOLAR_TERMS_24) {
+      // 年初未到小寒：當令係上一年冬至（用上一年實際日期）
+      let current = solarTermsForYear(year - 1)[SOLAR_TERMS_24.length - 1];
+      for (const term of solarTermsForYear(year)) {
         if (key >= term.m * 100 + term.d) current = term;
       }
       return current;
@@ -4187,6 +4213,36 @@
       return null;
     }
 
+    // 載入狀態逾時後備：身份確認或紀錄查詢約 8 秒都未完成就跌返未選閘門，
+    // 用戶可以手動揀性別，唔會無限卡喺「正在載入您的帳號紀錄…」。
+    // 同一身份由等待確認進入查詢時唔重置計時，逾時以開始等待起計。
+    function armAccountGenderPendingTimeout(forId) {
+      if (accountGenderPendingTimer && accountGenderPendingTimerFor === forId) return;
+      if (accountGenderPendingTimer) clearTimeout(accountGenderPendingTimer);
+      accountGenderPendingTimerFor = forId;
+      accountGenderPendingTimer = setTimeout(() => {
+        accountGenderPendingTimer = null;
+        accountGenderPendingTimerFor = null;
+        if (accountGenderPendingFor !== forId) return;
+        accountGenderPendingFor = null;
+        if (forId !== 'oauth') accountGenderTimeoutFor = forId;
+        updateGenderSelectorUI();
+        if (!hasQuizGender() && !isResultShown) renderQuizCard(false);
+      }, 8000);
+    }
+
+    function setAccountGenderPending(forId) {
+      accountGenderPendingFor = forId;
+      armAccountGenderPendingTimeout(forId);
+    }
+
+    function clearAccountGenderPending() {
+      accountGenderPendingFor = null;
+      if (accountGenderPendingTimer) clearTimeout(accountGenderPendingTimer);
+      accountGenderPendingTimer = null;
+      accountGenderPendingTimerFor = null;
+    }
+
     // 套用帳戶預選：只喺無草稿、無結果顯示、而且用戶未喺呢個身份下手動揀過時先套用；
     // 訪客身份下手動揀嘅性別，登入後會按帳戶上次紀錄更新（無紀錄就回復未選）。
     function applyAccountGenderDefault(userId) {
@@ -4213,7 +4269,8 @@
     function resolveGuestGenderDefault() {
       accountLastGender = null;
       accountLastGenderFor = null;
-      accountGenderPendingFor = null;
+      accountGenderTimeoutFor = null;
+      clearAccountGenderPending();
       if (isResultShown || hasDraftAnswers()) {
         updateGenderSelectorUI();
         return;
@@ -4233,9 +4290,13 @@
     // 查詢失敗跌返未選閘門，唔用本機舊性別冒充帳戶紀錄。
     async function refreshAccountLastGender(user) {
       if (!user || !user.id) { resolveGuestGenderDefault(); return; }
-      if (accountGenderPendingFor === user.id) return;
+      // 只攔截真正進行中嘅同一帳戶查詢；accountGenderPendingFor 只代表顯示載入狀態
+      // （可能仲等緊身份確認），唔可以攞嚟判斷查詢已開始，否則已存 session 刷新會永遠唔查。
+      if (accountGenderFetchFor === user.id) return;
       const startedAt = Date.now();
-      accountGenderPendingFor = user.id;
+      const fetchSeq = ++accountGenderFetchSeq;
+      accountGenderFetchFor = user.id;
+      setAccountGenderPending(user.id);
       updateGenderSelectorUI();
       if (!hasQuizGender() && !isResultShown) renderQuizCard(false);
       let fetchedGender = null;
@@ -4252,9 +4313,11 @@
       } catch (e) {
         fetchedGender = null;
       }
+      if (accountGenderFetchSeq === fetchSeq) accountGenderFetchFor = null;
       // 載入期間已登出或換咗帳戶：呢次結果作廢，交返新身份嘅流程處理
       if (!authUser || authUser.id !== user.id) return;
-      accountGenderPendingFor = null;
+      clearAccountGenderPending();
+      if (accountGenderTimeoutFor === user.id) accountGenderTimeoutFor = null;
       if (accountGenderLocalUpdatedAt <= startedAt || accountLastGenderFor !== user.id) {
         accountLastGender = fetchedGender;
         accountLastGenderFor = user.id;
@@ -4325,7 +4388,7 @@
       quizGender = gender;
       quizGenderSource = 'manual';
       quizGenderManualFor = authUser ? authUser.id
-        : (accountGenderPendingFor && accountGenderPendingFor !== 'oauth' ? accountGenderPendingFor : null);
+        : (accountGenderPendingFor && accountGenderPendingFor !== 'oauth' ? accountGenderPendingFor : accountGenderTimeoutFor);
       saveLocalState();
       updateGenderSelectorUI();
 
@@ -5798,21 +5861,32 @@ let solarArticleTerm = null;
 
 function solarArticleDefaultTerm() {
 const now = new Date();
-const key = (now.getMonth() + 1) * 100 + now.getDate();
 const current = getCurrentSolarTerm(now);
 if (SOLAR_ARTICLE_DATA[current.zh]) return current.zh;
-const upcoming = SOLAR_TERMS_24
-.filter(t => SOLAR_ARTICLE_DATA[t.zh] && (t.m * 100 + t.d) > key)
-.sort((a, b) => (a.m * 100 + a.d) - (b.m * 100 + b.d));
+const todayUtc = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+const upcoming = solarTermsForYear(now.getFullYear()).concat(solarTermsForYear(now.getFullYear() + 1))
+.filter(t => SOLAR_ARTICLE_DATA[t.zh] && Date.UTC(t.y, t.m - 1, t.d) > todayUtc)
+.sort((a, b) => Date.UTC(a.y, a.m - 1, a.d) - Date.UTC(b.y, b.m - 1, b.d));
 return upcoming.length? upcoming[0].zh: '小寒';
 }
 
 function solarArticleStatus(termZh) {
 const now = new Date();
-const key = (now.getMonth() + 1) * 100 + now.getDate();
 if (getCurrentSolarTerm(now).zh === termZh) return 'current';
-const next = SOLAR_TERMS_24.find(t => (t.m * 100 + t.d) > key) || SOLAR_TERMS_24[0];
-return next.zh === termZh? 'upcoming': '';
+const todayUtc = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+const next = solarTermsForYear(now.getFullYear()).concat(solarTermsForYear(now.getFullYear() + 1))
+.find(t => Date.UTC(t.y, t.m - 1, t.d) > todayUtc);
+return next && next.zh === termZh? 'upcoming': '';
+}
+
+// 專題日期標示用邊一次發生：當令就用當令嗰次，否則用下一次（跨年用下一年實際日期）
+function solarArticleTermDate(termZh) {
+const now = new Date();
+const current = getCurrentSolarTerm(now);
+if (current.zh === termZh) return current;
+const todayUtc = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+return solarTermsForYear(now.getFullYear()).concat(solarTermsForYear(now.getFullYear() + 1))
+.find(t => t.zh === termZh && Date.UTC(t.y, t.m - 1, t.d) >= todayUtc) || null;
 }
 
 function selectSolarArticle(termZh) {
@@ -5838,9 +5912,13 @@ const statusLabel = status === 'current'
 ? (isEn? 'Coming Up Next': '即將到來')
 : (isEn? 'Solar Term Feature': '節氣專題');
 const termMeta = SOLAR_TERMS_24.find(t => t.zh === termZh);
+const termDate = solarArticleTermDate(termZh);
+const monthEn = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const dateLabelZh = termDate? termDate.m + '月' + termDate.d + '日': data.dateZh;
+const dateLabelEn = termDate? monthEn[termDate.m - 1] + ' ' + termDate.d: data.dateEn;
 const badge = isEn
-? statusLabel + ' · ' + (termMeta? termMeta.en: termZh) + ' (' + data.dateEn + ')'
-: statusLabel + ' · ' + termZh + '（' + data.dateZh + '）';
+? statusLabel + ' · ' + (termMeta? termMeta.en: termZh) + ' (' + dateLabelEn + ')'
+: statusLabel + ' · ' + termZh + '（' + dateLabelZh + '）';
 const tabs = SOLAR_ARTICLE_ORDER.map((t) => {
 const meta = SOLAR_TERMS_24.find(x => x.zh === t);
 const label = isEn? (meta? meta.en: t): t;
@@ -8662,36 +8740,31 @@ showShareFallback(text);
       return '三十' + dg[n - 30];
     }
 
-    // 當令節氣＋前後日數（沿用全站 SOLAR_TERMS_24 日期表，同「當令節氣」徽章一致；年初未到小寒時為去年冬至）
+    // 當令節氣＋前後日數（用逐年實際日期表，同「當令節氣」徽章一致；年初未到小寒時為上一年冬至，
+    // 年尾下一節氣用下一年實際日期；表外年份用固定近似日期後備）
     // 日數以香港本地曆日日期差計算，唔包括節氣當天、唔用交節時刻起計：節氣當天全日「X當日」，
     // 翌日「X後一日」逐日加；節氣之前同理，前一日即節氣日期減今日日期等於 1。
     // 顯示規則（所有節氣同一規則，以前後 7 天為界）：後 1 至 7 日「X後N日」；
-    // 第 8 日起改顯示下一節氣「Y前N日」（例：冬至 12 月 22 日，12 月 17 日「冬至前五日」、
-    // 12 月 24 日「冬至後二日」、12 月 29 日「冬至後七日」、12 月 30 日「小寒前六日」）。
+    // 第 8 日起改顯示下一節氣「Y前N日」（例：2026 冬至 12 月 22 日，12 月 17 日「冬至前五日」、
+    // 12 月 24 日「冬至後二日」、12 月 25 日「冬至後三日」、12 月 29 日「冬至後七日」、
+    // 12 月 30 日「小寒前六日」用 2027 小寒 1 月 5 日計）。
     function solarTermElapsed(y, m, d) {
       const key = m * 100 + d;
+      const terms = solarTermsForYear(y);
       let idx = -1;
-      SOLAR_TERMS_24.forEach((t, i) => { if (key >= t.m * 100 + t.d) idx = i; });
+      terms.forEach((t, i) => { if (key >= t.m * 100 + t.d) idx = i; });
       let term;
-      let startYear = y;
       let next;
-      let nextYear = y;
       if (idx === -1) {
-        term = SOLAR_TERMS_24[SOLAR_TERMS_24.length - 1];
-        startYear = y - 1;
-        next = SOLAR_TERMS_24[0];
+        term = solarTermsForYear(y - 1)[SOLAR_TERMS_24.length - 1];
+        next = terms[0];
       } else {
-        term = SOLAR_TERMS_24[idx];
-        if (idx === SOLAR_TERMS_24.length - 1) {
-          next = SOLAR_TERMS_24[0];
-          nextYear = y + 1;
-        } else {
-          next = SOLAR_TERMS_24[idx + 1];
-        }
+        term = terms[idx];
+        next = idx === terms.length - 1 ? solarTermsForYear(y + 1)[0] : terms[idx + 1];
       }
       const todayUtc = Date.UTC(y, m - 1, d);
-      const days = Math.round((todayUtc - Date.UTC(startYear, term.m - 1, term.d)) / 86400000);
-      const daysBefore = Math.round((Date.UTC(nextYear, next.m - 1, next.d) - todayUtc) / 86400000);
+      const days = Math.round((todayUtc - Date.UTC(term.y, term.m - 1, term.d)) / 86400000);
+      const daysBefore = Math.round((Date.UTC(next.y, next.m - 1, next.d) - todayUtc) / 86400000);
       return { term, days, next, daysBefore };
     }
 
@@ -12661,7 +12734,7 @@ return out;
             openAuthModal('recovery');
           }
           if (event === 'INITIAL_SESSION') {
-            if (authUser && accountLastGenderFor !== authUser.id && accountGenderPendingFor === null) {
+            if (authUser && accountLastGenderFor !== authUser.id && accountGenderFetchFor !== authUser.id) {
               refreshAccountLastGender(authUser);
             } else if (!authUser) {
               resolveGuestGenderDefault();
@@ -12731,7 +12804,7 @@ return out;
       } catch (e) {
         // Supabase 模組載入失敗時，登入掣仍會顯示；用戶點擊時會再嘗試載入並顯示錯誤。
         // 性別預選查詢失敗跌返未選閘門（用戶已手動揀／有草稿就保留），唔用本機舊性別冒充帳戶紀錄。
-        accountGenderPendingFor = null;
+        clearAccountGenderPending();
         updateGenderSelectorUI();
         if (!hasQuizGender() && !isResultShown) renderQuizCard(false);
         renderAuthUI();
@@ -12954,8 +13027,8 @@ return out;
         // 等 initAuth 確認身份同帳戶最新紀錄後先渲染預選問卷或閘門，唔閃閘門卡
         if (!hasDraftAnswers() && !isResultShown) {
           const storedUser = readStoredAuthUser();
-          if (storedUser) accountGenderPendingFor = storedUser.id;
-          else if (window.location.hash && window.location.hash.indexOf('access_token=') !== -1) accountGenderPendingFor = 'oauth';
+          if (storedUser) setAccountGenderPending(storedUser.id);
+          else if (window.location.hash && window.location.hash.indexOf('access_token=') !== -1) setAccountGenderPending('oauth');
         }
         applyLanguage();
       } catch (err) {
