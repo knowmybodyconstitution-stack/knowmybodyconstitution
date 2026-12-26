@@ -1302,6 +1302,21 @@
     }
     .trk-refill-btn-secondary:hover { background-color: var(--bg-linen-dark); }
     .trk-refill-btn:disabled { opacity: 0.6; cursor: wait; }
+    /* 一般打卡的「提交今日打卡」按鈕：與「重新提交今日打卡」同等大小
+       （高度、內距與字體一致），手機全寬、桌面保持適當寬度，易於按壓。 */
+    .trk-submit-btn {
+      box-sizing: border-box; width: 100%;
+      display: inline-flex; align-items: center; justify-content: center;
+      min-height: 3.75rem; padding: 1rem 1.75rem;
+      border-radius: 0.25rem; border: 1px solid var(--text-charcoal);
+      background-color: var(--text-charcoal); color: var(--bg-linen);
+      font-family: inherit; font-size: 1rem; font-weight: 600; line-height: 1.4;
+      letter-spacing: 0.08em; text-align: center; cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .trk-submit-btn:hover { opacity: 0.85; }
+    .trk-submit-btn:disabled { opacity: 0.6; cursor: wait; }
+    @media (min-width: 640px) { .trk-submit-btn { width: auto; min-width: 16rem; } }
     @media print { .lp-tabbar { display: none !important; } }
 
     /* 列印／另存 PDF 優化：列印體質檔案時只輸出檔案內容，隱藏導覽、頁尾、提示框與操作按鈕，並強制淺色底 */
@@ -6490,12 +6505,6 @@
                 >
                   ${isEn ? 'Full Guide →' : '詳閱介紹 →'}
                 </a>
-                <a
-                  href="#quiz-section"
-                  class="text-[11px] text-stoneText hover:text-charcoal tracking-[0.04em] transition-colors"
-                >
-                  ${isEn ? 'Assess Profile →' : '前往體質測評 →'}
-                </a>
               </span>
             </div>
           </article>
@@ -11072,7 +11081,7 @@ showShareFallback(text);
           </div>
 
           <div class="${isRefill ? 'trk-refill-actions' : 'flex flex-col sm:flex-row flex-wrap gap-2.5'}">
-            <button type="button" data-action="track-submit" ${trackState.submitting ? 'disabled' : ''} class="${isRefill ? 'trk-refill-btn trk-refill-btn-primary' : `w-full sm:w-auto px-6 py-3 rounded-sm bg-charcoal hover:opacity-85 text-linen text-xs sm:text-sm tracking-[0.1em] transition-opacity cursor-pointer text-center ${trackState.submitting ? 'opacity-60 cursor-wait' : ''}`}">
+            <button type="button" data-action="track-submit" ${trackState.submitting ? 'disabled' : ''} class="${isRefill ? 'trk-refill-btn trk-refill-btn-primary' : 'trk-submit-btn'}">
               ${escapeHtml(trackState.submitting ? trkText('trk_submitting') : trkText(isRefill ? 'trk_refill_submit' : 'trk_submit'))}
             </button>
             ${isRefill ? `<button type="button" data-action="track-refill-cancel" ${trackState.submitting ? 'disabled' : ''} class="trk-refill-btn trk-refill-btn-secondary">${escapeHtml(trkText('trk_refill_cancel'))}</button>` : ''}
